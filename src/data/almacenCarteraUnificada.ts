@@ -476,6 +476,7 @@ export function ejecutarMutacionCartera<T, E = CodigoErrorUnificada>(
 
 export function liquidarAutomaticamentePersistida(
   estadoEnMemoria: EstadoCartera,
+  simbolo: string,
   mark: PrecioEnVivo,
   ahora: number,
   almacen: Storage | null = obtenerAlmacenLocal(),
@@ -485,7 +486,7 @@ export function liquidarAutomaticamentePersistida(
   bloqueo: ReturnType<typeof liquidarConMarkPrice>['bloqueo']
 } {
   const vigente = leerEstadoVigente(almacen, estadoEnMemoria)
-  const resultado = liquidarConMarkPrice(vigente, mark, ahora)
+  const resultado = liquidarConMarkPrice(vigente, simbolo, mark, ahora)
 
   if (resultado.liquidadas.length > 0) {
     guardarCarteraUnificada(resultado.estado, almacen)

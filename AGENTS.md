@@ -47,6 +47,14 @@ App educativa de paper trading cripto con apalancamiento. Sin dinero real, sin �
 ## Datos de mercado (Fase 2)
 - La liquidación se evalúa con mark price, no con el último precio.
 - Binance USDⓈ-M Futures: usar la ruta `/market`, p. ej. `wss://fstream.binance.com/market/ws/btcusdt@markPrice@1s`. Las rutas antiguas `/ws` y `/stream` conectan pero no envían estos datos.
+- Para varios activos a la vez se usa un único stream combinado spot (`wss://stream.binance.com:9443/stream?streams=...`) y otro de mark price en `wss://fstream.binance.com/market/stream?streams=...`.
+
+## Multi-activo (Fase 4, pasos 1 y 2)
+- Catálogo único en `src/data/activos.ts`: BTC, ETH, SOL y BNB contra USDT.
+- `usePreciosActivos` mantiene los precios de los cuatro activos con una sola conexión por tipo de stream. Cada símbolo guarda su propio precio y actualización; un precio ausente o desactualizado (> 10 s) bloquea solo ese activo.
+- `ProveedorCartera` es dueño de precios, cartera, reloj y liquidaciones automáticas; las pantallas consumen `useCarteraApp`.
+- La cartera valora y liquida cada posición solo con el precio de su símbolo. Si falta o está desactualizado el precio de un activo con tenencia, `valorTotal` es `null`, nunca una suma parcial. `calcularDistribucionCartera` agrupa saldo y activos por símbolo.
+- Los datos guardados en `crypto-demo:cartera:v2` y la migración desde `crypto-demo:cartera-spot:v1` se conservan sin cambios.
 
 ## Forma de trabajar
 - Cambios pequeños, solo de la fase pedida.

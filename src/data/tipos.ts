@@ -1,3 +1,5 @@
+import type { SimboloActivo } from './activos'
+
 export type EstadoConexion =
   | 'conectando'
   | 'conectado'
@@ -19,6 +21,13 @@ export type PrecioEnVivo = {
   actualizadoEn: number | null
   estado: EstadoConexion
   intentosReconexion: number
+}
+
+export type PreciosPorActivo = Record<SimboloActivo, PrecioEnVivo>
+
+export type PreciosMercado = {
+  spot: Readonly<Partial<Record<string, PrecioEnVivo>>>
+  mark: Readonly<Partial<Record<string, PrecioEnVivo>>>
 }
 
 export type EstadoCargaVelas = 'cargando' | 'listo' | 'error'

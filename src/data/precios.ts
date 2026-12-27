@@ -33,3 +33,22 @@ export function obtenerBloqueoOperacion(
 
   return null
 }
+
+export function obtenerPrecioVigente(
+  precio: PrecioEnVivo | null | undefined,
+  ahora: number,
+): number | null {
+  if (!precio || obtenerBloqueoOperacion(precio, ahora) !== null) {
+    return null
+  }
+
+  if (
+    precio.precio === null ||
+    !Number.isFinite(precio.precio) ||
+    precio.precio <= 0
+  ) {
+    return null
+  }
+
+  return precio.precio
+}

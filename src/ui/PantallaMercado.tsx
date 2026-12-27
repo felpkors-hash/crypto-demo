@@ -1,21 +1,21 @@
 import { useState } from 'react'
+import { SIMBOLO } from '../data/activos'
 import { INTERVALOS_VELA } from '../data/binance'
+import { useCarteraApp } from '../data/contextoCartera'
 import { estaPrecioDesactualizado } from '../data/precios'
 import type { IntervaloVela } from '../data/tipos'
-import { useMarkPriceFuturos, usePrecioSpot } from '../data/usePreciosEnVivo'
 import { useVelas } from '../data/useVelas'
 import { GraficoVelas } from './GraficoVelas'
 import { PanelCartera } from './PanelCartera'
 import { TarjetaPrecio } from './TarjetaPrecio'
 import { etiquetaEstado, formatearHora } from './formato'
-import { useReloj } from './useReloj'
 import './PantallaMercado.css'
 
 export function PantallaMercado() {
   const [intervalo, setIntervalo] = useState<IntervaloVela>('1m')
-  const ahora = useReloj(1000)
-  const spot = usePrecioSpot()
-  const mark = useMarkPriceFuturos()
+  const { spot: preciosSpot, mark: preciosMark, ahora } = useCarteraApp()
+  const spot = preciosSpot[SIMBOLO]
+  const mark = preciosMark[SIMBOLO]
   const velas = useVelas(intervalo)
 
   const spotDesactualizado =
@@ -69,7 +69,7 @@ export function PantallaMercado() {
         />
       </section>
 
-      <PanelCartera spot={spot} mark={mark} ahora={ahora} />
+      <PanelCartera />
 
       <section className="grafico" aria-labelledby="titulo-grafico">
         <header className="grafico__cabecera">

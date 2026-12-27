@@ -135,7 +135,7 @@ function estadoConTodo(): EstadoCartera {
     }),
   ).estado
 
-  estado = liquidarAutomaticamente(estado, 60_000, 500).estado
+  estado = liquidarAutomaticamente(estado, 'BTCUSDT', 60_000, 500).estado
 
   estado = desenvolver(
     abrirPosicionEnCartera(estado, {
@@ -734,12 +734,14 @@ describe('sincronización entre pestañas', () => {
 
     const resultadoA = liquidarAutomaticamentePersistida(
       tabA,
+      'BTCUSDT',
       mark,
       2000,
       almacen,
     )
     const resultadoB = liquidarAutomaticamentePersistida(
       tabB,
+      'BTCUSDT',
       mark,
       2001,
       almacen,

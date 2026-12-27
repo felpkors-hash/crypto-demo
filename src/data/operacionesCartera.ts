@@ -1,3 +1,4 @@
+import { SIMBOLO } from './activos'
 import { TARIFA_TAKER, comprarActivo, venderActivo } from '../engine'
 import type {
   Cartera,
@@ -5,7 +6,6 @@ import type {
   ResultadoCompra,
   ResultadoVenta,
 } from '../engine'
-import { SIMBOLO } from './binance'
 
 export type UnidadImporte = 'USDT' | 'BTC'
 

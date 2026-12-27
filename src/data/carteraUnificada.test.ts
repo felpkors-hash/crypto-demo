@@ -10,6 +10,7 @@ import {
   abrirPosicionEnCartera,
   aplicarCompraSpot,
   aplicarVentaSpot,
+  calcularDistribucionCartera,
   cierreParcialEnCartera,
   cerrarPosicionEnCartera,
   crearEstadoCarteraInicial,
@@ -19,7 +20,7 @@ import {
   valorarCarteraUnificada,
 } from './carteraUnificada'
 import type { EstadoCartera } from './carteraUnificada'
-import type { PrecioEnVivo } from './tipos'
+import type { PrecioEnVivo, PreciosMercado } from './tipos'
 
 function desenvolver<T>(
   resultado:
@@ -38,6 +39,7 @@ function abrir(
   estado: EstadoCartera,
   cambios: {
     id?: string
+    simbolo?: string
     lado?: Lado
     margin?: number
     leverage?: number
@@ -48,6 +50,7 @@ function abrir(
   return desenvolver(
     abrirPosicionEnCartera(estado, {
       id: cambios.id ?? 'pos-1',
+      simbolo: cambios.simbolo,
       lado: cambios.lado ?? 'long',
       margin: cambios.margin ?? 1000,
       leverage: cambios.leverage ?? 10,
@@ -65,17 +68,79 @@ function estadoConSpot(): EstadoCartera {
   return aplicarCompraSpot(inicial, compra)
 }
 
-function markPrecio(
+function comprarSpot(
+  estado: EstadoCartera,
+  simbolo: string,
+  monto: number,
   precio: number,
+  timestamp: number,
+): EstadoCartera {
+  const compra = desenvolver(
+    comprarActivo(estado.cartera, simbolo, monto, precio, timestamp),
+  )
+  return aplicarCompraSpot(estado, compra)
+}
+
+function markPrecio(
+  precio: number | null,
   cambios: Partial<PrecioEnVivo> = {},
 ): PrecioEnVivo {
   return {
     precio,
-    actualizadoEn: 1000,
+    actualizadoEn: precio === null ? null : 1000,
     estado: 'conectado',
     intentosReconexion: 0,
     ...cambios,
   }
+}
+
+function preciosMercado(
+  spot: Record<string, PrecioEnVivo> = {},
+  mark: Record<string, PrecioEnVivo> = {},
+): PreciosMercado {
+  return { spot, mark }
+}
+
+function estadoMultiActivo(): EstadoCartera {
+  let estado = comprarSpot(
+    crearEstadoCarteraInicial(),
+    'BTCUSDT',
+    1000,
+    50_000,
+    100,
+  )
+  estado = comprarSpot(estado, 'ETHUSDT', 2000, 2500, 101)
+  estado = abrir(estado, {
+    id: 'pos-btc',
+    simbolo: 'BTCUSDT',
+    margin: 1000,
+    leverage: 10,
+    precio: 50_000,
+    timestamp: 200,
+  })
+  estado = abrir(estado, {
+    id: 'pos-eth',
+    simbolo: 'ETHUSDT',
+    margin: 500,
+    leverage: 5,
+    precio: 2500,
+    timestamp: 201,
+  })
+
+  return estado
+}
+
+function preciosMultiActivo(): PreciosMercado {
+  return preciosMercado(
+    {
+      BTCUSDT: markPrecio(55_000),
+      ETHUSDT: markPrecio(3000),
+    },
+    {
+      BTCUSDT: markPrecio(60_000),
+      ETHUSDT: markPrecio(2600),
+    },
+  )
 }
 
 describe('estado unificado de cartera', () => {
@@ -323,11 +388,13 @@ describe('abrir posiciones', () => {
 })
 
 describe('valoración total unificada', () => {
+  const AHORA = 2000
+
   it('sin precios devuelve el saldo cuando no hay activos ni posiciones', () => {
     const valoracion = valorarCarteraUnificada(
       crearEstadoCarteraInicial(),
-      null,
-      null,
+      preciosMercado(),
+      AHORA,
     )
 
     expect(valoracion).toEqual({
@@ -357,13 +424,39 @@ describe('valoración total unificada', () => {
     // Spot a 60000: 0.02 * 60000 = 1200.
     // Long a mark 55000: PnL = (55000 - 50000) * 0.2 = +1000 -> aporta 2000.
     // Short a mark 55000: qty = 2500 / 50000 = 0.05; PnL = (50000 - 55000) * 0.05 = -250 -> aporta 250.
-    const valoracion = valorarCarteraUnificada(conShort, 60_000, 55_000)
+    const valoracion = valorarCarteraUnificada(
+      conShort,
+      preciosMercado(
+        { BTCUSDT: markPrecio(60_000) },
+        { BTCUSDT: markPrecio(55_000) },
+      ),
+      AHORA,
+    )
 
     expect(valoracion.valorSpot).toBeCloseTo(1200, 10)
     expect(valoracion.gananciaSpotNoRealizada).toBeCloseTo(199.5, 10)
     expect(valoracion.pnlPosiciones).toBeCloseTo(750, 10)
     expect(valoracion.valorPosiciones).toBeCloseTo(2250, 10)
     expect(valoracion.valorTotal).toBeCloseTo(10_943.25, 10)
+  })
+
+  it('valora Spot y posiciones de varios activos con el precio de cada uno', () => {
+    const estado = estadoMultiActivo()
+    const valoracion = valorarCarteraUnificada(
+      estado,
+      preciosMultiActivo(),
+      AHORA,
+    )
+
+    // Saldo: 10000 - 1000.5 - 2001 - 1005 - 501.25 = 5492.25
+    // Spot: BTC 0.02 * 55000 = 1100; ETH 0.8 * 3000 = 2400 -> 3500.
+    // PnL Spot: (1100 - 1000.5) + (2400 - 2001) = 99.5 + 399 = 498.5.
+    // Posiciones: BTC +2000 de PnL -> 3000; ETH +100 de PnL -> 600.
+    expect(valoracion.valorSpot).toBeCloseTo(3500, 10)
+    expect(valoracion.gananciaSpotNoRealizada).toBeCloseTo(498.5, 10)
+    expect(valoracion.pnlPosiciones).toBeCloseTo(2100, 10)
+    expect(valoracion.valorPosiciones).toBeCloseTo(3600, 10)
+    expect(valoracion.valorTotal).toBeCloseTo(12_592.25, 10)
   })
 
   it('cada posición aporta max(0, margen + PnL) y nunca resta', () => {
@@ -374,13 +467,21 @@ describe('valoración total unificada', () => {
     })
 
     // Pérdida de 1000: margen + PnL = 0.
-    const enCero = valorarCarteraUnificada(conLong, null, 45_000)
+    const enCero = valorarCarteraUnificada(
+      conLong,
+      preciosMercado({}, { BTCUSDT: markPrecio(45_000) }),
+      AHORA,
+    )
     expect(enCero.pnlPosiciones).toBeCloseTo(-1000, 10)
     expect(enCero.valorPosiciones).toBe(0)
     expect(enCero.valorTotal).toBeCloseTo(8995, 10)
 
     // Pérdida mayor que el margen: la posición aporta 0, no un valor negativo.
-    const enPerdida = valorarCarteraUnificada(conLong, null, 40_000)
+    const enPerdida = valorarCarteraUnificada(
+      conLong,
+      preciosMercado({}, { BTCUSDT: markPrecio(40_000) }),
+      AHORA,
+    )
     expect(enPerdida.pnlPosiciones).toBeCloseTo(-2000, 10)
     expect(enPerdida.valorPosiciones).toBe(0)
     expect(enPerdida.valorTotal).toBeCloseTo(8995, 10)
@@ -395,11 +496,19 @@ describe('valoración total unificada', () => {
       leverage: 10,
     })
 
-    const enGanancia = valorarCarteraUnificada(conShort, null, 45_000)
+    const enGanancia = valorarCarteraUnificada(
+      conShort,
+      preciosMercado({}, { BTCUSDT: markPrecio(45_000) }),
+      AHORA,
+    )
     expect(enGanancia.pnlPosiciones).toBeCloseTo(1000, 10)
     expect(enGanancia.valorTotal).toBeCloseTo(10_995, 10)
 
-    const enPerdida = valorarCarteraUnificada(conShort, null, 56_000)
+    const enPerdida = valorarCarteraUnificada(
+      conShort,
+      preciosMercado({}, { BTCUSDT: markPrecio(56_000) }),
+      AHORA,
+    )
     expect(enPerdida.pnlPosiciones).toBeCloseTo(-1200, 10)
     expect(enPerdida.valorPosiciones).toBe(0)
     expect(enPerdida.valorTotal).toBeCloseTo(8995, 10)
@@ -407,16 +516,256 @@ describe('valoración total unificada', () => {
 
   it('devuelve total nulo si falta un precio necesario', () => {
     const conSpot = estadoConSpot()
-    expect(valorarCarteraUnificada(conSpot, null, null).valorTotal).toBeNull()
+    expect(
+      valorarCarteraUnificada(conSpot, preciosMercado(), AHORA).valorTotal,
+    ).toBeNull()
 
     const conPosicion = abrir(crearEstadoCarteraInicial())
-    const sinMark = valorarCarteraUnificada(conPosicion, 50_000, null)
+    const sinMark = valorarCarteraUnificada(
+      conPosicion,
+      preciosMercado({ BTCUSDT: markPrecio(50_000) }),
+      AHORA,
+    )
     expect(sinMark.valorSpot).toBe(0)
     expect(sinMark.valorPosiciones).toBeNull()
     expect(sinMark.valorTotal).toBeNull()
 
-    const conPrecios = valorarCarteraUnificada(conPosicion, 50_000, 50_000)
+    const conPrecios = valorarCarteraUnificada(
+      conPosicion,
+      preciosMercado(
+        { BTCUSDT: markPrecio(50_000) },
+        { BTCUSDT: markPrecio(50_000) },
+      ),
+      AHORA,
+    )
     expect(conPrecios.valorTotal).toBeCloseTo(9995, 10)
+  })
+
+  it('da el total por no disponible si falta o está desactualizado el precio de un activo con tenencia, nunca una suma parcial', () => {
+    const estado = estadoMultiActivo()
+
+    // Falta el spot de ETH: hay BTC spot valorado, pero no se muestra como total.
+    const sinSpotEth = valorarCarteraUnificada(
+      estado,
+      preciosMercado(
+        { BTCUSDT: markPrecio(55_000) },
+        {
+          BTCUSDT: markPrecio(60_000),
+          ETHUSDT: markPrecio(2600),
+        },
+      ),
+      AHORA,
+    )
+    expect(sinSpotEth.valorSpot).toBeNull()
+    expect(sinSpotEth.gananciaSpotNoRealizada).toBeNull()
+    expect(sinSpotEth.valorPosiciones).toBeCloseTo(3600, 10)
+    expect(sinSpotEth.valorTotal).toBeNull()
+
+    // Falta el mark de ETH: hay BTC en posiciones, pero el total queda no disponible.
+    const sinMarkEth = valorarCarteraUnificada(
+      estado,
+      preciosMercado(
+        {
+          BTCUSDT: markPrecio(55_000),
+          ETHUSDT: markPrecio(3000),
+        },
+        { BTCUSDT: markPrecio(60_000) },
+      ),
+      AHORA,
+    )
+    expect(sinMarkEth.valorSpot).toBeCloseTo(3500, 10)
+    expect(sinMarkEth.valorPosiciones).toBeNull()
+    expect(sinMarkEth.pnlPosiciones).toBeNull()
+    expect(sinMarkEth.valorTotal).toBeNull()
+
+    // Un spot desactualizado (> 10 s) invalida la valoración aunque el otro activo siga fresco.
+    const conSpotEthDesactualizado = valorarCarteraUnificada(
+      estado,
+      preciosMercado(
+        {
+          BTCUSDT: markPrecio(55_000, { actualizadoEn: 1000 }),
+          ETHUSDT: markPrecio(3000, { actualizadoEn: 1000 }),
+        },
+        {
+          BTCUSDT: markPrecio(60_000, { actualizadoEn: 1000 }),
+          ETHUSDT: markPrecio(2600, { actualizadoEn: 1000 }),
+        },
+      ),
+      11_001,
+    )
+    expect(conSpotEthDesactualizado.valorSpot).toBeNull()
+    expect(conSpotEthDesactualizado.valorPosiciones).toBeNull()
+    expect(conSpotEthDesactualizado.valorTotal).toBeNull()
+
+    // Justo en el límite de 10 s el precio todavía es válido.
+    const enElLimite = valorarCarteraUnificada(
+      estado,
+      preciosMultiActivo(),
+      11_000,
+    )
+    expect(enElLimite.valorTotal).toBeCloseTo(12_592.25, 10)
+
+    // Un precio desconectado también deja el total como no disponible.
+    const conMarkDesconectado = valorarCarteraUnificada(
+      estado,
+      preciosMercado(
+        {
+          BTCUSDT: markPrecio(55_000),
+          ETHUSDT: markPrecio(3000),
+        },
+        {
+          BTCUSDT: markPrecio(60_000),
+          ETHUSDT: markPrecio(2600, { estado: 'reconectando' }),
+        },
+      ),
+      AHORA,
+    )
+    expect(conMarkDesconectado.valorTotal).toBeNull()
+
+    // Si no tengo el activo, que falte su precio no afecta al total.
+    const soloBtc = abrir(estadoConSpot(), { id: 'pos-btc' })
+    const valoracionBtc = valorarCarteraUnificada(
+      soloBtc,
+      preciosMercado(
+        { BTCUSDT: markPrecio(50_000) },
+        { BTCUSDT: markPrecio(50_000) },
+      ),
+      AHORA,
+    )
+    expect(valoracionBtc.valorTotal).not.toBeNull()
+    // Saldo: 10000 - 1000.5 (compra Spot con comisión) - 1005 (apertura) = 7994.5.
+    // Spot 0.02 BTC a 50000 = 1000; posición long en 50000 aporta 1000.
+    expect(valoracionBtc.valorTotal).toBeCloseTo(9994.5, 10)
+  })
+})
+
+describe('distribución de la cartera por activo', () => {
+  const AHORA = 2000
+
+  it('incluye el saldo y los cuatro activos del catálogo, aunque estén a cero', () => {
+    const distribucion = calcularDistribucionCartera(
+      crearEstadoCarteraInicial(),
+      preciosMercado(),
+      AHORA,
+    )
+
+    expect(distribucion.saldo).toBe(10_000)
+    expect(distribucion.porcentajeSaldo).toBeCloseTo(100, 10)
+    expect(distribucion.valorTotal).toBe(10_000)
+    expect(distribucion.activos).toEqual([
+      {
+        simbolo: 'BTCUSDT',
+        codigo: 'BTC',
+        valorSpot: 0,
+        valorPosiciones: 0,
+        valorTotal: 0,
+        porcentaje: 0,
+      },
+      {
+        simbolo: 'ETHUSDT',
+        codigo: 'ETH',
+        valorSpot: 0,
+        valorPosiciones: 0,
+        valorTotal: 0,
+        porcentaje: 0,
+      },
+      {
+        simbolo: 'SOLUSDT',
+        codigo: 'SOL',
+        valorSpot: 0,
+        valorPosiciones: 0,
+        valorTotal: 0,
+        porcentaje: 0,
+      },
+      {
+        simbolo: 'BNBUSDT',
+        codigo: 'BNB',
+        valorSpot: 0,
+        valorPosiciones: 0,
+        valorTotal: 0,
+        porcentaje: 0,
+      },
+    ])
+  })
+
+  it('agrupa Spot y posiciones por activo y calcula porcentajes sobre el total', () => {
+    const distribucion = calcularDistribucionCartera(
+      estadoMultiActivo(),
+      preciosMultiActivo(),
+      AHORA,
+    )
+
+    expect(distribucion.valorTotal).toBeCloseTo(12_592.25, 10)
+    expect(distribucion.porcentajeSaldo).toBeCloseTo(
+      (5492.25 / 12_592.25) * 100,
+      10,
+    )
+
+    const btc = distribucion.activos.find(
+      (fila) => fila.simbolo === 'BTCUSDT',
+    )
+    const eth = distribucion.activos.find(
+      (fila) => fila.simbolo === 'ETHUSDT',
+    )
+    const sol = distribucion.activos.find(
+      (fila) => fila.simbolo === 'SOLUSDT',
+    )
+
+    expect(btc).toMatchObject({ codigo: 'BTC' })
+    expect(btc?.valorSpot).toBeCloseTo(1100, 10)
+    expect(btc?.valorPosiciones).toBeCloseTo(3000, 10)
+    expect(btc?.valorTotal).toBeCloseTo(4100, 10)
+    expect(btc?.porcentaje).toBeCloseTo((4100 / 12_592.25) * 100, 10)
+
+    expect(eth).toMatchObject({ codigo: 'ETH' })
+    expect(eth?.valorSpot).toBeCloseTo(2400, 10)
+    expect(eth?.valorPosiciones).toBeCloseTo(600, 10)
+    expect(eth?.valorTotal).toBeCloseTo(3000, 10)
+    expect(eth?.porcentaje).toBeCloseTo((3000 / 12_592.25) * 100, 10)
+
+    expect(sol?.valorTotal).toBe(0)
+    expect(sol?.porcentaje).toBe(0)
+
+    const porcentajes = [
+      distribucion.porcentajeSaldo ?? 0,
+      ...distribucion.activos.map((fila) => fila.porcentaje ?? 0),
+    ]
+    expect(porcentajes.reduce((total, valor) => total + valor, 0)).toBeCloseTo(
+      100,
+      8,
+    )
+  })
+
+  it('no muestra un total ni porcentajes parciales si falta el precio de un activo con tenencia', () => {
+    const distribucion = calcularDistribucionCartera(
+      estadoMultiActivo(),
+      preciosMercado(
+        {
+          BTCUSDT: markPrecio(55_000),
+          ETHUSDT: markPrecio(3000),
+        },
+        { BTCUSDT: markPrecio(60_000) },
+      ),
+      AHORA,
+    )
+
+    const btc = distribucion.activos.find(
+      (fila) => fila.simbolo === 'BTCUSDT',
+    )
+    const eth = distribucion.activos.find(
+      (fila) => fila.simbolo === 'ETHUSDT',
+    )
+
+    expect(distribucion.valorTotal).toBeNull()
+    expect(distribucion.porcentajeSaldo).toBeNull()
+    expect(btc?.valorTotal).toBeCloseTo(4100, 10)
+    expect(btc?.porcentaje).toBeNull()
+    expect(eth?.valorPosiciones).toBeNull()
+    expect(eth?.valorTotal).toBeNull()
+    expect(eth?.porcentaje).toBeNull()
+    expect(
+      distribucion.activos.every((fila) => fila.porcentaje === null),
+    ).toBe(true)
   })
 })
 
@@ -654,7 +1003,7 @@ describe('liquidación automática', () => {
       lado: 'short',
     })
 
-    const resultado = liquidarAutomaticamente(conAmbas, 55_000, 300)
+    const resultado = liquidarAutomaticamente(conAmbas, 'BTCUSDT', 55_000, 300)
 
     expect(resultado.liquidadas).toHaveLength(1)
     const liquidada = resultado.liquidadas[0]
@@ -690,10 +1039,20 @@ describe('liquidación automática', () => {
       lado: 'short',
     })
 
-    const primera = liquidarAutomaticamente(conShort, 55_000, 300)
+    const primera = liquidarAutomaticamente(
+      conShort,
+      'BTCUSDT',
+      55_000,
+      300,
+    )
     expect(primera.liquidadas).toHaveLength(1)
 
-    const segunda = liquidarAutomaticamente(primera.estado, 55_000, 301)
+    const segunda = liquidarAutomaticamente(
+      primera.estado,
+      'BTCUSDT',
+      55_000,
+      301,
+    )
     expect(segunda.liquidadas).toEqual([])
     expect(segunda.estado).toBe(primera.estado)
     expect(
@@ -717,11 +1076,66 @@ describe('liquidación automática', () => {
 
     const liquidacion = liquidarAutomaticamente(
       cierre.valor.estado,
+      'BTCUSDT',
       1,
       400,
     )
     expect(liquidacion.liquidadas).toEqual([])
     expect(cierre.valor.estado.operacionesApalancadas).toHaveLength(2)
+  })
+
+  it('un mark price muy bajo de BTC no liquida una posición de ETH', () => {
+    const conEth = abrir(crearEstadoCarteraInicial(), {
+      id: 'pos-eth',
+      simbolo: 'ETHUSDT',
+      lado: 'long',
+      margin: 500,
+      leverage: 5,
+      precio: 2500,
+      timestamp: 200,
+    })
+
+    const conMarkBtcExtremo = liquidarAutomaticamente(
+      conEth,
+      'BTCUSDT',
+      1,
+      300,
+    )
+    expect(conMarkBtcExtremo.liquidadas).toEqual([])
+    expect(conMarkBtcExtremo.estado).toBe(conEth)
+    expect(conMarkBtcExtremo.estado.posiciones).toHaveLength(1)
+    expect(conMarkBtcExtremo.estado.posiciones[0]).toMatchObject({
+      id: 'pos-eth',
+      simbolo: 'ETHUSDT',
+    })
+
+    // También con una posición BTC y una ETH: solo cae la de BTC.
+    const conAmbas = abrir(conEth, {
+      id: 'pos-btc',
+      simbolo: 'BTCUSDT',
+      lado: 'long',
+      margin: 1000,
+      leverage: 10,
+      precio: 50_000,
+      timestamp: 201,
+    })
+    const mixto = liquidarAutomaticamente(conAmbas, 'BTCUSDT', 1, 301)
+    expect(mixto.liquidadas).toHaveLength(1)
+    expect(mixto.liquidadas[0].posicion.id).toBe('pos-btc')
+    expect(mixto.estado.posiciones.map((posicion) => posicion.id)).toEqual([
+      'pos-eth',
+    ])
+
+    // El mark price propio de ETH sí puede liquidar la posición de ETH.
+    const conMarkEthExtremo = liquidarAutomaticamente(
+      conEth,
+      'ETHUSDT',
+      1,
+      302,
+    )
+    expect(conMarkEthExtremo.liquidadas).toHaveLength(1)
+    expect(conMarkEthExtremo.liquidadas[0].posicion.id).toBe('pos-eth')
+    expect(conMarkEthExtremo.estado.posiciones).toEqual([])
   })
 
   it('no liquida si el mark price está desconectado, ausente o desactualizado', () => {
@@ -731,6 +1145,7 @@ describe('liquidación automática', () => {
 
     const desconectado = liquidarConMarkPrice(
       conPosicion,
+      'BTCUSDT',
       markPrecio(55_000, { estado: 'desconectado' }),
       2000,
     )
@@ -740,6 +1155,7 @@ describe('liquidación automática', () => {
 
     const reconectando = liquidarConMarkPrice(
       conPosicion,
+      'BTCUSDT',
       markPrecio(55_000, { estado: 'reconectando' }),
       2000,
     )
@@ -748,6 +1164,7 @@ describe('liquidación automática', () => {
 
     const sinPrecio = liquidarConMarkPrice(
       conPosicion,
+      'BTCUSDT',
       markPrecio(55_000, { precio: null, actualizadoEn: null }),
       2000,
     )
@@ -756,6 +1173,7 @@ describe('liquidación automática', () => {
 
     const desactualizado = liquidarConMarkPrice(
       conPosicion,
+      'BTCUSDT',
       markPrecio(55_000, { actualizadoEn: 1000 }),
       11_001,
     )
@@ -765,6 +1183,7 @@ describe('liquidación automática', () => {
 
     const valido = liquidarConMarkPrice(
       conPosicion,
+      'BTCUSDT',
       markPrecio(55_000, { actualizadoEn: 1000 }),
       2000,
     )
@@ -774,6 +1193,7 @@ describe('liquidación automática', () => {
 
     const justoEnLimite = liquidarConMarkPrice(
       conPosicion,
+      'BTCUSDT',
       markPrecio(55_000, { actualizadoEn: 1000 }),
       11_000,
     )

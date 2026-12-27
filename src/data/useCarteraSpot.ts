@@ -5,7 +5,7 @@ import {
   cargarCarteraSpot,
   guardarCarteraSpot,
 } from './almacenCartera'
-import { SIMBOLO } from './binance'
+import { SIMBOLO } from './activos'
 import {
   aplicarResultadoCompra,
   aplicarResultadoVenta,

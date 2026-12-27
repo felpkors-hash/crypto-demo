@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import type { PrecioEnVivo } from '../data/tipos'
+import { ContextoCartera } from '../data/contextoCartera'
+import { useCartera } from '../data/useCartera'
+import type { PrecioEnVivo, PreciosPorActivo } from '../data/tipos'
 import { PanelCartera } from './PanelCartera'
 
 const spotConectado: PrecioEnVivo = {
@@ -17,10 +19,44 @@ const markConectado: PrecioEnVivo = {
   intentosReconexion: 0,
 }
 
+function preciosParaTodos(precio: PrecioEnVivo): PreciosPorActivo {
+  return {
+    BTCUSDT: precio,
+    ETHUSDT: precio,
+    SOLUSDT: precio,
+    BNBUSDT: precio,
+  }
+}
+
+function PanelCarteraConContexto({
+  spot,
+  mark,
+  ahora,
+}: {
+  spot: PrecioEnVivo
+  mark: PrecioEnVivo
+  ahora: number
+}) {
+  const cartera = useCartera()
+
+  return (
+    <ContextoCartera.Provider
+      value={{
+        ...cartera,
+        spot: preciosParaTodos(spot),
+        mark: preciosParaTodos(mark),
+        ahora,
+      }}
+    >
+      <PanelCartera />
+    </ContextoCartera.Provider>
+  )
+}
+
 describe('PanelCartera', () => {
   it('muestra los selectores de unidad, Máximo y Vender todo con los formatos iniciales', () => {
     const html = renderToStaticMarkup(
-      <PanelCartera
+      <PanelCarteraConContexto
         spot={spotConectado}
         mark={markConectado}
         ahora={2000}
@@ -39,7 +75,7 @@ describe('PanelCartera', () => {
 
   it('incluye las pestañas Spot y Apalancamiento y el resumen unificado', () => {
     const html = renderToStaticMarkup(
-      <PanelCartera
+      <PanelCarteraConContexto
         spot={spotConectado}
         mark={markConectado}
         ahora={2000}

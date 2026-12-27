@@ -20,10 +20,10 @@ import type {
   ResultadoLiquidacion,
   ResultadoVenta,
 } from '../engine'
-import { SIMBOLO } from './binance'
-import { obtenerBloqueoOperacion } from './precios'
+import { SIMBOLO, SIMBOLOS_ACTIVOS, obtenerActivo } from './activos'
+import { obtenerBloqueoOperacion, obtenerPrecioVigente } from './precios'
 import type { BloqueoOperacion } from './precios'
-import type { PrecioEnVivo } from './tipos'
+import type { PrecioEnVivo, PreciosMercado } from './tipos'
 import {
   SALDO_INICIAL_USDT,
   crearOperacionCompra,
@@ -88,6 +88,7 @@ export type ResultadoUnificado<T> =
   | { ok: false; error: CodigoErrorUnificada }
 
 export type SolicitudApertura = {
+  simbolo?: string
   lado: Lado
   margin: number
   leverage: number
@@ -140,16 +141,28 @@ export type ValoracionUnificada = {
   valorTotal: number | null
 }
 
+export type FilaDistribucionActivo = {
+  simbolo: string
+  codigo: string
+  valorSpot: number | null
+  valorPosiciones: number | null
+  valorTotal: number | null
+  porcentaje: number | null
+}
+
+export type DistribucionCartera = {
+  saldo: number
+  porcentajeSaldo: number | null
+  activos: FilaDistribucionActivo[]
+  valorTotal: number | null
+}
+
 function clonarActivos(cartera: Cartera): Cartera['activos'] {
   return cartera.activos.map((activo) => ({ ...activo }))
 }
 
 function clonarPosicion(posicion: Posicion): Posicion {
   return { ...posicion }
-}
-
-function esPrecioValido(precio: number | null): precio is number {
-  return precio !== null && Number.isFinite(precio) && precio > 0
 }
 
 export function crearEstadoCarteraInicial(): EstadoCartera {
@@ -199,7 +212,7 @@ export function previsualizarApertura(
   const resultado = abrirPosicion(
     {
       id: 'previsualizacion',
-      simbolo: SIMBOLO,
+      simbolo: solicitud.simbolo ?? SIMBOLO,
       lado: solicitud.lado,
       precio: solicitud.precio,
       margin: solicitud.margin,
@@ -244,7 +257,7 @@ export function abrirPosicionEnCartera(
   const resultado = abrirPosicion(
     {
       id: solicitud.id,
-      simbolo: SIMBOLO,
+      simbolo: solicitud.simbolo ?? SIMBOLO,
       lado: solicitud.lado,
       precio: solicitud.precio,
       margin: solicitud.margin,
@@ -492,11 +505,20 @@ export function cierreParcialEnCartera(
 
 export function liquidarAutomaticamente(
   estado: EstadoCartera,
+  simbolo: string,
   markPrice: number,
   timestamp: number,
 ): { estado: EstadoCartera; liquidadas: OperacionLiquidacion[] } {
+  const posicionesDelActivo = estado.posiciones.filter(
+    (posicion) => posicion.simbolo === simbolo,
+  )
+
+  if (posicionesDelActivo.length === 0) {
+    return { estado, liquidadas: [] }
+  }
+
   const resultado = evaluarLiquidaciones(
-    estado.posiciones,
+    posicionesDelActivo,
     markPrice,
     CONFIG_POR_DEFECTO,
     timestamp,
@@ -507,7 +529,7 @@ export function liquidarAutomaticamente(
   }
 
   const posicionesPorId = new Map(
-    estado.posiciones.map((posicion) => [posicion.id, posicion]),
+    posicionesDelActivo.map((posicion) => [posicion.id, posicion]),
   )
   const liquidadas: OperacionLiquidacion[] = []
   const idsLiquidados = new Set<string>()
@@ -560,6 +582,7 @@ export function liquidarAutomaticamente(
 
 export function liquidarConMarkPrice(
   estado: EstadoCartera,
+  simbolo: string,
   mark: PrecioEnVivo,
   ahora: number,
 ): {
@@ -569,7 +592,12 @@ export function liquidarConMarkPrice(
 } {
   const bloqueo = obtenerBloqueoOperacion(mark, ahora)
 
-  if (bloqueo !== null || mark.precio === null) {
+  if (
+    bloqueo !== null ||
+    mark.precio === null ||
+    !Number.isFinite(mark.precio) ||
+    mark.precio <= 0
+  ) {
     return {
       estado,
       liquidadas: [],
@@ -578,24 +606,48 @@ export function liquidarConMarkPrice(
   }
 
   return {
-    ...liquidarAutomaticamente(estado, mark.precio, ahora),
+    ...liquidarAutomaticamente(estado, simbolo, mark.precio, ahora),
     bloqueo: null,
   }
 }
 
+function obtenerPreciosVigentes(
+  precios: Readonly<Partial<Record<string, PrecioEnVivo>>>,
+  simbolos: readonly string[],
+  ahora: number,
+): Record<string, number> | null {
+  const vigentes: Record<string, number> = {}
+
+  for (const simbolo of simbolos) {
+    const precio = obtenerPrecioVigente(precios[simbolo], ahora)
+
+    if (precio === null) {
+      return null
+    }
+
+    vigentes[simbolo] = precio
+  }
+
+  return vigentes
+}
+
 export function valorarCarteraUnificada(
   estado: EstadoCartera,
-  precioSpot: number | null,
-  precioMark: number | null,
+  precios: PreciosMercado,
+  ahora: number,
 ): ValoracionUnificada {
   let valorSpot: number | null = 0
   let gananciaSpotNoRealizada: number | null = 0
 
   if (estado.cartera.activos.length > 0) {
-    if (esPrecioValido(precioSpot)) {
-      const valoracion = valorCartera(estado.cartera, {
-        [SIMBOLO]: precioSpot,
-      })
+    const preciosSpot = obtenerPreciosVigentes(
+      precios.spot,
+      estado.cartera.activos.map((activo) => activo.simbolo),
+      ahora,
+    )
+
+    if (preciosSpot !== null) {
+      const valoracion = valorCartera(estado.cartera, preciosSpot)
 
       if (valoracion.ok) {
         valorSpot = valoracion.valor.valorActivos
@@ -614,11 +666,18 @@ export function valorarCarteraUnificada(
   let pnlPosiciones: number | null = 0
 
   if (estado.posiciones.length > 0) {
-    if (esPrecioValido(precioMark)) {
+    const preciosMark = obtenerPreciosVigentes(
+      precios.mark,
+      estado.posiciones.map((posicion) => posicion.simbolo),
+      ahora,
+    )
+
+    if (preciosMark !== null) {
       valorPosiciones = 0
       pnlPosiciones = 0
 
       for (const posicion of estado.posiciones) {
+        const precioMark = preciosMark[posicion.simbolo]
         const pnl = calcularPnL(posicion, precioMark)
         pnlPosiciones += pnl
         valorPosiciones += Math.max(0, posicion.margin + pnl)
@@ -640,5 +699,88 @@ export function valorarCarteraUnificada(
     gananciaSpotNoRealizada,
     pnlPosiciones,
     valorTotal,
+  }
+}
+
+export function calcularDistribucionCartera(
+  estado: EstadoCartera,
+  precios: PreciosMercado,
+  ahora: number,
+): DistribucionCartera {
+  const valoracion = valorarCarteraUnificada(estado, precios, ahora)
+  const simbolos = new Set<string>(SIMBOLOS_ACTIVOS)
+
+  for (const activo of estado.cartera.activos) {
+    simbolos.add(activo.simbolo)
+  }
+
+  for (const posicion of estado.posiciones) {
+    simbolos.add(posicion.simbolo)
+  }
+
+  const filas = [...simbolos].map((simbolo) => {
+    const activo = estado.cartera.activos.find(
+      (item) => item.simbolo === simbolo,
+    )
+    let valorSpot: number | null = 0
+
+    if (activo) {
+      const precioSpot = obtenerPrecioVigente(precios.spot[simbolo], ahora)
+      valorSpot =
+        precioSpot === null ? null : activo.cantidad * precioSpot
+    }
+
+    const posiciones = estado.posiciones.filter(
+      (posicion) => posicion.simbolo === simbolo,
+    )
+    let valorPosiciones: number | null = 0
+
+    if (posiciones.length > 0) {
+      const precioMark = obtenerPrecioVigente(precios.mark[simbolo], ahora)
+
+      if (precioMark === null) {
+        valorPosiciones = null
+      } else {
+        let subtotal = 0
+
+        for (const posicion of posiciones) {
+          const pnl = calcularPnL(posicion, precioMark)
+          subtotal += Math.max(0, posicion.margin + pnl)
+        }
+
+        valorPosiciones = subtotal
+      }
+    }
+
+    const valorTotal =
+      valorSpot !== null && valorPosiciones !== null
+        ? valorSpot + valorPosiciones
+        : null
+    const total = valoracion.valorTotal
+    const porcentaje =
+      total !== null && total > 0 && valorTotal !== null
+        ? (valorTotal / total) * 100
+        : null
+
+    return {
+      simbolo,
+      codigo: obtenerActivo(simbolo)?.codigo ?? simbolo,
+      valorSpot,
+      valorPosiciones,
+      valorTotal,
+      porcentaje,
+    } satisfies FilaDistribucionActivo
+  })
+
+  const total = valoracion.valorTotal
+
+  return {
+    saldo: estado.cartera.saldo,
+    porcentajeSaldo:
+      total !== null && total > 0
+        ? (estado.cartera.saldo / total) * 100
+        : null,
+    activos: filas,
+    valorTotal: total,
   }
 }

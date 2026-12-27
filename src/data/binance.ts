@@ -1,6 +1,13 @@
+import {
+  SIMBOLO,
+  SIMBOLOS_ACTIVOS,
+  esSimboloActivo,
+} from './activos'
+import type { SimboloActivo } from './activos'
 import type { IntervaloVela, Vela } from './tipos'
 
-export const SIMBOLO = 'BTCUSDT'
+export { SIMBOLO } from './activos'
+
 export const LIMITE_VELAS = 500
 export const INTERVALOS_VELA: readonly IntervaloVela[] = [
   '1m',
@@ -10,10 +17,29 @@ export const INTERVALOS_VELA: readonly IntervaloVela[] = [
 ]
 
 export const URL_KLINES_REST = 'https://api.binance.com/api/v3/klines'
-export const URL_WS_SPOT_TICKER =
-  'wss://stream.binance.com:9443/ws/btcusdt@ticker'
-export const URL_WS_MARK_PRICE =
-  'wss://fstream.binance.com/market/ws/btcusdt@markPrice@1s'
+
+export function urlStreamsSpot(
+  simbolos: readonly string[] = SIMBOLOS_ACTIVOS,
+): string {
+  const streams = simbolos
+    .map((simbolo) => `${simbolo.toLowerCase()}@ticker`)
+    .join('/')
+
+  return `wss://stream.binance.com:9443/stream?streams=${streams}`
+}
+
+export function urlStreamsMark(
+  simbolos: readonly string[] = SIMBOLOS_ACTIVOS,
+): string {
+  const streams = simbolos
+    .map((simbolo) => `${simbolo.toLowerCase()}@markPrice@1s`)
+    .join('/')
+
+  return `wss://fstream.binance.com/market/stream?streams=${streams}`
+}
+
+export const URL_WS_SPOT_COMBINADO = urlStreamsSpot()
+export const URL_WS_MARK_COMBINADO = urlStreamsMark()
 
 export function urlKlines(
   intervalo: IntervaloVela,
@@ -146,30 +172,65 @@ export function parsearMensajeKline(datos: unknown): Vela | null {
   return { time, open, high, low, close }
 }
 
-export function parsearPrecioSpot(datos: unknown): number | null {
-  const carga = cargaDeMensaje(datos)
-
-  if (!carga) {
-    return null
-  }
-
-  if (typeof carga.s === 'string' && carga.s !== SIMBOLO) {
-    return null
-  }
-
-  return aPrecio(carga.c)
+export type PrecioActivoParseado = {
+  simbolo: SimboloActivo
+  precio: number
 }
 
-export function parsearMarkPrice(datos: unknown): number | null {
+export function parsearPrecioSpotActivo(
+  datos: unknown,
+): PrecioActivoParseado | null {
   const carga = cargaDeMensaje(datos)
 
-  if (!carga || carga.e !== 'markPriceUpdate') {
+  if (!carga || !esSimboloActivo(carga.s)) {
     return null
   }
 
-  if (typeof carga.s === 'string' && carga.s !== SIMBOLO) {
+  const precio = aPrecio(carga.c)
+
+  if (precio === null) {
     return null
   }
 
-  return aPrecio(carga.p)
+  return { simbolo: carga.s, precio }
+}
+
+export function parsearMarkPriceActivo(
+  datos: unknown,
+): PrecioActivoParseado | null {
+  const carga = cargaDeMensaje(datos)
+
+  if (
+    !carga ||
+    carga.e !== 'markPriceUpdate' ||
+    !esSimboloActivo(carga.s)
+  ) {
+    return null
+  }
+
+  const precio = aPrecio(carga.p)
+
+  if (precio === null) {
+    return null
+  }
+
+  return { simbolo: carga.s, precio }
+}
+
+export function parsearPrecioSpot(
+  datos: unknown,
+  simbolo: SimboloActivo = SIMBOLO,
+): number | null {
+  const parseado = parsearPrecioSpotActivo(datos)
+
+  return parseado?.simbolo === simbolo ? parseado.precio : null
+}
+
+export function parsearMarkPrice(
+  datos: unknown,
+  simbolo: SimboloActivo = SIMBOLO,
+): number | null {
+  const parseado = parsearMarkPriceActivo(datos)
+
+  return parseado?.simbolo === simbolo ? parseado.precio : null
 }

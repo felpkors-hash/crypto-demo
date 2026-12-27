@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest'
+import { ACTIVOS } from './activos'
 import {
   INTERVALOS_VELA,
   LIMITE_VELAS,
   URL_KLINES_REST,
-  URL_WS_MARK_PRICE,
-  URL_WS_SPOT_TICKER,
+  URL_WS_MARK_COMBINADO,
+  URL_WS_SPOT_COMBINADO,
   parsearKlines,
   parsearMarkPrice,
+  parsearMarkPriceActivo,
   parsearMensajeKline,
   parsearPrecioSpot,
+  parsearPrecioSpotActivo,
   urlKlineWs,
   urlKlines,
+  urlStreamsMark,
+  urlStreamsSpot,
 } from './binance'
 
 describe('endpoints de Binance', () => {
@@ -39,12 +44,28 @@ describe('endpoints de Binance', () => {
     expect(INTERVALOS_VELA).toEqual(['1m', '15m', '1h', '1d'])
   })
 
-  it('usa el stream spot para el precio spot y la ruta /market para el mark price', () => {
-    expect(URL_WS_SPOT_TICKER).toBe(
-      'wss://stream.binance.com:9443/ws/btcusdt@ticker',
+  it('usa un solo stream combinado spot con los cuatro activos', () => {
+    const esperado =
+      'wss://stream.binance.com:9443/stream?streams=' +
+      'btcusdt@ticker/ethusdt@ticker/solusdt@ticker/bnbusdt@ticker'
+
+    expect(urlStreamsSpot()).toBe(esperado)
+    expect(URL_WS_SPOT_COMBINADO).toBe(esperado)
+    expect(urlStreamsSpot(['BTCUSDT', 'ETHUSDT'])).toBe(
+      'wss://stream.binance.com:9443/stream?streams=btcusdt@ticker/ethusdt@ticker',
     )
-    expect(URL_WS_MARK_PRICE).toBe(
-      'wss://fstream.binance.com/market/ws/btcusdt@markPrice@1s',
+  })
+
+  it('usa un solo stream combinado de mark price en la ruta /market', () => {
+    const esperado =
+      'wss://fstream.binance.com/market/stream?streams=' +
+      'btcusdt@markPrice@1s/ethusdt@markPrice@1s/' +
+      'solusdt@markPrice@1s/bnbusdt@markPrice@1s'
+
+    expect(urlStreamsMark()).toBe(esperado)
+    expect(URL_WS_MARK_COMBINADO).toBe(esperado)
+    expect(urlStreamsMark(['ETHUSDT'])).toBe(
+      'wss://fstream.binance.com/market/stream?streams=ethusdt@markPrice@1s',
     )
   })
 })
@@ -87,7 +108,36 @@ describe('lectura de respuestas y mensajes', () => {
     expect(
       parsearPrecioSpot({ e: '24hrTicker', s: 'ETHUSDT', c: '100.25' }),
     ).toBeNull()
-    expect(parsearPrecioSpot({ e: '24hrTicker', s: 'BTCUSDT', c: '-1' })).toBeNull()
+    expect(
+      parsearPrecioSpot({ e: '24hrTicker', s: 'BTCUSDT', c: '-1' }),
+    ).toBeNull()
+  })
+
+  it('parsea el precio spot de cualquier activo del catálogo, también en mensajes combinados', () => {
+    for (const activo of ACTIVOS) {
+      const stream = `${activo.simbolo.toLowerCase()}@ticker`
+      const datos = {
+        stream,
+        data: {
+          e: '24hrTicker',
+          s: activo.simbolo,
+          c: '123.45',
+        },
+      }
+
+      expect(parsearPrecioSpotActivo(datos)).toEqual({
+        simbolo: activo.simbolo,
+        precio: 123.45,
+      })
+      expect(parsearPrecioSpot(datos, activo.simbolo)).toBe(123.45)
+    }
+
+    expect(
+      parsearPrecioSpotActivo({ e: '24hrTicker', s: 'XRPUSDT', c: '1' }),
+    ).toBeNull()
+    expect(
+      parsearPrecioSpotActivo({ e: '24hrTicker', s: 'ETHUSDT', c: '0' }),
+    ).toBeNull()
   })
 
   it('parsea el mark price de futuros', () => {
@@ -98,7 +148,49 @@ describe('lectura de respuestas y mensajes', () => {
       parsearMarkPrice({ e: 'markPriceUpdate', s: 'ETHUSDT', p: '101.75' }),
     ).toBeNull()
     expect(
-      parsearMarkPrice({ e: 'markPriceUpdate', s: 'BTCUSDT', p: 'no-es-numero' }),
+      parsearMarkPrice({
+        e: 'markPriceUpdate',
+        s: 'BTCUSDT',
+        p: 'no-es-numero',
+      }),
+    ).toBeNull()
+  })
+
+  it('parsea el mark price de cualquier activo del catálogo en mensajes combinados', () => {
+    for (const activo of ACTIVOS) {
+      const stream = `${activo.simbolo.toLowerCase()}@markPrice@1s`
+      const datos = {
+        stream,
+        data: {
+          e: 'markPriceUpdate',
+          s: activo.simbolo,
+          p: '987.65',
+        },
+      }
+
+      expect(parsearMarkPriceActivo(datos)).toEqual({
+        simbolo: activo.simbolo,
+        precio: 987.65,
+      })
+      expect(parsearMarkPrice(datos, activo.simbolo)).toBe(987.65)
+    }
+
+    expect(
+      parsearMarkPriceActivo({
+        e: 'markPriceUpdate',
+        s: 'XRPUSDT',
+        p: '1',
+      }),
+    ).toBeNull()
+    expect(
+      parsearMarkPriceActivo({ e: 'ticker', s: 'ETHUSDT', p: '1' }),
+    ).toBeNull()
+    expect(
+      parsearMarkPriceActivo({
+        e: 'markPriceUpdate',
+        s: 'BNBUSDT',
+        p: '0',
+      }),
     ).toBeNull()
   })
 })

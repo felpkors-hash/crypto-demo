@@ -1,8 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { SIMBOLO } from '../data/binance'
-import { obtenerBloqueoOperacion } from '../data/precios'
-import type { PrecioEnVivo } from '../data/tipos'
-import { useCartera } from '../data/useCartera'
+import { useId, useState } from 'react'
+import { SIMBOLO } from '../data/activos'
+import { useCarteraApp } from '../data/contextoCartera'
 import { valorarCarteraUnificada } from '../data/carteraUnificada'
 import type { OperacionLiquidacion } from '../data/carteraUnificada'
 import {
@@ -15,38 +13,28 @@ import { PanelApalancamiento } from './PanelApalancamiento'
 import { PanelSpot } from './PanelSpot'
 import './PanelCartera.css'
 
-type Props = {
-  spot: PrecioEnVivo
-  mark?: PrecioEnVivo
-  ahora: number
-}
-
 type Pestana = 'spot' | 'apalancamiento'
-
-const MARK_DESCONECTADO: PrecioEnVivo = {
-  precio: null,
-  actualizadoEn: null,
-  estado: 'desconectado',
-  intentosReconexion: 0,
-}
 
 function claveLiquidacion(operacion: OperacionLiquidacion): string {
   return `${operacion.posicion.id}:${operacion.timestamp}`
 }
 
-export function PanelCartera({ spot, mark, ahora }: Props) {
+export function PanelCartera() {
   const idBase = useId()
   const {
     estado,
+    spot: preciosSpot,
+    mark: preciosMark,
+    ahora,
     comprar,
     vender,
     abrir,
     cerrar,
     cerrarParcial,
-    liquidarPorMark,
     reiniciar,
-  } = useCartera()
-  const markActual = mark ?? MARK_DESCONECTADO
+  } = useCarteraApp()
+  const spot = preciosSpot[SIMBOLO]
+  const markActual = preciosMark[SIMBOLO]
   const [pestana, setPestana] = useState<Pestana>('spot')
   const [confirmandoReinicio, setConfirmandoReinicio] = useState(false)
   const [versionReinicio, setVersionReinicio] = useState(0)
@@ -64,29 +52,6 @@ export function PanelCartera({ spot, mark, ahora }: Props) {
           .map(claveLiquidacion),
       ),
   )
-  const ultimoMarkEvaluado = useRef<string | null>(null)
-
-  const claveMark =
-    markActual.precio !== null && markActual.actualizadoEn !== null
-      ? `${markActual.actualizadoEn}:${markActual.precio}`
-      : null
-
-  useEffect(() => {
-    if (claveMark === null) {
-      return
-    }
-
-    if (ultimoMarkEvaluado.current === claveMark) {
-      return
-    }
-
-    if (obtenerBloqueoOperacion(markActual, ahora) !== null) {
-      return
-    }
-
-    ultimoMarkEvaluado.current = claveMark
-    liquidarPorMark(markActual, ahora)
-  }, [claveMark, markActual, ahora, liquidarPorMark])
 
   const { cartera } = estado
   const liquidacionesAutomaticas = estado.operacionesApalancadas.filter(
@@ -102,8 +67,8 @@ export function PanelCartera({ spot, mark, ahora }: Props) {
   const cantidadBtc = activoBtc?.cantidad ?? 0
   const valoracion = valorarCarteraUnificada(
     estado,
-    spot.precio,
-    markActual.precio,
+    { spot: preciosSpot, mark: preciosMark },
+    ahora,
   )
 
   function confirmarReinicio(): void {

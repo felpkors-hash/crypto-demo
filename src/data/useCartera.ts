@@ -7,6 +7,7 @@ import type {
   ResultadoCompra,
   ResultadoVenta,
 } from '../engine'
+import { SIMBOLO } from './activos'
 import { CLAVE_ALMACEN_CARTERA } from './almacenCartera'
 import {
   CLAVE_ALMACEN_CARTERA_UNIFICADA,
@@ -15,7 +16,6 @@ import {
   liquidarAutomaticamentePersistida,
   reiniciarAlmacenCartera,
 } from './almacenCarteraUnificada'
-import { SIMBOLO } from './binance'
 import {
   abrirPosicionEnCartera,
   aplicarCompraSpot,
@@ -33,6 +33,7 @@ import type {
 import type { PrecioEnVivo } from './tipos'
 
 export type SolicitudAperturaHook = {
+  simbolo?: string
   lado: Lado
   margin: number
   leverage: number
@@ -46,11 +47,13 @@ export type UseCarteraResultado = {
     monto: number,
     precio: number,
     timestamp: number,
+    simbolo?: string,
   ) => ResultadoCartera<ResultadoCompra>
   vender: (
     cantidad: number,
     precio: number,
     timestamp: number,
+    simbolo?: string,
   ) => ResultadoCartera<ResultadoVenta>
   abrir: (
     solicitud: SolicitudAperturaHook,
@@ -67,6 +70,7 @@ export type UseCarteraResultado = {
     timestamp: number,
   ) => ResultadoUnificado<EventoApalancado>
   liquidarPorMark: (
+    simbolo: string,
     mark: PrecioEnVivo,
     ahora: number,
   ) => OperacionLiquidacion[]
@@ -121,13 +125,14 @@ export function useCartera(): UseCarteraResultado {
       monto: number,
       precio: number,
       timestamp: number,
+      simbolo: string = SIMBOLO,
     ): ResultadoCartera<ResultadoCompra> => {
       const resultado = ejecutarMutacionCartera(
         estadoRef.current,
         (vigente) => {
           const compra = comprarActivo(
             vigente.cartera,
-            SIMBOLO,
+            simbolo,
             monto,
             precio,
             timestamp,
@@ -160,13 +165,14 @@ export function useCartera(): UseCarteraResultado {
       cantidad: number,
       precio: number,
       timestamp: number,
+      simbolo: string = SIMBOLO,
     ): ResultadoCartera<ResultadoVenta> => {
       const resultado = ejecutarMutacionCartera(
         estadoRef.current,
         (vigente) => {
           const venta = venderActivo(
             vigente.cartera,
-            SIMBOLO,
+            simbolo,
             cantidad,
             precio,
             timestamp,
@@ -310,9 +316,14 @@ export function useCartera(): UseCarteraResultado {
   )
 
   const liquidarPorMark = useCallback(
-    (mark: PrecioEnVivo, ahora: number): OperacionLiquidacion[] => {
+    (
+      simbolo: string,
+      mark: PrecioEnVivo,
+      ahora: number,
+    ): OperacionLiquidacion[] => {
       const resultado = liquidarAutomaticamentePersistida(
         estadoRef.current,
+        simbolo,
         mark,
         ahora,
       )

@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
-import { SIMBOLO } from '../data/binance'
+import { SIMBOLO } from '../data/activos'
 import { obtenerBloqueoOperacion } from '../data/precios'
 import type { PrecioEnVivo } from '../data/tipos'
 import type { Operacion } from '../data/carteraSpot'

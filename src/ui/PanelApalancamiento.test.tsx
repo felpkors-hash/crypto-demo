@@ -250,7 +250,7 @@ describe('PanelApalancamiento', () => {
     ).estado
 
     estado = abrir(estado, 'pos-2', 'short', 500, 5, 400)
-    estado = liquidarAutomaticamente(estado, 60_000, 500).estado
+    estado = liquidarAutomaticamente(estado, 'BTCUSDT', 60_000, 500).estado
 
     estado = abrir(estado, 'pos-3', 'long', 200, 2, 600)
     estado = desenvolver(
