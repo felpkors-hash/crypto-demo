@@ -3,6 +3,7 @@ import type { Cartera, ResultadoCompra, ResultadoVenta } from '../engine'
 export const SALDO_INICIAL_USDT = 10_000
 
 export type OperacionCompra = {
+  id?: string
   tipo: 'compra'
   simbolo: string
   timestamp: number
@@ -14,6 +15,7 @@ export type OperacionCompra = {
 }
 
 export type OperacionVenta = {
+  id?: string
   tipo: 'venta'
   simbolo: string
   timestamp: number

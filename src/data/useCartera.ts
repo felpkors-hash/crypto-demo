@@ -50,6 +50,7 @@ export type ErrorPersistenciaCartera =
   | 'CONFLICTO_VERSION'
   | 'SIN_SESION'
   | 'CARGANDO_CARTERA'
+  | 'RESULTADO_INCIERTO'
 
 export type CodigoErrorAccion<E> = E | ErrorPersistenciaCartera
 
@@ -75,6 +76,8 @@ export type SolicitudAperturaHook = {
 export type OpcionesUseCartera = {
   repositorio?: RepositorioCarteraRemota | null
   usuarioId?: string | null
+  versionSesion?: number
+  obtenerVersionSesion?: () => number
   remotoConfigurado?: boolean
 }
 
@@ -150,7 +153,9 @@ function mapearErrorRemoto<E>(
 
   return error.error === 'CONFLICTO_VERSION'
     ? 'CONFLICTO_VERSION'
-    : 'ERROR_GUARDADO'
+    : error.error === 'RESULTADO_INCIERTO'
+      ? 'RESULTADO_INCIERTO'
+      : 'ERROR_GUARDADO'
 }
 
 function textoErrorRemoto(codigo: CodigoErrorRemoto): string {
@@ -168,12 +173,17 @@ function textoErrorRemoto(codigo: CodigoErrorRemoto): string {
   }
 }
 
+const MENSAJE_RESULTADO_INCIERTO =
+  'No se pudo confirmar si la operación se guardó. Recarga la cartera antes de volver a operar.'
+
 export function useCartera(
   opciones: OpcionesUseCartera = {},
 ): UseCarteraResultado {
   const {
     repositorio = null,
     usuarioId = null,
+    versionSesion = 0,
+    obtenerVersionSesion,
     remotoConfigurado = false,
   } = opciones
   const modoRemoto = repositorio !== null && usuarioId !== null
@@ -181,24 +191,38 @@ export function useCartera(
   const [estado, setEstado] = useState<EstadoCartera>(() =>
     remotoConfigurado ? crearEstadoCarteraInicial() : cargarCarteraUnificada(),
   )
-  const [usuarioCargadoId, setUsuarioCargadoId] = useState<string | null>(null)
+  const [sesionCargada, setSesionCargada] = useState(-1)
   const [recargando, setRecargando] = useState(false)
-  const [guardando, setGuardando] = useState(false)
+  const [guardandoEstado, setGuardandoEstado] = useState({
+    sesion: -1,
+    cantidad: 0,
+  })
   const [avisoSincronizacion, setAvisoSincronizacion] = useState<string | null>(
     null,
   )
   const [migracionPendiente, setMigracionPendiente] =
     useState<EstadoCartera | null>(null)
-
-  const cargandoCartera =
-    modoRemoto && (usuarioCargadoId !== usuarioId || recargando)
+  const [resultadoIncierto, setResultadoIncierto] = useState(false)
 
   const estadoRef = useRef(estado)
   const registroRef = useRef<RegistroCarteraRemota | null>(null)
   const migracionPendienteRef = useRef<EstadoCartera | null>(null)
   const usuarioAnteriorRef = useRef<string | null>(usuarioId)
-  const operacionesEnCursoRef = useRef(0)
+  const resultadoInciertoRef = useRef(false)
   const encolarRef = useRef<ReturnType<typeof crearColaAsincrona> | null>(null)
+
+  const sesionActual = obtenerVersionSesion?.() ?? versionSesion
+  const guardando =
+    guardandoEstado.sesion === sesionActual && guardandoEstado.cantidad > 0
+  const cargandoCartera =
+    modoRemoto &&
+    (sesionCargada !== sesionActual || recargando || resultadoIncierto)
+
+  const sesionVigente = useCallback(
+    (sesion: number) =>
+      (obtenerVersionSesion?.() ?? versionSesion) === sesion,
+    [obtenerVersionSesion, versionSesion],
+  )
 
   const obtenerEncolar = useCallback(() => {
     if (encolarRef.current === null) {
@@ -227,37 +251,44 @@ export function useCartera(
     setMigracionPendiente(pendiente)
   }, [])
 
-  const iniciarGuardado = useCallback(() => {
-    operacionesEnCursoRef.current += 1
-    setGuardando(true)
+  const actualizarResultadoIncierto = useCallback((incierto: boolean) => {
+    resultadoInciertoRef.current = incierto
+    setResultadoIncierto(incierto)
   }, [])
 
-  const finalizarGuardado = useCallback(() => {
-    operacionesEnCursoRef.current = Math.max(
-      0,
-      operacionesEnCursoRef.current - 1,
+  const iniciarGuardado = useCallback((sesion: number) => {
+    setGuardandoEstado((actual) => ({
+      sesion,
+      cantidad: actual.sesion === sesion ? actual.cantidad + 1 : 1,
+    }))
+  }, [])
+
+  const finalizarGuardado = useCallback((sesion: number) => {
+    setGuardandoEstado((actual) =>
+      actual.sesion === sesion
+        ? { sesion, cantidad: Math.max(0, actual.cantidad - 1) }
+        : actual,
     )
-    if (operacionesEnCursoRef.current === 0) {
-      setGuardando(false)
-    }
   }, [])
 
   const limpiarSesion = useCallback(() => {
     registroRef.current = null
     actualizarMigracion(null)
-    setAvisoSincronizacion(null)
-    setUsuarioCargadoId(null)
+    if (!resultadoInciertoRef.current) {
+      setAvisoSincronizacion(null)
+    }
+    setSesionCargada(-1)
     setRecargando(false)
-    setGuardando(false)
-    operacionesEnCursoRef.current = 0
+    setGuardandoEstado({ sesion: sesionActual, cantidad: 0 })
     limpiarAlmacenLocalSesion()
     actualizarEstado(crearEstadoCarteraInicial())
-  }, [actualizarEstado, actualizarMigracion])
+  }, [actualizarEstado, actualizarMigracion, sesionActual])
 
   const aplicarCargaDesdeNube = useCallback(
     async (
       repo: RepositorioCarteraRemota,
       uid: string,
+      sesion: number,
       esVigente: () => boolean,
     ) => {
       const resultado = await repo.cargar(uid)
@@ -269,12 +300,17 @@ export function useCartera(
       if (!resultado.ok) {
         registroRef.current = null
         actualizarEstado(crearEstadoCarteraInicial())
-        setAvisoSincronizacion(textoErrorRemoto(resultado.error))
-        setUsuarioCargadoId(uid)
+        setAvisoSincronizacion(
+          resultadoInciertoRef.current
+            ? `${MENSAJE_RESULTADO_INCIERTO} No se pudo recargar la cartera.`
+            : textoErrorRemoto(resultado.error),
+        )
+        setSesionCargada(sesion)
         setRecargando(false)
         return
       }
 
+      actualizarResultadoIncierto(false)
       const local = cargarCarteraUnificada()
       const decision = resolverPrimerInicio(resultado.valor, local)
 
@@ -282,7 +318,7 @@ export function useCartera(
         actualizarMigracion(null)
         setAvisoSincronizacion(null)
         actualizarRegistro(decision.registro)
-        setUsuarioCargadoId(uid)
+        setSesionCargada(sesion)
         setRecargando(false)
         return
       }
@@ -292,7 +328,7 @@ export function useCartera(
         setAvisoSincronizacion(null)
         actualizarEstado(crearEstadoCarteraInicial())
         actualizarMigracion(decision.estadoLocal)
-        setUsuarioCargadoId(uid)
+        setSesionCargada(sesion)
         setRecargando(false)
         return
       }
@@ -308,7 +344,7 @@ export function useCartera(
         setAvisoSincronizacion(null)
         actualizarRegistro(creado.valor)
         limpiarAlmacenLocalSesion()
-        setUsuarioCargadoId(uid)
+        setSesionCargada(sesion)
         setRecargando(false)
         return
       }
@@ -329,16 +365,21 @@ export function useCartera(
               : textoErrorRemoto(recarga.error),
           )
         }
-        setUsuarioCargadoId(uid)
+        setSesionCargada(sesion)
         setRecargando(false)
         return
       }
 
       setAvisoSincronizacion(textoErrorRemoto(creado.error))
-      setUsuarioCargadoId(uid)
+      setSesionCargada(sesion)
       setRecargando(false)
     },
-    [actualizarEstado, actualizarMigracion, actualizarRegistro],
+    [
+      actualizarEstado,
+      actualizarMigracion,
+      actualizarRegistro,
+      actualizarResultadoIncierto,
+    ],
   )
 
   useEffect(() => {
@@ -356,9 +397,15 @@ export function useCartera(
     }
 
     let activo = true
+    const sesion = obtenerVersionSesion?.() ?? versionSesion
     void Promise.resolve().then(() => {
       if (activo) {
-        return aplicarCargaDesdeNube(repositorio, usuarioId, () => activo)
+        return aplicarCargaDesdeNube(
+          repositorio,
+          usuarioId,
+          sesion,
+          () => activo && sesionVigente(sesion),
+        )
       }
       return undefined
     })
@@ -366,7 +413,14 @@ export function useCartera(
     return () => {
       activo = false
     }
-  }, [aplicarCargaDesdeNube, repositorio, usuarioId])
+  }, [
+    aplicarCargaDesdeNube,
+    obtenerVersionSesion,
+    repositorio,
+    sesionVigente,
+    usuarioId,
+    versionSesion,
+  ])
 
   useEffect(() => {
     if (remotoConfigurado) {
@@ -398,9 +452,18 @@ export function useCartera(
         return false
       }
 
-      iniciarGuardado()
+      const sesion = obtenerVersionSesion?.() ?? versionSesion
+      if (resultadoInciertoRef.current || cargandoCartera) {
+        return false
+      }
+
+      iniciarGuardado(sesion)
       try {
         const creado = await repositorio.crear(usuarioId, estadoInicial)
+
+        if (!sesionVigente(sesion)) {
+          return false
+        }
 
         if (creado.ok) {
           actualizarRegistro(creado.valor)
@@ -412,6 +475,9 @@ export function useCartera(
 
         if (creado.error === 'YA_EXISTE') {
           const recarga = await repositorio.cargar(usuarioId)
+          if (!sesionVigente(sesion)) {
+            return false
+          }
           if (recarga.ok && recarga.valor !== null) {
             actualizarRegistro(recarga.valor)
             actualizarMigracion(null)
@@ -425,7 +491,7 @@ export function useCartera(
         setAvisoSincronizacion(textoErrorRemoto(creado.error))
         return false
       } finally {
-        finalizarGuardado()
+        finalizarGuardado(sesion)
       }
     },
     [
@@ -433,8 +499,12 @@ export function useCartera(
       actualizarRegistro,
       finalizarGuardado,
       iniciarGuardado,
+      cargandoCartera,
+      obtenerVersionSesion,
       repositorio,
+      sesionVigente,
       usuarioId,
+      versionSesion,
     ],
   )
 
@@ -454,11 +524,27 @@ export function useCartera(
     if (!repositorio || !usuarioId) {
       return
     }
+    const sesion = obtenerVersionSesion?.() ?? versionSesion
     setRecargando(true)
-    setAvisoSincronizacion(null)
+    if (!resultadoInciertoRef.current) {
+      setAvisoSincronizacion(null)
+    }
     actualizarMigracion(null)
-    await aplicarCargaDesdeNube(repositorio, usuarioId, () => true)
-  }, [actualizarMigracion, aplicarCargaDesdeNube, repositorio, usuarioId])
+    await aplicarCargaDesdeNube(
+      repositorio,
+      usuarioId,
+      sesion,
+      () => sesionVigente(sesion),
+    )
+  }, [
+    actualizarMigracion,
+    aplicarCargaDesdeNube,
+    obtenerVersionSesion,
+    repositorio,
+    sesionVigente,
+    usuarioId,
+    versionSesion,
+  ])
 
   const ejecutarAccion = useCallback(
     async <T, E>(
@@ -469,26 +555,37 @@ export function useCartera(
         | { ok: false; error: E },
     ): Promise<ResultadoAccion<T, E>> => {
       if (modoRemoto && repositorio && usuarioId) {
+        if (resultadoInciertoRef.current) {
+          return { ok: false, error: 'RESULTADO_INCIERTO' }
+        }
         if (migracionPendienteRef.current !== null || cargandoCartera) {
           return { ok: false, error: 'CARGANDO_CARTERA' }
         }
 
+        const sesion = obtenerVersionSesion?.() ?? versionSesion
         const encolar = obtenerEncolar()
 
         return encolar(async () => {
+          if (!sesionVigente(sesion)) {
+            return { ok: false, error: 'CARGANDO_CARTERA' }
+          }
           const actual = registroRef.current
 
           if (!actual || actual.userId !== usuarioId) {
             return { ok: false, error: 'CARGANDO_CARTERA' }
           }
 
-          iniciarGuardado()
+          iniciarGuardado(sesion)
           try {
             const resultado = await ejecutarOperacionRemota(
               repositorio,
               actual,
               mutar,
             )
+
+            if (!sesionVigente(sesion)) {
+              return { ok: false, error: 'CARGANDO_CARTERA' }
+            }
 
             if (resultado.ok) {
               actualizarRegistro(resultado.registro)
@@ -498,15 +595,26 @@ export function useCartera(
 
             if (resultado.registroActual !== null) {
               actualizarRegistro(resultado.registroActual)
+            } else if (resultado.error.origen === 'remoto') {
+              registroRef.current = null
+              setSesionCargada(-1)
+              if (resultado.error.error === 'RESULTADO_INCIERTO') {
+                actualizarResultadoIncierto(true)
+                setAvisoSincronizacion(
+                  resultado.error.mensaje ?? MENSAJE_RESULTADO_INCIERTO,
+                )
+              }
             }
 
             if (resultado.error.origen === 'remoto') {
-              setAvisoSincronizacion(textoErrorRemoto(resultado.error.error))
+              if (resultado.error.error !== 'RESULTADO_INCIERTO') {
+                setAvisoSincronizacion(textoErrorRemoto(resultado.error.error))
+              }
             }
 
             return { ok: false, error: mapearErrorRemoto(resultado.error) }
           } finally {
-            finalizarGuardado()
+            finalizarGuardado(sesion)
           }
         })
       }
@@ -536,14 +644,18 @@ export function useCartera(
     [
       actualizarEstado,
       actualizarRegistro,
+      actualizarResultadoIncierto,
       cargandoCartera,
       finalizarGuardado,
       iniciarGuardado,
       modoRemoto,
+      obtenerVersionSesion,
       obtenerEncolar,
       remotoConfigurado,
       repositorio,
+      sesionVigente,
       usuarioId,
+      versionSesion,
     ],
   )
 
@@ -704,13 +816,20 @@ export function useCartera(
       ahora: number,
     ): Promise<ResultadoLiquidacionAccion> => {
       if (modoRemoto && repositorio && usuarioId) {
+        if (resultadoInciertoRef.current) {
+          return { liquidadas: [], guardado: false, conflicto: false }
+        }
         if (migracionPendienteRef.current !== null || cargandoCartera) {
           return { liquidadas: [], guardado: false, conflicto: false }
         }
 
+        const sesion = obtenerVersionSesion?.() ?? versionSesion
         const encolar = obtenerEncolar()
 
         return encolar(async () => {
+          if (!sesionVigente(sesion)) {
+            return { liquidadas: [], guardado: false, conflicto: false }
+          }
           const actual = registroRef.current
 
           if (!actual || actual.userId !== usuarioId) {
@@ -725,6 +844,16 @@ export function useCartera(
             ahora,
           )
 
+          if (!sesionVigente(sesion)) {
+            return { liquidadas: [], guardado: false, conflicto: false }
+          }
+
+          if (resultado.resultadoIncierto) {
+            actualizarResultadoIncierto(true)
+            setAvisoSincronizacion(MENSAJE_RESULTADO_INCIERTO)
+            return { liquidadas: [], guardado: false, conflicto: false }
+          }
+
           if (resultado.conflicto) {
             actualizarRegistro(resultado.registro)
             return {
@@ -735,6 +864,9 @@ export function useCartera(
           }
 
           if (!resultado.guardado) {
+            if (resultado.registro !== actual) {
+              actualizarRegistro(resultado.registro)
+            }
             return {
               liquidadas: [],
               guardado: false,
@@ -782,12 +914,16 @@ export function useCartera(
     [
       actualizarEstado,
       actualizarRegistro,
+      actualizarResultadoIncierto,
       cargandoCartera,
       modoRemoto,
+      obtenerVersionSesion,
       obtenerEncolar,
       remotoConfigurado,
       repositorio,
+      sesionVigente,
       usuarioId,
+      versionSesion,
     ],
   )
 
@@ -818,7 +954,9 @@ export function useCartera(
   }, [actualizarEstado, ejecutarAccion, modoRemoto, remotoConfigurado])
 
   const limpiarAvisoSincronizacion = useCallback(() => {
-    setAvisoSincronizacion(null)
+    if (!resultadoInciertoRef.current) {
+      setAvisoSincronizacion(null)
+    }
   }, [])
 
   return {

@@ -95,13 +95,15 @@ export function normalizarOperacion(valor: unknown): Operacion | null {
   }
 
   const { tipo, simbolo, timestamp, precio, cantidad } = valor
+  const id = valor.id
 
   if (
     (tipo !== 'compra' && tipo !== 'venta') ||
     !esTextoNoVacio(simbolo) ||
     !esTimestampValido(timestamp) ||
     !esPositivo(precio) ||
-    !esPositivo(cantidad)
+    !esPositivo(cantidad) ||
+    (id !== undefined && !esTextoNoVacio(id))
   ) {
     return null
   }
@@ -121,6 +123,7 @@ export function normalizarOperacion(valor: unknown): Operacion | null {
     }
 
     const operacion: OperacionCompra = {
+      ...(id === undefined ? {} : { id }),
       tipo,
       simbolo,
       timestamp,
@@ -147,6 +150,7 @@ export function normalizarOperacion(valor: unknown): Operacion | null {
   }
 
   const operacion: OperacionVenta = {
+    ...(id === undefined ? {} : { id }),
     tipo,
     simbolo,
     timestamp,

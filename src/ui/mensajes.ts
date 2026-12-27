@@ -51,7 +51,8 @@ export function esErrorPersistencia(
     codigo === 'ERROR_GUARDADO' ||
     codigo === 'CONFLICTO_VERSION' ||
     codigo === 'SIN_SESION' ||
-    codigo === 'CARGANDO_CARTERA'
+    codigo === 'CARGANDO_CARTERA' ||
+    codigo === 'RESULTADO_INCIERTO'
   )
 }
 
@@ -67,6 +68,8 @@ export function mensajeErrorPersistencia(
       return 'Inicia sesión para guardar esta operación.'
     case 'CARGANDO_CARTERA':
       return 'Espera un momento mientras se carga tu cartera.'
+    case 'RESULTADO_INCIERTO':
+      return 'El resultado es incierto. Recarga la cartera antes de volver a operar.'
   }
 }
 

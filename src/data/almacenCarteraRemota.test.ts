@@ -45,6 +45,17 @@ describe('almacenCarteraRemota', () => {
     expect(deserializarEstadoCartera(serializado)).toEqual(estado)
   })
 
+  it('conserva los identificadores de operaciones al persistir y recargar', () => {
+    const estado = crearEstadoConDatos()
+    estado.operaciones[0] = { ...estado.operaciones[0], id: 'op-unica' }
+
+    expect(
+      deserializarEstadoCartera(
+        JSON.parse(JSON.stringify(serializarEstadoCartera(estado))),
+      ),
+    ).toEqual(estado)
+  })
+
   it('rechaza datos corruptos o con versión desconocida', () => {
     expect(deserializarEstadoCartera(null)).toBeNull()
     expect(deserializarEstadoCartera({})).toBeNull()

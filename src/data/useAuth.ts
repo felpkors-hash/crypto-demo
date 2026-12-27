@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
-import { limpiarAlmacenLocalSesion } from './sincronizacionCartera'
+import {
+  crearContadorSesion,
+  limpiarAlmacenLocalSesion,
+} from './sincronizacionCartera'
 import { supabase as clientePorDefecto } from './supabase'
 
 export type ResultadoAuth =
@@ -11,6 +14,8 @@ export type EstadoAuth = {
   configurado: boolean
   cargando: boolean
   usuario: User | null
+  versionSesion?: number
+  obtenerVersionSesion?: () => number
   iniciarSesion: (email: string, password: string) => Promise<ResultadoAuth>
   registrarse: (email: string, password: string) => Promise<ResultadoAuth>
   cerrarSesion: () => Promise<ResultadoAuth>
@@ -47,6 +52,8 @@ export function useAuth(
 ): EstadoAuth {
   const [cargando, setCargando] = useState(cliente !== null)
   const [usuario, setUsuario] = useState<User | null>(null)
+  const [versionSesion, setVersionSesion] = useState(0)
+  const contadorSesionRef = useRef(crearContadorSesion())
 
   useEffect(() => {
     if (!cliente) {
@@ -54,18 +61,25 @@ export function useAuth(
     }
 
     let activo = true
+    const versionInicial = contadorSesionRef.current.obtener()
 
     void cliente.auth
       .getSession()
       .then(({ data }) => {
-        if (!activo) {
+        if (
+          !activo ||
+          contadorSesionRef.current.obtener() !== versionInicial
+        ) {
           return
         }
         setUsuario(data.session?.user ?? null)
         setCargando(false)
       })
       .catch(() => {
-        if (!activo) {
+        if (
+          !activo ||
+          contadorSesionRef.current.obtener() !== versionInicial
+        ) {
           return
         }
         setUsuario(null)
@@ -73,9 +87,12 @@ export function useAuth(
       })
 
     const { data: suscripcion } = cliente.auth.onAuthStateChange(
-      (_evento, sesion) => {
+      (evento, sesion) => {
         if (!activo) {
           return
+        }
+        if (evento === 'SIGNED_IN' || evento === 'SIGNED_OUT') {
+          setVersionSesion(contadorSesionRef.current.incrementar())
         }
         setUsuario(sesion?.user ?? null)
         setCargando(false)
@@ -138,6 +155,7 @@ export function useAuth(
 
     const { error } = await cliente.auth.signOut()
 
+    setVersionSesion(contadorSesionRef.current.incrementar())
     limpiarAlmacenLocalSesion()
     setUsuario(null)
 
@@ -148,10 +166,17 @@ export function useAuth(
     return { ok: true }
   }, [cliente])
 
+  const obtenerVersionSesion = useCallback(
+    () => contadorSesionRef.current.obtener(),
+    [],
+  )
+
   return {
     configurado: cliente !== null,
     cargando,
     usuario,
+    versionSesion,
+    obtenerVersionSesion,
     iniciarSesion,
     registrarse,
     cerrarSesion,

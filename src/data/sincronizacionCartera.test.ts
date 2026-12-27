@@ -19,6 +19,7 @@ import {
 import type { EstadoCartera } from './carteraUnificada'
 import {
   crearColaAsincrona,
+  crearContadorSesion,
   ejecutarLiquidacionRemota,
   ejecutarOperacionRemota,
   limpiarAlmacenLocalSesion,
@@ -226,6 +227,78 @@ describe('sincronizacionCartera', () => {
     expect(resB.registroActual?.estado.operaciones[0].simbolo).toBe('BTCUSDT')
   })
 
+  it('reconoce un guardado correcto aunque se pierda la respuesta', async () => {
+    const { repositorio, filas } = crearRepositorioEnMemoria()
+    const creado = await repositorio.crear('u1', crearEstadoCarteraInicial())
+    expect(creado.ok).toBe(true)
+    if (!creado.ok) return
+
+    const repositorioConRespuestaPerdida: RepositorioCarteraRemota = {
+      ...repositorio,
+      async guardar(...argumentos) {
+        const guardado = await repositorio.guardar(...argumentos)
+        return guardado.ok ? { ok: false, error: 'ERROR_RED' } : guardado
+      },
+    }
+
+    const resultado = await ejecutarOperacionRemota(
+      repositorioConRespuestaPerdida,
+      creado.valor,
+      (vigente) => {
+        const compra = comprarActivo(vigente.cartera, 'BTCUSDT', 1000, 50_000, 100)
+        if (!compra.ok) return compra
+        return {
+          ok: true,
+          estado: aplicarCompraSpot(vigente, compra.valor),
+          valor: compra.valor,
+        }
+      },
+    )
+
+    expect(resultado.ok).toBe(true)
+    if (resultado.ok) {
+      expect(resultado.registro.version).toBe(2)
+      expect(resultado.registro.estado.operaciones).toHaveLength(1)
+      expect(resultado.registro.estado.operaciones[0].id).toBeTruthy()
+    }
+    expect(filas.get('u1')?.estado.operaciones).toHaveLength(1)
+  })
+
+  it('marca incierto un guardado si falla la red y no puede verificarse en la nube', async () => {
+    let falloRecarga = false
+    const { repositorio } = crearRepositorioEnMemoria({
+      fallarGuardar: () => 'ERROR_RED',
+      fallarCargar: () => (falloRecarga ? 'ERROR_RED' : null),
+    })
+    const creado = await repositorio.crear('u1', crearEstadoCarteraInicial())
+    expect(creado.ok).toBe(true)
+    if (!creado.ok) return
+    falloRecarga = true
+
+    const resultado = await ejecutarOperacionRemota(
+      repositorio,
+      creado.valor,
+      (vigente) => {
+        const compra = comprarActivo(vigente.cartera, 'BTCUSDT', 1000, 50_000, 100)
+        if (!compra.ok) return compra
+        return {
+          ok: true,
+          estado: aplicarCompraSpot(vigente, compra.valor),
+          valor: compra.valor,
+        }
+      },
+    )
+
+    expect(resultado.ok).toBe(false)
+    if (!resultado.ok) {
+      expect(resultado.error).toMatchObject({
+        origen: 'remoto',
+        error: 'RESULTADO_INCIERTO',
+      })
+      expect(resultado.registroActual).toBeNull()
+    }
+  })
+
   it('evita duplicar una liquidación automática cuando dos dispositivos ven el mismo mark price', async () => {
     const { repositorio, filas } = crearRepositorioEnMemoria()
     const creado = await repositorio.crear('u1', estadoConPosicionLong())
@@ -271,6 +344,69 @@ describe('sincronizacionCartera', () => {
     expect(
       final?.estado.operacionesApalancadas.filter((op) => op.tipo === 'liquidacion'),
     ).toHaveLength(1)
+  })
+
+  it('reconoce una liquidación guardada aunque se pierda la respuesta', async () => {
+    const { repositorio, filas } = crearRepositorioEnMemoria()
+    const creado = await repositorio.crear('u1', estadoConPosicionLong())
+    expect(creado.ok).toBe(true)
+    if (!creado.ok) return
+
+    const repositorioConRespuestaPerdida: RepositorioCarteraRemota = {
+      ...repositorio,
+      async guardar(...argumentos) {
+        const guardado = await repositorio.guardar(...argumentos)
+        return guardado.ok ? { ok: false, error: 'ERROR_RED' } : guardado
+      },
+    }
+
+    const resultado = await ejecutarLiquidacionRemota(
+      repositorioConRespuestaPerdida,
+      creado.valor,
+      'BTCUSDT',
+      {
+        precio: 40_000,
+        actualizadoEn: 1000,
+        estado: 'conectado',
+        intentosReconexion: 0,
+      },
+      1500,
+    )
+
+    expect(resultado.guardado).toBe(true)
+    expect(resultado.resultadoIncierto).toBe(false)
+    expect(resultado.liquidadas).toHaveLength(1)
+    expect(resultado.registro.version).toBe(2)
+    expect(filas.get('u1')?.estado.posiciones).toHaveLength(0)
+  })
+
+  it('marca incierta una liquidación si no puede verificarse el resultado en la nube', async () => {
+    let falloRecarga = false
+    const { repositorio } = crearRepositorioEnMemoria({
+      fallarGuardar: () => 'ERROR_RED',
+      fallarCargar: () => (falloRecarga ? 'ERROR_RED' : null),
+    })
+    const creado = await repositorio.crear('u1', estadoConPosicionLong())
+    expect(creado.ok).toBe(true)
+    if (!creado.ok) return
+    falloRecarga = true
+
+    const resultado = await ejecutarLiquidacionRemota(
+      repositorio,
+      creado.valor,
+      'BTCUSDT',
+      {
+        precio: 40_000,
+        actualizadoEn: 1000,
+        estado: 'conectado',
+        intentosReconexion: 0,
+      },
+      1500,
+    )
+
+    expect(resultado.guardado).toBe(false)
+    expect(resultado.resultadoIncierto).toBe(true)
+    expect(resultado.liquidadas).toHaveLength(0)
   })
 
   it('no da por hecha la operación ni altera el estado si falla el guardado en la nube', async () => {
@@ -396,5 +532,16 @@ describe('sincronizacionCartera', () => {
 
     expect(await Promise.all([primera, segunda])).toEqual([1, 2])
     expect(orden).toEqual(['inicio-1', 'fin-1', 'inicio-2', 'fin-2'])
+  })
+
+  it('invalida respuestas tardías al cerrar y reabrir sesión con el mismo usuario', () => {
+    const contador = crearContadorSesion()
+    const sesionAnterior = contador.obtener()
+
+    contador.incrementar()
+    contador.incrementar()
+
+    expect(contador.esVigente(sesionAnterior)).toBe(false)
+    expect(contador.esVigente(contador.obtener())).toBe(true)
   })
 })

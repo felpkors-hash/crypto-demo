@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { Posicion } from '../engine'
 import type { OperacionLiquidacion } from '../data/carteraUnificada'
-import { explicarLiquidacion, mensajeErrorApalancado } from './mensajes'
+import {
+  explicarLiquidacion,
+  mensajeErrorApalancado,
+  mensajeErrorPersistencia,
+} from './mensajes'
 import { formatearUsdt } from './formato'
 
 const posicion: Posicion = {
@@ -63,6 +67,12 @@ describe('mensajes de apalancamiento', () => {
     expect(mensajeErrorApalancado('FRACCION_INVALIDA')).toContain('porcentaje')
     expect(mensajeErrorApalancado('POSICION_NO_ENCONTRADA')).toContain(
       'ya no está abierta',
+    )
+  })
+
+  it('indica que no se debe operar mientras el resultado remoto sea incierto', () => {
+    expect(mensajeErrorPersistencia('RESULTADO_INCIERTO')).toContain(
+      'Recarga la cartera',
     )
   })
 })

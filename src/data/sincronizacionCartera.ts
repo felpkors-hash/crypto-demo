@@ -25,7 +25,11 @@ export type DecisionPrimerInicio =
 
 export type ErrorOperacionRemota<E = CodigoErrorUnificada> =
   | { origen: 'negocio'; error: E }
-  | { origen: 'remoto'; error: CodigoErrorRemoto; mensaje?: string }
+  | {
+      origen: 'remoto'
+      error: CodigoErrorRemoto | 'RESULTADO_INCIERTO'
+      mensaje?: string
+    }
 
 export type ResultadoOperacionRemota<T, E = CodigoErrorUnificada> =
   | { ok: true; registro: RegistroCarteraRemota; valor: T }
@@ -41,7 +45,43 @@ export type ResultadoLiquidacionRemota = {
   bloqueo: BloqueoOperacion | null
   guardado: boolean
   conflicto: boolean
+  resultadoIncierto: boolean
   error: CodigoErrorRemoto | null
+}
+
+let secuenciaIdOperacion = 0
+
+export function crearContadorSesion() {
+  let actual = 0
+
+  return {
+    obtener: () => actual,
+    incrementar: () => {
+      actual += 1
+      return actual
+    },
+    esVigente: (sesion: number) => actual === sesion,
+  }
+}
+
+function asignarIdsOperacionesNuevas(
+  anterior: EstadoCartera,
+  siguiente: EstadoCartera,
+): EstadoCartera {
+  const operaciones = siguiente.operaciones.map((operacion, indice) => {
+    if (indice < anterior.operaciones.length || operacion.id) {
+      return operacion
+    }
+
+    secuenciaIdOperacion += 1
+    const aleatorio =
+      typeof globalThis.crypto?.randomUUID === 'function'
+        ? globalThis.crypto.randomUUID()
+        : `${operacion.timestamp}-${secuenciaIdOperacion}`
+    return { ...operacion, id: `op-${aleatorio}` }
+  })
+
+  return { ...siguiente, operaciones }
 }
 
 export function tieneDatosCartera(estado: EstadoCartera): boolean {
@@ -108,9 +148,14 @@ export async function ejecutarOperacionRemota<T, E = CodigoErrorUnificada>(
     }
   }
 
+  const estadoGuardado = asignarIdsOperacionesNuevas(
+    registroActual.estado,
+    resultado.estado,
+  )
+
   const guardado = await repositorio.guardar(
     registroActual.userId,
-    resultado.estado,
+    estadoGuardado,
     registroActual.version,
   )
 
@@ -136,6 +181,47 @@ export async function ejecutarOperacionRemota<T, E = CodigoErrorUnificada>(
     }
   }
 
+  if (guardado.error === 'ERROR_RED') {
+    const recarga = await repositorio.cargar(registroActual.userId)
+    if (!recarga.ok) {
+      return {
+        ok: false,
+        error: {
+          origen: 'remoto',
+          error: 'RESULTADO_INCIERTO',
+          mensaje:
+            'No se pudo confirmar si la operación se guardó. Recarga la cartera antes de volver a operar.',
+        },
+        registroActual: null,
+      }
+    }
+
+    if (
+      recarga.valor !== null &&
+      operacionesNuevasPersistidas(
+        registroActual.estado,
+        estadoGuardado,
+        recarga.valor.estado,
+      )
+    ) {
+      return {
+        ok: true,
+        registro: recarga.valor,
+        valor: resultado.valor,
+      }
+    }
+
+    return {
+      ok: false,
+      error: {
+        origen: 'remoto',
+        error: 'ERROR_RED',
+        mensaje: guardado.mensaje,
+      },
+      registroActual: recarga.valor,
+    }
+  }
+
   return {
     ok: false,
     error: {
@@ -145,6 +231,59 @@ export async function ejecutarOperacionRemota<T, E = CodigoErrorUnificada>(
     },
     registroActual: null,
   }
+}
+
+function identidadOperacion(operacion: unknown): string {
+  if (
+    typeof operacion === 'object' &&
+    operacion !== null &&
+    'id' in operacion &&
+    typeof operacion.id === 'string'
+  ) {
+    return operacion.id
+  }
+
+  if (
+    typeof operacion === 'object' &&
+    operacion !== null &&
+    'tipo' in operacion &&
+    'timestamp' in operacion &&
+    'posicion' in operacion &&
+    typeof operacion.posicion === 'object' &&
+    operacion.posicion !== null &&
+    'id' in operacion.posicion
+  ) {
+    return `${String(operacion.tipo)}:${String(operacion.timestamp)}:${String(operacion.posicion.id)}`
+  }
+
+  return JSON.stringify(operacion) ?? String(operacion)
+}
+
+function operacionesNuevasPersistidas(
+  anterior: EstadoCartera,
+  esperado: EstadoCartera,
+  remoto: EstadoCartera,
+): boolean {
+  const nuevas = [
+    ...esperado.operaciones.slice(anterior.operaciones.length),
+    ...esperado.operacionesApalancadas.slice(
+      anterior.operacionesApalancadas.length,
+    ),
+  ]
+  const guardadas = [
+    ...remoto.operaciones,
+    ...remoto.operacionesApalancadas,
+  ]
+
+  return (
+    nuevas.length > 0 &&
+    nuevas.every((nueva) => {
+      const identidad = identidadOperacion(nueva)
+      return guardadas.some(
+        (guardada) => identidadOperacion(guardada) === identidad,
+      )
+    })
+  )
 }
 
 export async function ejecutarLiquidacionRemota(
@@ -168,6 +307,7 @@ export async function ejecutarLiquidacionRemota(
       bloqueo: evaluacion.bloqueo,
       guardado: true,
       conflicto: false,
+      resultadoIncierto: false,
       error: null,
     }
   }
@@ -185,6 +325,7 @@ export async function ejecutarLiquidacionRemota(
       bloqueo: null,
       guardado: true,
       conflicto: false,
+      resultadoIncierto: false,
       error: null,
     }
   }
@@ -197,7 +338,57 @@ export async function ejecutarLiquidacionRemota(
       bloqueo: null,
       guardado: false,
       conflicto: true,
+      resultadoIncierto: false,
       error: 'CONFLICTO_VERSION',
+    }
+  }
+
+  if (guardado.error === 'ERROR_RED') {
+    const recarga = await repositorio.cargar(registroActual.userId)
+    if (!recarga.ok) {
+      return {
+        registro: registroActual,
+        liquidadas: [],
+        bloqueo: null,
+        guardado: false,
+        conflicto: false,
+        resultadoIncierto: true,
+        error: 'ERROR_RED',
+      }
+    }
+
+    if (recarga.valor !== null) {
+      const identidadesEsperadas = new Set(
+        evaluacion.liquidadas.map(identidadOperacion),
+      )
+      const identidadesGuardadas = new Set(
+        recarga.valor.estado.operacionesApalancadas.map(identidadOperacion),
+      )
+      if (
+        [...identidadesEsperadas].every((identidad) =>
+          identidadesGuardadas.has(identidad),
+        )
+      ) {
+        return {
+          registro: recarga.valor,
+          liquidadas: evaluacion.liquidadas,
+          bloqueo: null,
+          guardado: true,
+          conflicto: false,
+          resultadoIncierto: false,
+          error: null,
+        }
+      }
+    }
+
+    return {
+      registro: recarga.valor ?? registroActual,
+      liquidadas: [],
+      bloqueo: null,
+      guardado: false,
+      conflicto: false,
+      resultadoIncierto: false,
+      error: 'ERROR_RED',
     }
   }
 
@@ -207,6 +398,7 @@ export async function ejecutarLiquidacionRemota(
     bloqueo: null,
     guardado: false,
     conflicto: false,
+    resultadoIncierto: false,
     error: guardado.error,
   }
 }
