@@ -42,6 +42,35 @@ export function crearEstadoInicial(): EstadoCarteraSpot {
   }
 }
 
+export function crearOperacionCompra(
+  resultado: ResultadoCompra,
+): OperacionCompra {
+  return {
+    tipo: 'compra',
+    simbolo: resultado.simbolo,
+    timestamp: resultado.timestamp,
+    precio: resultado.precio,
+    monto: resultado.monto,
+    cantidad: resultado.cantidad,
+    comision: resultado.comision,
+    totalPagado: resultado.totalPagado,
+  }
+}
+
+export function crearOperacionVenta(resultado: ResultadoVenta): OperacionVenta {
+  return {
+    tipo: 'venta',
+    simbolo: resultado.simbolo,
+    timestamp: resultado.timestamp,
+    precio: resultado.precio,
+    cantidad: resultado.cantidad,
+    importeBruto: resultado.importeBruto,
+    comision: resultado.comision,
+    importeNeto: resultado.importeNeto,
+    gananciaRealizada: resultado.gananciaRealizada,
+  }
+}
+
 export function aplicarResultadoCompra(
   estado: EstadoCarteraSpot,
   resultado: ResultadoCompra,
@@ -51,19 +80,7 @@ export function aplicarResultadoCompra(
       saldo: resultado.cartera.saldo,
       activos: resultado.cartera.activos.map((activo) => ({ ...activo })),
     },
-    operaciones: [
-      ...estado.operaciones,
-      {
-        tipo: 'compra',
-        simbolo: resultado.simbolo,
-        timestamp: resultado.timestamp,
-        precio: resultado.precio,
-        monto: resultado.monto,
-        cantidad: resultado.cantidad,
-        comision: resultado.comision,
-        totalPagado: resultado.totalPagado,
-      },
-    ],
+    operaciones: [...estado.operaciones, crearOperacionCompra(resultado)],
   }
 }
 
@@ -76,19 +93,6 @@ export function aplicarResultadoVenta(
       saldo: resultado.cartera.saldo,
       activos: resultado.cartera.activos.map((activo) => ({ ...activo })),
     },
-    operaciones: [
-      ...estado.operaciones,
-      {
-        tipo: 'venta',
-        simbolo: resultado.simbolo,
-        timestamp: resultado.timestamp,
-        precio: resultado.precio,
-        cantidad: resultado.cantidad,
-        importeBruto: resultado.importeBruto,
-        comision: resultado.comision,
-        importeNeto: resultado.importeNeto,
-        gananciaRealizada: resultado.gananciaRealizada,
-      },
-    ],
+    operaciones: [...estado.operaciones, crearOperacionVenta(resultado)],
   }
 }

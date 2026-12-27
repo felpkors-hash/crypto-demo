@@ -69,7 +69,7 @@ export function PantallaMercado() {
         />
       </section>
 
-      <PanelCartera spot={spot} ahora={ahora} />
+      <PanelCartera spot={spot} mark={mark} ahora={ahora} />
 
       <section className="grafico" aria-labelledby="titulo-grafico">
         <header className="grafico__cabecera">

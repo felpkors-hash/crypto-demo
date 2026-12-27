@@ -17,29 +17,29 @@ type CarteraGuardada = {
   operaciones: Operacion[]
 }
 
-function esObjeto(valor: unknown): valor is Record<string, unknown> {
+export function esObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === 'object' && valor !== null && !Array.isArray(valor)
 }
 
-function esNumeroFinito(valor: unknown): valor is number {
+export function esNumeroFinito(valor: unknown): valor is number {
   return typeof valor === 'number' && Number.isFinite(valor)
 }
 
-function esPositivo(valor: unknown): valor is number {
+export function esPositivo(valor: unknown): valor is number {
   return esNumeroFinito(valor) && valor > 0
 }
 
-function esNoNegativo(valor: unknown): valor is number {
+export function esNoNegativo(valor: unknown): valor is number {
   return esNumeroFinito(valor) && valor >= 0
 }
 
 const MAX_TIMESTAMP_MS = 8_640_000_000_000_000
 
-function esTimestampValido(valor: unknown): valor is number {
+export function esTimestampValido(valor: unknown): valor is number {
   return esNoNegativo(valor) && valor <= MAX_TIMESTAMP_MS
 }
 
-function esTextoNoVacio(valor: unknown): valor is string {
+export function esTextoNoVacio(valor: unknown): valor is string {
   return typeof valor === 'string' && valor.trim() !== ''
 }
 
@@ -61,7 +61,7 @@ function normalizarActivo(valor: unknown): Activo | null {
   return { simbolo, cantidad, costoTotal }
 }
 
-function normalizarCartera(valor: unknown): Cartera | null {
+export function normalizarCartera(valor: unknown): Cartera | null {
   if (!esObjeto(valor)) {
     return null
   }
@@ -89,7 +89,7 @@ function normalizarCartera(valor: unknown): Cartera | null {
   return { saldo, activos: activosNormalizados }
 }
 
-function normalizarOperacion(valor: unknown): Operacion | null {
+export function normalizarOperacion(valor: unknown): Operacion | null {
   if (!esObjeto(valor)) {
     return null
   }
