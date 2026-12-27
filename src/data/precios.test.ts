@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   UMBRAL_PRECIO_DESACTUALIZADO_MS,
   estaPrecioDesactualizado,
+  obtenerBloqueoOperacion,
 } from './precios'
+import type { PrecioEnVivo } from './tipos'
 
 describe('precio desactualizado', () => {
   it('usa un umbral de 10 segundos', () => {
@@ -23,5 +25,51 @@ describe('precio desactualizado', () => {
   it('permite configurar otro umbral', () => {
     expect(estaPrecioDesactualizado(1000, 1501, 500)).toBe(true)
     expect(estaPrecioDesactualizado(1000, 1500, 500)).toBe(false)
+  })
+})
+
+describe('obtenerBloqueoOperacion', () => {
+  function precioEnVivo(cambios: Partial<PrecioEnVivo> = {}): PrecioEnVivo {
+    return {
+      precio: 50_000,
+      actualizadoEn: 10_000,
+      estado: 'conectado',
+      intentosReconexion: 0,
+      ...cambios,
+    }
+  }
+
+  it('permite operar con conexión, precio y actualización de 10 segundos o menos', () => {
+    expect(obtenerBloqueoOperacion(precioEnVivo(), 20_000)).toBeNull()
+  })
+
+  it('bloquea si no hay conexión', () => {
+    expect(
+      obtenerBloqueoOperacion(precioEnVivo({ estado: 'conectando' }), 10_000),
+    ).toBe('sin-conexion')
+    expect(
+      obtenerBloqueoOperacion(precioEnVivo({ estado: 'reconectando' }), 10_000),
+    ).toBe('sin-conexion')
+    expect(
+      obtenerBloqueoOperacion(precioEnVivo({ estado: 'desconectado' }), 10_000),
+    ).toBe('sin-conexion')
+  })
+
+  it('bloquea si todavía no hay precio o actualización', () => {
+    expect(
+      obtenerBloqueoOperacion(
+        precioEnVivo({ precio: null, actualizadoEn: null }),
+        10_000,
+      ),
+    ).toBe('sin-precio')
+    expect(
+      obtenerBloqueoOperacion(precioEnVivo({ actualizadoEn: null }), 10_000),
+    ).toBe('sin-precio')
+  })
+
+  it('bloquea si el precio supera 10 segundos sin actualizarse', () => {
+    expect(obtenerBloqueoOperacion(precioEnVivo(), 20_001)).toBe(
+      'precio-desactualizado',
+    )
   })
 })

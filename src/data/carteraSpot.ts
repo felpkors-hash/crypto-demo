@@ -1,0 +1,94 @@
+import type { Cartera, ResultadoCompra, ResultadoVenta } from '../engine'
+
+export const SALDO_INICIAL_USDT = 10_000
+
+export type OperacionCompra = {
+  tipo: 'compra'
+  simbolo: string
+  timestamp: number
+  precio: number
+  monto: number
+  cantidad: number
+  comision: number
+  totalPagado: number
+}
+
+export type OperacionVenta = {
+  tipo: 'venta'
+  simbolo: string
+  timestamp: number
+  precio: number
+  cantidad: number
+  importeBruto: number
+  comision: number
+  importeNeto: number
+  gananciaRealizada: number
+}
+
+export type Operacion = OperacionCompra | OperacionVenta
+
+export type EstadoCarteraSpot = {
+  cartera: Cartera
+  operaciones: Operacion[]
+}
+
+export function crearEstadoInicial(): EstadoCarteraSpot {
+  return {
+    cartera: {
+      saldo: SALDO_INICIAL_USDT,
+      activos: [],
+    },
+    operaciones: [],
+  }
+}
+
+export function aplicarResultadoCompra(
+  estado: EstadoCarteraSpot,
+  resultado: ResultadoCompra,
+): EstadoCarteraSpot {
+  return {
+    cartera: {
+      saldo: resultado.cartera.saldo,
+      activos: resultado.cartera.activos.map((activo) => ({ ...activo })),
+    },
+    operaciones: [
+      ...estado.operaciones,
+      {
+        tipo: 'compra',
+        simbolo: resultado.simbolo,
+        timestamp: resultado.timestamp,
+        precio: resultado.precio,
+        monto: resultado.monto,
+        cantidad: resultado.cantidad,
+        comision: resultado.comision,
+        totalPagado: resultado.totalPagado,
+      },
+    ],
+  }
+}
+
+export function aplicarResultadoVenta(
+  estado: EstadoCarteraSpot,
+  resultado: ResultadoVenta,
+): EstadoCarteraSpot {
+  return {
+    cartera: {
+      saldo: resultado.cartera.saldo,
+      activos: resultado.cartera.activos.map((activo) => ({ ...activo })),
+    },
+    operaciones: [
+      ...estado.operaciones,
+      {
+        tipo: 'venta',
+        simbolo: resultado.simbolo,
+        timestamp: resultado.timestamp,
+        precio: resultado.precio,
+        cantidad: resultado.cantidad,
+        importeBruto: resultado.importeBruto,
+        comision: resultado.comision,
+        importeNeto: resultado.importeNeto,
+        gananciaRealizada: resultado.gananciaRealizada,
+      },
+    ],
+  }
+}

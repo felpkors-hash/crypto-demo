@@ -5,6 +5,7 @@ import type { IntervaloVela } from '../data/tipos'
 import { useMarkPriceFuturos, usePrecioSpot } from '../data/usePreciosEnVivo'
 import { useVelas } from '../data/useVelas'
 import { GraficoVelas } from './GraficoVelas'
+import { PanelCartera } from './PanelCartera'
 import { TarjetaPrecio } from './TarjetaPrecio'
 import { etiquetaEstado, formatearHora } from './formato'
 import { useReloj } from './useReloj'
@@ -67,6 +68,8 @@ export function PantallaMercado() {
           ahora={ahora}
         />
       </section>
+
+      <PanelCartera spot={spot} ahora={ahora} />
 
       <section className="grafico" aria-labelledby="titulo-grafico">
         <header className="grafico__cabecera">
