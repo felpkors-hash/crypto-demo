@@ -190,6 +190,21 @@
   outline-offset: 1px;
 }
 
+.auth-consent {
+  flex-direction: row !important;
+  align-items: flex-start;
+  gap: 9px !important;
+  line-height: 1.45;
+}
+
+.auth-consent input {
+  width: 16px;
+  min-height: 16px;
+  margin: 2px 0 0;
+  flex: 0 0 auto;
+  accent-color: #38bdf8;
+}
+
 .auth-feedback {
   padding: 10px 12px;
   border-radius: 10px;

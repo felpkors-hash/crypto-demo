@@ -118,6 +118,7 @@ describe('UI de acceso y sincronización', () => {
     )
 
     expect(html).toContain('ana@ejemplo.com')
+    expect(html).toContain('Mi perfil')
     expect(html).toContain('Cerrar sesión')
   })
 

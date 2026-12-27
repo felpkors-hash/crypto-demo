@@ -17,7 +17,11 @@ export type EstadoAuth = {
   versionSesion?: number
   obtenerVersionSesion?: () => number
   iniciarSesion: (email: string, password: string) => Promise<ResultadoAuth>
-  registrarse: (email: string, password: string) => Promise<ResultadoAuth>
+  registrarse: (
+    email: string,
+    password: string,
+    perfil: { nombre: string; apellido: string; contacto: string },
+  ) => Promise<ResultadoAuth>
   cerrarSesion: () => Promise<ResultadoAuth>
 }
 
@@ -129,7 +133,11 @@ export function useAuth(
   )
 
   const registrarse = useCallback(
-    async (email: string, password: string): Promise<ResultadoAuth> => {
+    async (
+      email: string,
+      password: string,
+      perfil: { nombre: string; apellido: string; contacto: string },
+    ): Promise<ResultadoAuth> => {
       if (!cliente) {
         return { ok: false, error: 'Supabase no está configurado.' }
       }
@@ -137,6 +145,13 @@ export function useAuth(
       const { data, error } = await cliente.auth.signUp({
         email: email.trim(),
         password,
+        options: {
+          data: {
+            nombre: perfil.nombre.trim(),
+            apellido: perfil.apellido.trim(),
+            contacto: perfil.contacto.trim(),
+          },
+        },
       })
 
       if (error) {
