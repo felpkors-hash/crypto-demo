@@ -53,12 +53,18 @@ let secuenciaIdOperacion = 0
 
 export function crearContadorSesion() {
   let actual = 0
+  let usuarioId: string | null = null
 
   return {
     obtener: () => actual,
-    incrementar: () => {
+    actualizarUsuario: (siguienteUsuarioId: string | null) => {
+      if (usuarioId === siguienteUsuarioId) {
+        return false
+      }
+
+      usuarioId = siguienteUsuarioId
       actual += 1
-      return actual
+      return true
     },
     esVigente: (sesion: number) => actual === sesion,
   }

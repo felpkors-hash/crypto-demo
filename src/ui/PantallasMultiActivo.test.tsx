@@ -34,6 +34,7 @@ function crearContextoBase(sobreescritura: Partial<CarteraApp> = {}): CarteraApp
     modoSincronizacion: 'local',
     cargandoCartera: false,
     guardando: false,
+    resultadoIncierto: false,
     avisoSincronizacion: null,
     migracionPendiente: null,
     limpiarAvisoSincronizacion: () => undefined,

@@ -54,6 +54,12 @@ export function useAuth(
   const [usuario, setUsuario] = useState<User | null>(null)
   const [versionSesion, setVersionSesion] = useState(0)
   const contadorSesionRef = useRef(crearContadorSesion())
+  const registrarUsuario = useCallback((siguiente: User | null) => {
+    if (contadorSesionRef.current.actualizarUsuario(siguiente?.id ?? null)) {
+      setVersionSesion(contadorSesionRef.current.obtener())
+    }
+    setUsuario(siguiente)
+  }, [])
 
   useEffect(() => {
     if (!cliente) {
@@ -72,7 +78,7 @@ export function useAuth(
         ) {
           return
         }
-        setUsuario(data.session?.user ?? null)
+        registrarUsuario(data.session?.user ?? null)
         setCargando(false)
       })
       .catch(() => {
@@ -82,19 +88,16 @@ export function useAuth(
         ) {
           return
         }
-        setUsuario(null)
+        registrarUsuario(null)
         setCargando(false)
       })
 
     const { data: suscripcion } = cliente.auth.onAuthStateChange(
-      (evento, sesion) => {
+      (_evento, sesion) => {
         if (!activo) {
           return
         }
-        if (evento === 'SIGNED_IN' || evento === 'SIGNED_OUT') {
-          setVersionSesion(contadorSesionRef.current.incrementar())
-        }
-        setUsuario(sesion?.user ?? null)
+        registrarUsuario(sesion?.user ?? null)
         setCargando(false)
       },
     )
@@ -103,7 +106,7 @@ export function useAuth(
       activo = false
       suscripcion.subscription.unsubscribe()
     }
-  }, [cliente])
+  }, [cliente, registrarUsuario])
 
   const iniciarSesion = useCallback(
     async (email: string, password: string): Promise<ResultadoAuth> => {
@@ -155,16 +158,15 @@ export function useAuth(
 
     const { error } = await cliente.auth.signOut()
 
-    setVersionSesion(contadorSesionRef.current.incrementar())
+    registrarUsuario(null)
     limpiarAlmacenLocalSesion()
-    setUsuario(null)
 
     if (error) {
       return { ok: false, error: traducirErrorAuth(error.message) }
     }
 
     return { ok: true }
-  }, [cliente])
+  }, [cliente, registrarUsuario])
 
   const obtenerVersionSesion = useCallback(
     () => contadorSesionRef.current.obtener(),

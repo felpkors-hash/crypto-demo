@@ -5,6 +5,7 @@ export function AvisoSincronizacion() {
   const {
     auth,
     cargandoCartera,
+    resultadoIncierto,
     avisoSincronizacion,
     limpiarAvisoSincronizacion,
     recargarCartera,
@@ -24,13 +25,15 @@ export function AvisoSincronizacion() {
               Reintentar
             </button>
           )}
-          <button
-            type="button"
-            className="auth-button auth-button--ghost"
-            onClick={limpiarAvisoSincronizacion}
-          >
-            Cerrar
-          </button>
+          {!resultadoIncierto && (
+            <button
+              type="button"
+              className="auth-button auth-button--ghost"
+              onClick={limpiarAvisoSincronizacion}
+            >
+              Cerrar
+            </button>
+          )}
         </div>
       </div>
     )

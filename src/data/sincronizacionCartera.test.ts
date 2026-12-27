@@ -534,13 +534,36 @@ describe('sincronizacionCartera', () => {
     expect(orden).toEqual(['inicio-1', 'fin-1', 'inicio-2', 'fin-2'])
   })
 
-  it('invalida respuestas tardías al cerrar y reabrir sesión con el mismo usuario', () => {
+  it('no invalida un guardado por SIGNED_IN repetido del mismo usuario', async () => {
     const contador = crearContadorSesion()
+    contador.actualizarUsuario('u1')
+    const sesionAnterior = contador.obtener()
+    let terminarGuardado: () => void = () => undefined
+    let guardadoAplicado = false
+    const guardado = new Promise<void>((resolver) => {
+      terminarGuardado = resolver
+    }).then(() => {
+      if (contador.esVigente(sesionAnterior)) {
+        guardadoAplicado = true
+      }
+    })
+
+    expect(contador.actualizarUsuario('u1')).toBe(false)
+    expect(contador.obtener()).toBe(sesionAnterior)
+    terminarGuardado()
+    await guardado
+
+    expect(guardadoAplicado).toBe(true)
+    expect(contador.esVigente(sesionAnterior)).toBe(true)
+  })
+
+  it('invalida respuestas al salir y volver a entrar con el mismo usuario', () => {
+    const contador = crearContadorSesion()
+    contador.actualizarUsuario('u1')
     const sesionAnterior = contador.obtener()
 
-    contador.incrementar()
-    contador.incrementar()
-
+    expect(contador.actualizarUsuario(null)).toBe(true)
+    expect(contador.actualizarUsuario('u1')).toBe(true)
     expect(contador.esVigente(sesionAnterior)).toBe(false)
     expect(contador.esVigente(contador.obtener())).toBe(true)
   })

@@ -32,6 +32,7 @@ function crearContexto(sobreescritura: Partial<CarteraApp> = {}): CarteraApp {
     modoSincronizacion: 'local',
     cargandoCartera: false,
     guardando: false,
+    resultadoIncierto: false,
     avisoSincronizacion: null,
     migracionPendiente: null,
     limpiarAvisoSincronizacion: () => undefined,
@@ -176,5 +177,31 @@ describe('UI de acceso y sincronización', () => {
     expect(html).toContain('Tu cartera cambió en otro dispositivo')
     expect(html).toContain('Reintentar')
     expect(html).toContain('Cerrar')
+  })
+
+  it('mantiene Reintentar y oculta Cerrar cuando el resultado es incierto', () => {
+    const contexto = crearContexto({
+      modoSincronizacion: 'remoto',
+      resultadoIncierto: true,
+      avisoSincronizacion:
+        'No se pudo confirmar si la operación se guardó. Recarga la cartera antes de volver a operar.',
+      auth: {
+        configurado: true,
+        cargando: false,
+        usuario: usuarioFalso,
+        iniciarSesion: async () => ({ ok: true }),
+        registrarse: async () => ({ ok: true }),
+        cerrarSesion: async () => ({ ok: true }),
+      },
+    })
+
+    const html = renderToStaticMarkup(
+      <ContextoCartera.Provider value={contexto}>
+        <AvisoSincronizacion />
+      </ContextoCartera.Provider>,
+    )
+
+    expect(html).toContain('Reintentar')
+    expect(html).not.toContain('>Cerrar</button>')
   })
 })

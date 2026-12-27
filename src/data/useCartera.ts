@@ -86,6 +86,7 @@ export type UseCarteraResultado = {
   modoSincronizacion: 'local' | 'remoto'
   cargandoCartera: boolean
   guardando: boolean
+  resultadoIncierto: boolean
   avisoSincronizacion: string | null
   migracionPendiente: EstadoCartera | null
   limpiarAvisoSincronizacion: () => void
@@ -964,6 +965,7 @@ export function useCartera(
     modoSincronizacion: modoRemoto ? 'remoto' : 'local',
     cargandoCartera,
     guardando,
+    resultadoIncierto,
     avisoSincronizacion,
     migracionPendiente,
     limpiarAvisoSincronizacion,
