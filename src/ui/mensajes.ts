@@ -65,7 +65,7 @@ export function mensajeErrorPersistencia(
     case 'ERROR_GUARDADO':
       return 'No se pudo guardar la operación. Revisa tu conexión e inténtalo de nuevo.'
     case 'SIN_SESION':
-      return 'Inicia sesión para guardar esta operación.'
+      return 'Inicia sesión para operar.'
     case 'CARGANDO_CARTERA':
       return 'Espera un momento mientras se carga tu cartera.'
     case 'RESULTADO_INCIERTO':

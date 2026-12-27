@@ -513,7 +513,7 @@ describe('migración desde la cartera Spot v1', () => {
 })
 
 describe('reinicio completo de la cartera', () => {
-  it('guarda primero el estado inicial y después borra los datos nuevos y antiguos', () => {
+  it('guarda el estado inicial y después borra solo la cartera antigua', () => {
     const nuevo = estadoConTodo()
     const antiguo = estadoSpotAntiguo()
     const { almacen, datos, llamadas } = crearAlmacen()
@@ -529,10 +529,9 @@ describe('reinicio completo de la cartera', () => {
     expect(llamadas.orden).toEqual([
       `set:${CLAVE_ALMACEN_CARTERA_UNIFICADA}`,
       `remove:${CLAVE_ALMACEN_CARTERA}`,
-      `remove:${CLAVE_ALMACEN_CARTERA_UNIFICADA}`,
     ])
     expect(datos.has(CLAVE_ALMACEN_CARTERA)).toBe(false)
-    expect(datos.has(CLAVE_ALMACEN_CARTERA_UNIFICADA)).toBe(false)
+    expect(datos.has(CLAVE_ALMACEN_CARTERA_UNIFICADA)).toBe(true)
     expect(cargarCarteraUnificada(almacen)).toEqual(
       crearEstadoCarteraInicial(),
     )

@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ContextoCartera } from '../data/contextoCartera'
 import type { CarteraApp } from '../data/contextoCartera'
-import { obtenerMarksPendientes } from '../data/liquidacionesAutomaticas'
+import {
+  olvidarMarkEvaluado,
+  obtenerMarksPendientes,
+} from '../data/liquidacionesAutomaticas'
 import type { UltimosMarksEvaluados } from '../data/liquidacionesAutomaticas'
 import { crearRepositorioSupabase } from '../data/repositorioSupabase'
 import { supabase } from '../data/supabase'
@@ -33,6 +36,7 @@ export function ProveedorCartera({
     remotoConfigurado: auth.configurado,
   })
   const ahora = useReloj(1000)
+  const [versionReevaluacion, setVersionReevaluacion] = useState(0)
   const ultimosEvaluados = useRef<UltimosMarksEvaluados>({})
   const { liquidarPorMark, cargandoCartera, migracionPendiente } = cartera
 
@@ -61,9 +65,27 @@ export function ProveedorCartera({
           ) {
             return
           }
+          if (resultado.conflicto) {
+            if (
+              olvidarMarkEvaluado(
+                ultimosEvaluados.current,
+                pendiente.simbolo,
+                pendiente.clave,
+              )
+            ) {
+              setVersionReevaluacion((version) => version + 1)
+            }
+            return
+          }
           if (!resultado.guardado && !resultado.conflicto) {
-            if (ultimosEvaluados.current[pendiente.simbolo] === pendiente.clave) {
-              delete ultimosEvaluados.current[pendiente.simbolo]
+            if (
+              olvidarMarkEvaluado(
+                ultimosEvaluados.current,
+                pendiente.simbolo,
+                pendiente.clave,
+              )
+            ) {
+              setVersionReevaluacion((version) => version + 1)
             }
           }
         },
@@ -77,6 +99,7 @@ export function ProveedorCartera({
     migracionPendiente,
     obtenerVersionSesion,
     versionSesion,
+    versionReevaluacion,
   ])
 
   const valor = useMemo<CarteraApp>(

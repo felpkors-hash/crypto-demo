@@ -257,6 +257,16 @@ export function useCartera(
     setResultadoIncierto(incierto)
   }, [])
 
+  const marcarResultadoIncierto = useCallback(
+    (mensaje: string = MENSAJE_RESULTADO_INCIERTO) => {
+      registroRef.current = null
+      setSesionCargada(-1)
+      actualizarResultadoIncierto(true)
+      setAvisoSincronizacion(mensaje)
+    },
+    [actualizarResultadoIncierto],
+  )
+
   const iniciarGuardado = useCallback((sesion: number) => {
     setGuardandoEstado((actual) => ({
       sesion,
@@ -275,15 +285,19 @@ export function useCartera(
   const limpiarSesion = useCallback(() => {
     registroRef.current = null
     actualizarMigracion(null)
-    if (!resultadoInciertoRef.current) {
-      setAvisoSincronizacion(null)
-    }
+    actualizarResultadoIncierto(false)
+    setAvisoSincronizacion(null)
     setSesionCargada(-1)
     setRecargando(false)
     setGuardandoEstado({ sesion: sesionActual, cantidad: 0 })
     limpiarAlmacenLocalSesion()
     actualizarEstado(crearEstadoCarteraInicial())
-  }, [actualizarEstado, actualizarMigracion, sesionActual])
+  }, [
+    actualizarEstado,
+    actualizarMigracion,
+    actualizarResultadoIncierto,
+    sesionActual,
+  ])
 
   const aplicarCargaDesdeNube = useCallback(
     async (
@@ -306,7 +320,6 @@ export function useCartera(
             ? `${MENSAJE_RESULTADO_INCIERTO} No se pudo recargar la cartera.`
             : textoErrorRemoto(resultado.error),
         )
-        setSesionCargada(sesion)
         setRecargando(false)
         return
       }
@@ -359,6 +372,7 @@ export function useCartera(
           actualizarMigracion(null)
           setAvisoSincronizacion(null)
           actualizarRegistro(recarga.valor)
+          setSesionCargada(sesion)
         } else {
           setAvisoSincronizacion(
             recarga.ok
@@ -366,13 +380,11 @@ export function useCartera(
               : textoErrorRemoto(recarga.error),
           )
         }
-        setSesionCargada(sesion)
         setRecargando(false)
         return
       }
 
       setAvisoSincronizacion(textoErrorRemoto(creado.error))
-      setSesionCargada(sesion)
       setRecargando(false)
     },
     [
@@ -399,14 +411,20 @@ export function useCartera(
 
     let activo = true
     const sesion = obtenerVersionSesion?.() ?? versionSesion
+    const encolar = obtenerEncolar()
     void Promise.resolve().then(() => {
       if (activo) {
-        return aplicarCargaDesdeNube(
-          repositorio,
-          usuarioId,
-          sesion,
-          () => activo && sesionVigente(sesion),
-        )
+        return encolar(() => {
+          if (!activo || !sesionVigente(sesion)) {
+            return Promise.resolve()
+          }
+          return aplicarCargaDesdeNube(
+            repositorio,
+            usuarioId,
+            sesion,
+            () => activo && sesionVigente(sesion),
+          )
+        })
       }
       return undefined
     })
@@ -416,6 +434,7 @@ export function useCartera(
     }
   }, [
     aplicarCargaDesdeNube,
+    obtenerEncolar,
     obtenerVersionSesion,
     repositorio,
     sesionVigente,
@@ -458,42 +477,48 @@ export function useCartera(
         return false
       }
 
-      iniciarGuardado(sesion)
-      try {
-        const creado = await repositorio.crear(usuarioId, estadoInicial)
-
+      return obtenerEncolar()(async () => {
         if (!sesionVigente(sesion)) {
           return false
         }
 
-        if (creado.ok) {
-          actualizarRegistro(creado.valor)
-          actualizarMigracion(null)
-          limpiarAlmacenLocalSesion()
-          setAvisoSincronizacion(null)
-          return true
-        }
+        iniciarGuardado(sesion)
+        try {
+          const creado = await repositorio.crear(usuarioId, estadoInicial)
 
-        if (creado.error === 'YA_EXISTE') {
-          const recarga = await repositorio.cargar(usuarioId)
           if (!sesionVigente(sesion)) {
             return false
           }
-          if (recarga.ok && recarga.valor !== null) {
-            actualizarRegistro(recarga.valor)
-            actualizarMigracion(null)
-            setAvisoSincronizacion(
-              'Ya existía una cartera en la nube. Cargamos esa versión para no sobrescribirla.',
-            )
-            return false
-          }
-        }
 
-        setAvisoSincronizacion(textoErrorRemoto(creado.error))
-        return false
-      } finally {
-        finalizarGuardado(sesion)
-      }
+          if (creado.ok) {
+            actualizarRegistro(creado.valor)
+            actualizarMigracion(null)
+            limpiarAlmacenLocalSesion()
+            setAvisoSincronizacion(null)
+            return true
+          }
+
+          if (creado.error === 'YA_EXISTE') {
+            const recarga = await repositorio.cargar(usuarioId)
+            if (!sesionVigente(sesion)) {
+              return false
+            }
+            if (recarga.ok && recarga.valor !== null) {
+              actualizarRegistro(recarga.valor)
+              actualizarMigracion(null)
+              setAvisoSincronizacion(
+                'Ya existía una cartera en la nube. Cargamos esa versión para no sobrescribirla.',
+              )
+              return false
+            }
+          }
+
+          setAvisoSincronizacion(textoErrorRemoto(creado.error))
+          return false
+        } finally {
+          finalizarGuardado(sesion)
+        }
+      })
     },
     [
       actualizarMigracion,
@@ -501,6 +526,7 @@ export function useCartera(
       finalizarGuardado,
       iniciarGuardado,
       cargandoCartera,
+      obtenerEncolar,
       obtenerVersionSesion,
       repositorio,
       sesionVigente,
@@ -531,15 +557,20 @@ export function useCartera(
       setAvisoSincronizacion(null)
     }
     actualizarMigracion(null)
-    await aplicarCargaDesdeNube(
-      repositorio,
-      usuarioId,
-      sesion,
-      () => sesionVigente(sesion),
+    await obtenerEncolar()(() =>
+      sesionVigente(sesion)
+        ? aplicarCargaDesdeNube(
+            repositorio,
+            usuarioId,
+            sesion,
+            () => sesionVigente(sesion),
+          )
+        : Promise.resolve(),
     )
   }, [
     actualizarMigracion,
     aplicarCargaDesdeNube,
+    obtenerEncolar,
     obtenerVersionSesion,
     repositorio,
     sesionVigente,
@@ -555,6 +586,10 @@ export function useCartera(
         | { ok: true; estado: EstadoCartera; valor: T }
         | { ok: false; error: E },
     ): Promise<ResultadoAccion<T, E>> => {
+      if (remotoConfigurado && usuarioId === null) {
+        return { ok: false, error: 'SIN_SESION' }
+      }
+
       if (modoRemoto && repositorio && usuarioId) {
         if (resultadoInciertoRef.current) {
           return { ok: false, error: 'RESULTADO_INCIERTO' }
@@ -600,8 +635,7 @@ export function useCartera(
               registroRef.current = null
               setSesionCargada(-1)
               if (resultado.error.error === 'RESULTADO_INCIERTO') {
-                actualizarResultadoIncierto(true)
-                setAvisoSincronizacion(
+                marcarResultadoIncierto(
                   resultado.error.mensaje ?? MENSAJE_RESULTADO_INCIERTO,
                 )
               }
@@ -645,7 +679,7 @@ export function useCartera(
     [
       actualizarEstado,
       actualizarRegistro,
-      actualizarResultadoIncierto,
+      marcarResultadoIncierto,
       cargandoCartera,
       finalizarGuardado,
       iniciarGuardado,
@@ -837,58 +871,62 @@ export function useCartera(
             return { liquidadas: [], guardado: false, conflicto: false }
           }
 
-          const resultado = await ejecutarLiquidacionRemota(
-            repositorio,
-            actual,
-            simbolo,
-            mark,
-            ahora,
-          )
+          iniciarGuardado(sesion)
+          try {
+            const resultado = await ejecutarLiquidacionRemota(
+              repositorio,
+              actual,
+              simbolo,
+              mark,
+              ahora,
+            )
 
-          if (!sesionVigente(sesion)) {
-            return { liquidadas: [], guardado: false, conflicto: false }
-          }
-
-          if (resultado.resultadoIncierto) {
-            actualizarResultadoIncierto(true)
-            setAvisoSincronizacion(MENSAJE_RESULTADO_INCIERTO)
-            return { liquidadas: [], guardado: false, conflicto: false }
-          }
-
-          if (resultado.conflicto) {
-            actualizarRegistro(resultado.registro)
-            return {
-              liquidadas: [],
-              guardado: false,
-              conflicto: true,
+            if (!sesionVigente(sesion)) {
+              return { liquidadas: [], guardado: false, conflicto: false }
             }
-          }
 
-          if (!resultado.guardado) {
-            if (resultado.registro !== actual) {
+            if (resultado.resultadoIncierto) {
+              marcarResultadoIncierto()
+              return { liquidadas: [], guardado: false, conflicto: false }
+            }
+
+            if (resultado.conflicto) {
+              actualizarRegistro(resultado.registro)
+              return {
+                liquidadas: [],
+                guardado: false,
+                conflicto: true,
+              }
+            }
+
+            if (!resultado.guardado) {
+              if (resultado.registro !== actual) {
+                actualizarRegistro(resultado.registro)
+              }
+              return {
+                liquidadas: [],
+                guardado: false,
+                conflicto: false,
+              }
+            }
+
+            if (resultado.liquidadas.length > 0) {
               actualizarRegistro(resultado.registro)
             }
+
             return {
-              liquidadas: [],
-              guardado: false,
+              liquidadas: resultado.liquidadas,
+              guardado: true,
               conflicto: false,
             }
-          }
-
-          if (resultado.liquidadas.length > 0) {
-            actualizarRegistro(resultado.registro)
-          }
-
-          return {
-            liquidadas: resultado.liquidadas,
-            guardado: true,
-            conflicto: false,
+          } finally {
+            finalizarGuardado(sesion)
           }
         })
       }
 
       if (remotoConfigurado) {
-        return { liquidadas: [], guardado: true, conflicto: false }
+        return { liquidadas: [], guardado: false, conflicto: false }
       }
 
       const resultado = liquidarAutomaticamentePersistida(
@@ -915,8 +953,10 @@ export function useCartera(
     [
       actualizarEstado,
       actualizarRegistro,
-      actualizarResultadoIncierto,
       cargandoCartera,
+      finalizarGuardado,
+      iniciarGuardado,
+      marcarResultadoIncierto,
       modoRemoto,
       obtenerVersionSesion,
       obtenerEncolar,
@@ -931,6 +971,10 @@ export function useCartera(
   const reiniciar = useCallback(async (): Promise<
     ResultadoAccion<void, CodigoErrorUnificada>
   > => {
+    if (remotoConfigurado && usuarioId === null) {
+      return { ok: false, error: 'SIN_SESION' }
+    }
+
     if (modoRemoto) {
       return ejecutarAccion(() => ({
         ok: true,
@@ -952,7 +996,13 @@ export function useCartera(
 
     actualizarEstado(crearEstadoCarteraInicial())
     return { ok: true, valor: undefined }
-  }, [actualizarEstado, ejecutarAccion, modoRemoto, remotoConfigurado])
+  }, [
+    actualizarEstado,
+    ejecutarAccion,
+    modoRemoto,
+    remotoConfigurado,
+    usuarioId,
+  ])
 
   const limpiarAvisoSincronizacion = useCallback(() => {
     if (!resultadoInciertoRef.current) {

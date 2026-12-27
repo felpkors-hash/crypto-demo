@@ -32,12 +32,14 @@ import {
 import type { Operacion } from './carteraSpot'
 
 export type OperacionApertura = {
+  id?: string
   tipo: 'apertura'
   timestamp: number
   posicion: Posicion
 }
 
 export type OperacionCierre = {
+  id?: string
   tipo: 'cierre'
   timestamp: number
   posicion: Posicion
@@ -45,6 +47,7 @@ export type OperacionCierre = {
 }
 
 export type OperacionCierreParcial = {
+  id?: string
   tipo: 'cierre-parcial'
   timestamp: number
   posicion: Posicion
@@ -56,6 +59,7 @@ export type OperacionCierreParcial = {
 export type OrigenLiquidacion = 'automatica' | 'intento-cierre'
 
 export type OperacionLiquidacion = {
+  id?: string
   tipo: 'liquidacion'
   timestamp: number
   posicion: Posicion

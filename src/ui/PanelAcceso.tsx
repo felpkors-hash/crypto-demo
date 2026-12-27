@@ -7,7 +7,7 @@ type ModoAcceso = 'entrar' | 'registro'
 
 export function PanelAcceso() {
   const idBase = useId()
-  const { auth, limpiarSesion } = useCarteraApp()
+  const { auth } = useCarteraApp()
   const [abierto, setAbierto] = useState(false)
   const [modo, setModo] = useState<ModoAcceso>('entrar')
   const [correo, setCorreo] = useState('')
@@ -33,10 +33,7 @@ export function PanelAcceso() {
         <button
           type="button"
           className="auth-button auth-button--ghost"
-          onClick={() => {
-            limpiarSesion()
-            void auth.cerrarSesion()
-          }}
+          onClick={() => void auth.cerrarSesion()}
         >
           Cerrar sesión
         </button>

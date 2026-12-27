@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { claveMark, obtenerMarksPendientes } from './liquidacionesAutomaticas'
+import {
+  claveMark,
+  olvidarMarkEvaluado,
+  obtenerMarksPendientes,
+} from './liquidacionesAutomaticas'
 import type { UltimosMarksEvaluados } from './liquidacionesAutomaticas'
 import type { PrecioEnVivo, PreciosPorActivo } from './tipos'
 
@@ -91,5 +95,17 @@ describe('liquidaciones automáticas multi-activo', () => {
       simbolo: 'BTCUSDT',
       clave: '2000:49500',
     })
+  })
+
+  it('permite revaluar el mismo mark después de un conflicto remoto', () => {
+    const mark = preciosMark()
+    const ultimos: UltimosMarksEvaluados = { BTCUSDT: '1000:50000' }
+
+    expect(obtenerMarksPendientes(mark, 4500, ultimos)).toHaveLength(3)
+    expect(olvidarMarkEvaluado(ultimos, 'BTCUSDT', '1000:50000')).toBe(true)
+    expect(obtenerMarksPendientes(mark, 4500, ultimos)[0].simbolo).toBe(
+      'BTCUSDT',
+    )
+    expect(olvidarMarkEvaluado(ultimos, 'BTCUSDT', 'obsoleto')).toBe(false)
   })
 })

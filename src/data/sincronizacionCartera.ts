@@ -79,15 +79,32 @@ function asignarIdsOperacionesNuevas(
       return operacion
     }
 
-    secuenciaIdOperacion += 1
-    const aleatorio =
-      typeof globalThis.crypto?.randomUUID === 'function'
-        ? globalThis.crypto.randomUUID()
-        : `${operacion.timestamp}-${secuenciaIdOperacion}`
-    return { ...operacion, id: `op-${aleatorio}` }
+    return { ...operacion, id: crearIdOperacion(operacion.timestamp) }
   })
+  const operacionesApalancadas = siguiente.operacionesApalancadas.map(
+    (operacion, indice) => {
+      if (
+        indice < anterior.operacionesApalancadas.length ||
+        operacion.id
+      ) {
+        return operacion
+      }
 
-  return { ...siguiente, operaciones }
+      return { ...operacion, id: crearIdOperacion(operacion.timestamp) }
+    },
+  )
+
+  return { ...siguiente, operaciones, operacionesApalancadas }
+}
+
+function crearIdOperacion(timestamp: number): string {
+  secuenciaIdOperacion += 1
+  const aleatorio =
+    typeof globalThis.crypto?.randomUUID === 'function'
+      ? globalThis.crypto.randomUUID()
+      : `${timestamp}-${secuenciaIdOperacion}`
+
+  return `op-${aleatorio}`
 }
 
 export function tieneDatosCartera(estado: EstadoCartera): boolean {
@@ -318,16 +335,24 @@ export async function ejecutarLiquidacionRemota(
     }
   }
 
+  const estadoGuardado = asignarIdsOperacionesNuevas(
+    registroActual.estado,
+    evaluacion.estado,
+  )
+  const nuevasLiquidaciones = estadoGuardado.operacionesApalancadas
+    .slice(registroActual.estado.operacionesApalancadas.length)
+    .filter((operacion) => operacion.tipo === 'liquidacion')
+
   const guardado = await repositorio.guardar(
     registroActual.userId,
-    evaluacion.estado,
+    estadoGuardado,
     registroActual.version,
   )
 
   if (guardado.ok) {
     return {
       registro: guardado.valor,
-      liquidadas: evaluacion.liquidadas,
+      liquidadas: nuevasLiquidaciones,
       bloqueo: null,
       guardado: true,
       conflicto: false,
@@ -364,9 +389,7 @@ export async function ejecutarLiquidacionRemota(
     }
 
     if (recarga.valor !== null) {
-      const identidadesEsperadas = new Set(
-        evaluacion.liquidadas.map(identidadOperacion),
-      )
+      const identidadesEsperadas = new Set(nuevasLiquidaciones.map(identidadOperacion))
       const identidadesGuardadas = new Set(
         recarga.valor.estado.operacionesApalancadas.map(identidadOperacion),
       )
@@ -377,7 +400,7 @@ export async function ejecutarLiquidacionRemota(
       ) {
         return {
           registro: recarga.valor,
-          liquidadas: evaluacion.liquidadas,
+          liquidadas: nuevasLiquidaciones,
           bloqueo: null,
           guardado: true,
           conflicto: false,

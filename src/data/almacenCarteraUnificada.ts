@@ -159,11 +159,16 @@ function normalizarOperacionApalancada(
   }
 
   const { tipo, timestamp } = valor
+  const id = valor.id
 
-  if (!esTimestampValido(timestamp)) {
+  if (
+    !esTimestampValido(timestamp) ||
+    (id !== undefined && !esTextoNoVacio(id))
+  ) {
     return null
   }
 
+  const identidad = id === undefined ? {} : { id }
   const posicion = normalizarPosicion(valor.posicion)
 
   if (!posicion) {
@@ -171,7 +176,7 @@ function normalizarOperacionApalancada(
   }
 
   if (tipo === 'apertura') {
-    return { tipo, timestamp, posicion }
+    return { ...identidad, tipo, timestamp, posicion }
   }
 
   if (tipo === 'cierre') {
@@ -181,7 +186,7 @@ function normalizarOperacionApalancada(
       return null
     }
 
-    return { tipo, timestamp, posicion, resultado }
+    return { ...identidad, tipo, timestamp, posicion, resultado }
   }
 
   if (tipo === 'cierre-parcial') {
@@ -202,6 +207,7 @@ function normalizarOperacionApalancada(
     }
 
     return {
+      ...identidad,
       tipo,
       timestamp,
       posicion,
@@ -228,6 +234,7 @@ function normalizarOperacionApalancada(
     }
 
     const operacion: OperacionLiquidacion = {
+      ...identidad,
       tipo,
       timestamp,
       posicion,
@@ -519,14 +526,7 @@ export function reiniciarAlmacenCartera(
   try {
     almacen.removeItem(CLAVE_ALMACEN_CARTERA)
   } catch {
-    // La cartera nueva ya está guardada y tiene prioridad sobre la antigua.
-    return true
-  }
-
-  try {
-    almacen.removeItem(CLAVE_ALMACEN_CARTERA_UNIFICADA)
-  } catch {
-    // La cartera nueva contiene el estado inicial, así que el reinicio se mantiene.
+    // El estado inicial guardado tiene prioridad sobre la clave antigua.
   }
 
   return true

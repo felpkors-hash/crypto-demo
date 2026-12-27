@@ -332,6 +332,7 @@ describe('sincronizacionCartera', () => {
 
     expect(liqA.guardado).toBe(true)
     expect(liqA.liquidadas).toHaveLength(1)
+    expect(liqA.liquidadas[0].id).toBeTruthy()
     expect(liqA.registro.version).toBe(2)
 
     expect(liqB.conflicto).toBe(true)

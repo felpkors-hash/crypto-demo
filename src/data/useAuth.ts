@@ -156,16 +156,25 @@ export function useAuth(
       return { ok: true }
     }
 
-    const { error } = await cliente.auth.signOut()
-
     registrarUsuario(null)
-    limpiarAlmacenLocalSesion()
+    try {
+      const { error } = await cliente.auth.signOut()
+      if (error) {
+        return { ok: false, error: traducirErrorAuth(error.message) }
+      }
 
-    if (error) {
-      return { ok: false, error: traducirErrorAuth(error.message) }
+      return { ok: true }
+    } catch (error: unknown) {
+      return {
+        ok: false,
+        error: traducirErrorAuth(
+          error instanceof Error ? error.message : '',
+        ),
+      }
+    } finally {
+      registrarUsuario(null)
+      limpiarAlmacenLocalSesion()
     }
-
-    return { ok: true }
   }, [cliente, registrarUsuario])
 
   const obtenerVersionSesion = useCallback(

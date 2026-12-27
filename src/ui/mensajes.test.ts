@@ -68,6 +68,9 @@ describe('mensajes de apalancamiento', () => {
     expect(mensajeErrorApalancado('POSICION_NO_ENCONTRADA')).toContain(
       'ya no está abierta',
     )
+    expect(mensajeErrorApalancado('SIN_SESION')).toBe(
+      'Inicia sesión para operar.',
+    )
   })
 
   it('indica que no se debe operar mientras el resultado remoto sea incierto', () => {

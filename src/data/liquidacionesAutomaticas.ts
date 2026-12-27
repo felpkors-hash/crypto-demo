@@ -11,6 +11,19 @@ export type MarkPendiente = {
   clave: string
 }
 
+export function olvidarMarkEvaluado(
+  ultimosEvaluados: UltimosMarksEvaluados,
+  simbolo: SimboloActivo,
+  clave: string,
+): boolean {
+  if (ultimosEvaluados[simbolo] !== clave) {
+    return false
+  }
+
+  delete ultimosEvaluados[simbolo]
+  return true
+}
+
 export function claveMark(precio: PrecioEnVivo): string | null {
   if (precio.precio === null || precio.actualizadoEn === null) {
     return null

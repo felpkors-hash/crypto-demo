@@ -48,6 +48,10 @@ describe('almacenCarteraRemota', () => {
   it('conserva los identificadores de operaciones al persistir y recargar', () => {
     const estado = crearEstadoConDatos()
     estado.operaciones[0] = { ...estado.operaciones[0], id: 'op-unica' }
+    estado.operacionesApalancadas[0] = {
+      ...estado.operacionesApalancadas[0],
+      id: 'op-apalancada-unica',
+    }
 
     expect(
       deserializarEstadoCartera(
