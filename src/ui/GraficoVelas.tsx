@@ -73,6 +73,56 @@ function formatearTickLocal(
   }
 }
 
+function mismaVela(a: Vela, b: Vela): boolean {
+  return (
+    a.time === b.time &&
+    a.open === b.open &&
+    a.high === b.high &&
+    a.low === b.low &&
+    a.close === b.close
+  )
+}
+
+function esActualizacionDeLaUltimaVela(
+  anteriores: Vela[],
+  actuales: Vela[],
+): boolean {
+  if (anteriores.length === 0) {
+    return false
+  }
+
+  if (
+    actuales.length < anteriores.length ||
+    actuales.length > anteriores.length + 1
+  ) {
+    return false
+  }
+
+  const ultimaAnterior = anteriores[anteriores.length - 1]
+  const ultimaActual = actuales[actuales.length - 1]
+
+  if (actuales.length === anteriores.length) {
+    if (ultimaActual.time !== ultimaAnterior.time) {
+      return false
+    }
+  } else if (ultimaActual.time <= ultimaAnterior.time) {
+    return false
+  }
+
+  const limite =
+    actuales.length === anteriores.length
+      ? anteriores.length - 1
+      : anteriores.length
+
+  for (let i = 0; i < limite; i += 1) {
+    if (!mismaVela(anteriores[i], actuales[i])) {
+      return false
+    }
+  }
+
+  return true
+}
+
 function formatearCruceLocal(time: Time): string {
   const fecha = fechaLocalDeTime(time)
 
@@ -179,6 +229,7 @@ export function GraficoVelas({ velas, intervalo }: Props) {
 
     const anteriores = velasAnterioresRef.current
     const cambioIntervalo = intervaloAnteriorRef.current !== intervalo
+    const rangoVisible = chart.timeScale().getVisibleLogicalRange()
 
     if (datos.length === 0) {
       serie.setData([])
@@ -187,18 +238,19 @@ export function GraficoVelas({ velas, intervalo }: Props) {
       return
     }
 
-    const prefijoIgual =
-      anteriores.length > 0 &&
-      datos.length >= anteriores.length &&
-      anteriores.every((vela, i) => vela.time === velas[i].time)
-
     if (cambioIntervalo || anteriores.length === 0) {
       serie.setData(datos)
       chart.timeScale().fitContent()
-    } else if (prefijoIgual && datos.length - anteriores.length <= 1) {
+    } else if (esActualizacionDeLaUltimaVela(anteriores, velas)) {
       serie.update(datos[datos.length - 1])
     } else {
+      // Tras una reconexión llegan velas antiguas corregidas o huecos
+      // rellenos: se reemplazan los datos sin tocar el zoom del usuario.
       serie.setData(datos)
+
+      if (rangoVisible) {
+        chart.timeScale().setVisibleLogicalRange(rangoVisible)
+      }
     }
 
     velasAnterioresRef.current = velas

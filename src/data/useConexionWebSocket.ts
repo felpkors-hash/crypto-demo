@@ -7,12 +7,14 @@ const ESPERA_RECONEXION_MAXIMA_MS = 15_000
 export type ResultadoConexionWebSocket = {
   estado: EstadoConexion
   intentosReconexion: number
+  reconexiones: number
 }
 
 type EstadoConexionInterno = {
   url: string
   estado: EstadoConexion
   intentosReconexion: number
+  reconexiones: number
 }
 
 export function useConexionWebSocket(
@@ -23,6 +25,7 @@ export function useConexionWebSocket(
     url,
     estado: 'conectando',
     intentosReconexion: 0,
+    reconexiones: 0,
   }))
   const onMensajeRef = useRef(onMensaje)
 
@@ -35,6 +38,7 @@ export function useConexionWebSocket(
     let socket: WebSocket | null = null
     let temporizador: ReturnType<typeof setTimeout> | null = null
     let intentos = 0
+    let reconexiones = 0
 
     function cerrarSocket(ws: WebSocket): void {
       try {
@@ -56,6 +60,7 @@ export function useConexionWebSocket(
         url,
         estado: 'reconectando',
         intentosReconexion: intentos,
+        reconexiones,
       })
 
       const espera = Math.min(
@@ -90,11 +95,16 @@ export function useConexionWebSocket(
           return
         }
 
+        if (intentos > 0) {
+          reconexiones += 1
+        }
+
         intentos = 0
         setConexion({
           url,
           estado: 'conectado',
           intentosReconexion: 0,
+          reconexiones,
         })
       }
 
@@ -149,10 +159,10 @@ export function useConexionWebSocket(
     }
   }, [url])
 
-  const estado: EstadoConexion =
-    conexion.url === url ? conexion.estado : 'conectando'
-  const intentosReconexion =
-    conexion.url === url ? conexion.intentosReconexion : 0
+  const coincide = conexion.url === url
+  const estado: EstadoConexion = coincide ? conexion.estado : 'conectando'
+  const intentosReconexion = coincide ? conexion.intentosReconexion : 0
+  const reconexiones = coincide ? conexion.reconexiones : 0
 
-  return { estado, intentosReconexion }
+  return { estado, intentosReconexion, reconexiones }
 }

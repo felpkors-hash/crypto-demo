@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   LIMITE_VELAS,
   parsearKlines,
@@ -7,6 +7,7 @@ import {
   urlKlines,
 } from './binance'
 import { useConexionWebSocket } from './useConexionWebSocket'
+import { aplicarVelaEnVivo, combinarHistorialConVivo } from './velas'
 import type {
   EstadoCargaVelas,
   EstadoConexion,
@@ -39,10 +40,49 @@ export function useVelas(intervalo: IntervaloVela): ResultadoVelas {
     estadoCarga: 'cargando',
     error: null,
   }))
+  const vivasDuranteCargaRef = useRef<Vela[]>([])
+  const capturandoVivasRef = useRef(false)
+
+  const alMensaje = useCallback(
+    (datos: unknown) => {
+      const vela = parsearMensajeKline(datos)
+
+      if (!vela) {
+        return
+      }
+
+      if (capturandoVivasRef.current) {
+        vivasDuranteCargaRef.current.push(vela)
+      }
+
+      setCarga((anterior) => {
+        const mismaCarga = anterior.clave === clave
+
+        return {
+          clave,
+          velas: aplicarVelaEnVivo(
+            mismaCarga ? anterior.velas : [],
+            vela,
+          ),
+          estadoCarga: mismaCarga ? anterior.estadoCarga : 'cargando',
+          error: mismaCarga ? anterior.error : null,
+        }
+      })
+    },
+    [clave],
+  )
+
+  const { estado, intentosReconexion, reconexiones } = useConexionWebSocket(
+    urlKlineWs(intervalo),
+    alMensaje,
+  )
 
   useEffect(() => {
     const controlador = new AbortController()
     let activo = true
+
+    vivasDuranteCargaRef.current = []
+    capturandoVivasRef.current = true
 
     async function cargarHistorial(): Promise<void> {
       try {
@@ -60,11 +100,21 @@ export function useVelas(intervalo: IntervaloVela): ResultadoVelas {
           return
         }
 
-        setCarga({
-          clave,
-          velas: parsearKlines(datos),
-          estadoCarga: 'listo',
-          error: null,
+        const historial = parsearKlines(datos)
+        const vivas = vivasDuranteCargaRef.current.map((vela) => ({
+          ...vela,
+        }))
+        capturandoVivasRef.current = false
+
+        setCarga((anterior) => {
+          const base = anterior.clave === clave ? anterior.velas : []
+
+          return {
+            clave,
+            velas: combinarHistorialConVivo(base, historial, vivas),
+            estadoCarga: 'listo',
+            error: null,
+          }
         })
       } catch (errorCarga: unknown) {
         if (
@@ -74,11 +124,20 @@ export function useVelas(intervalo: IntervaloVela): ResultadoVelas {
           return
         }
 
-        setCarga({
-          clave,
-          velas: [],
-          estadoCarga: 'error',
-          error: 'No se pudo cargar el historial de velas de Binance.',
+        capturandoVivasRef.current = false
+
+        setCarga((anterior) => {
+          // Una recarga en segundo plano nunca borra las velas ya visibles.
+          if (anterior.clave === clave && anterior.estadoCarga === 'listo') {
+            return anterior
+          }
+
+          return {
+            clave,
+            velas: anterior.clave === clave ? anterior.velas : [],
+            estadoCarga: 'error',
+            error: 'No se pudo cargar el historial de velas de Binance.',
+          }
         })
       }
     }
@@ -88,61 +147,9 @@ export function useVelas(intervalo: IntervaloVela): ResultadoVelas {
     return () => {
       activo = false
       controlador.abort()
+      capturandoVivasRef.current = false
     }
-  }, [clave, intervalo])
-
-  const alMensaje = useCallback(
-    (datos: unknown) => {
-      const vela = parsearMensajeKline(datos)
-
-      if (!vela) {
-        return
-      }
-
-      setCarga((anterior) => {
-        const mismaCarga = anterior.clave === clave
-        const velasPrevias = mismaCarga ? anterior.velas : []
-        const estadoCarga: EstadoCargaVelas = mismaCarga
-          ? anterior.estadoCarga
-          : 'cargando'
-        const error = mismaCarga ? anterior.error : null
-
-        if (velasPrevias.length === 0) {
-          return { clave, velas: [vela], estadoCarga, error }
-        }
-
-        const ultima = velasPrevias[velasPrevias.length - 1]
-
-        if (vela.time === ultima.time) {
-          return {
-            clave,
-            velas: [...velasPrevias.slice(0, -1), vela],
-            estadoCarga,
-            error,
-          }
-        }
-
-        if (vela.time > ultima.time) {
-          return {
-            clave,
-            velas: [...velasPrevias, vela],
-            estadoCarga,
-            error,
-          }
-        }
-
-        return mismaCarga
-          ? anterior
-          : { clave, velas: velasPrevias, estadoCarga, error }
-      })
-    },
-    [clave],
-  )
-
-  const { estado, intentosReconexion } = useConexionWebSocket(
-    urlKlineWs(intervalo),
-    alMensaje,
-  )
+  }, [clave, intervalo, reconexiones])
 
   const reintentar = useCallback(() => {
     setVersionReintento((valor) => valor + 1)
