@@ -1,4 +1,22 @@
 export {
+  TARIFA_TAKER,
+  comprarActivo,
+  valorCartera,
+  venderActivo,
+} from './cartera'
+
+export type {
+  Activo,
+  ActivoValorado,
+  Cartera,
+  CodigoErrorCartera,
+  ResultadoCartera,
+  ResultadoCompra,
+  ResultadoVenta,
+  ValorCartera,
+} from './cartera-tipos'
+
+export {
   CONFIG_POR_DEFECTO,
   abrirPosicion,
   calcularPnL,

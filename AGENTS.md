@@ -33,6 +33,17 @@ App educativa de paper trading cripto con apalancamiento. Sin dinero real, sin �
 - `montoDevuelto = max(0, margin + pnlBruto - closeFee)`; `pnlNeto = montoDevuelto - margin - openFee`.
 - Sin redondeos intermedios; redondear solo al mostrar. En tests usar `toBeCloseTo`.
 
+## Comprar y mantener (sin apalancamiento)
+- Motor separado en `src/engine/cartera.ts` (tipos en `src/engine/cartera-tipos.ts`), exportado desde `src/engine/index.ts`.
+- Comisión taker 0.0005 tanto al comprar como al vender.
+- `comprarActivo` recibe un monto en dinero: `cantidad = monto / precio`; se paga `monto + comisión` y el costo total del activo aumenta en `monto + comisión`.
+- `venderActivo` recibe una cantidad de unidades: importe bruto `cantidad * precio`, comisión `importe bruto * 0.0005`, neto `importe bruto - comisión`. La ganancia realizada es el neto menos el costo vendido.
+- El costo total de cada activo incluye las comisiones de compra. Al vender una parte, el costo se reduce en proporción a la cantidad vendida.
+- Al vender todo, el activo sale de la cartera, sin restos por decimales.
+- `valorCartera` usa los precios actuales: valor de mercado = `cantidad * precio`; ganancia no realizada = `valor de mercado - costo total`; valor total de la cartera = saldo + valor de mercado de los activos.
+- Errores: `SALDO_INSUFICIENTE`, `MONTO_INVALIDO`, `PRECIO_INVALIDO`, `CANTIDAD_INVALIDA`, `ACTIVO_INSUFICIENTE`.
+- Mismas reglas de pureza, resultado `{ ok, valor | error }` y sin redondeos intermedios que el resto del motor.
+
 ## Datos de mercado (Fase 2)
 - La liquidación se evalúa con mark price, no con el último precio.
 - Binance USDⓈ-M Futures: usar la ruta `/market`, p. ej. `wss://fstream.binance.com/market/ws/btcusdt@markPrice@1s`. Las rutas antiguas `/ws` y `/stream` conectan pero no envían estos datos.
