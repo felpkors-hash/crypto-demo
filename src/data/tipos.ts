@@ -18,6 +18,7 @@ export type Vela = {
 
 export type PrecioEnVivo = {
   precio: number | null
+  cambio24h?: number | null
   actualizadoEn: number | null
   estado: EstadoConexion
   intentosReconexion: number

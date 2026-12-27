@@ -1,147 +1,50 @@
-import { useState } from 'react'
-import { SIMBOLO } from '../data/activos'
-import { INTERVALOS_VELA } from '../data/binance'
+import { ACTIVOS } from '../data/activos'
+import type { SimboloActivo } from '../data/activos'
 import { useCarteraApp } from '../data/contextoCartera'
-import { estaPrecioDesactualizado } from '../data/precios'
-import type { IntervaloVela } from '../data/tipos'
-import { useVelas } from '../data/useVelas'
-import { GraficoVelas } from './GraficoVelas'
-import { PanelCartera } from './PanelCartera'
-import { TarjetaPrecio } from './TarjetaPrecio'
-import { etiquetaEstado, formatearHora } from './formato'
+import { obtenerPrecioVigente } from '../data/precios'
+import { formatearPrecio, etiquetaEstado } from './formato'
 import './PantallaMercado.css'
 
-export function PantallaMercado() {
-  const [intervalo, setIntervalo] = useState<IntervaloVela>('1m')
-  const { spot: preciosSpot, mark: preciosMark, ahora } = useCarteraApp()
-  const spot = preciosSpot[SIMBOLO]
-  const mark = preciosMark[SIMBOLO]
-  const velas = useVelas(intervalo)
-
-  const spotDesactualizado =
-    spot.precio !== null &&
-    spot.actualizadoEn !== null &&
-    estaPrecioDesactualizado(spot.actualizadoEn, ahora)
-
-  const markDesactualizado =
-    mark.precio !== null &&
-    mark.actualizadoEn !== null &&
-    estaPrecioDesactualizado(mark.actualizadoEn, ahora)
+export function PantallaMercado({
+  onOperar,
+}: {
+  onOperar: (simbolo: SimboloActivo) => void
+}) {
+  const { spot, mark, ahora } = useCarteraApp()
 
   return (
-    <main className="mercado">
-      <header className="mercado__cabecera">
-        <div className="mercado__titulo">
-          <p className="mercado__etiqueta">
-            Paper trading educativo · Binance spot y futuros
-          </p>
-          <h1>BTC/USDT en vivo</h1>
-          <p className="mercado__subtitulo">
-            Precio spot, mark price de futuros y velas con datos públicos de
-            Binance. Sin dinero real ni claves de API.
-          </p>
-        </div>
-        <p className="mercado__reloj">
-          Hora local: <strong>{formatearHora(ahora)}</strong>
-        </p>
+    <main className="app-content markets-screen">
+      <header className="screen-heading">
+        <p className="screen-kicker">Mercado cripto · datos públicos de Binance</p>
+        <h1>Mercados</h1>
+        <p className="screen-description">Precios spot en vivo, cambio de las últimas 24 horas y mark price para las operaciones apalancadas.</p>
       </header>
-
-      <section className="precios" aria-label="Precios en vivo">
-        <TarjetaPrecio
-          titulo="Precio spot BTCUSDT"
-          descripcion="Último precio negociado en Binance Spot"
-          precio={spot.precio}
-          actualizadoEn={spot.actualizadoEn}
-          estado={spot.estado}
-          intentosReconexion={spot.intentosReconexion}
-          desactualizado={spotDesactualizado}
-          ahora={ahora}
-        />
-        <TarjetaPrecio
-          titulo="Mark price BTCUSDT"
-          descripcion="Precio de referencia de futuros USDⓈ-M"
-          precio={mark.precio}
-          actualizadoEn={mark.actualizadoEn}
-          estado={mark.estado}
-          intentosReconexion={mark.intentosReconexion}
-          desactualizado={markDesactualizado}
-          ahora={ahora}
-        />
+      <section className="markets-list" aria-label="Precios de activos">
+        <div className="markets-list__head"><span>Activo</span><span>Precio spot</span><span>Cambio 24 h</span><span>Mark price</span><span /></div>
+        {ACTIVOS.map((activo) => {
+          const precioSpot = spot[activo.simbolo]
+          const precioMark = mark[activo.simbolo]
+          const vigenteSpot = obtenerPrecioVigente(precioSpot, ahora)
+          const vigenteMark = obtenerPrecioVigente(precioMark, ahora)
+          const cambio = precioSpot.cambio24h
+          return (
+            <article className="market-row" key={activo.simbolo}>
+              <div className="market-row__asset">
+                <span className={`asset-mark asset-mark--${activo.codigo.toLowerCase()}`}>{activo.codigo.slice(0, 1)}</span>
+                <span><strong>{activo.codigo}</strong><small>{activo.nombre} · USDT</small></span>
+              </div>
+              <strong className="market-row__price">{vigenteSpot === null ? '—' : `${formatearPrecio(vigenteSpot)} USDT`}</strong>
+              <span className={`market-change${cambio === undefined || cambio === null ? ' muted' : cambio >= 0 ? ' value-positive' : ' value-negative'}`}>
+                {cambio === undefined || cambio === null ? '—' : `${cambio >= 0 ? '+' : ''}${cambio.toFixed(2)} %`}
+              </span>
+              <span className="market-row__mark">{vigenteMark === null ? '—' : `${formatearPrecio(vigenteMark)} USDT`}</span>
+              <button type="button" className="market-row__action" onClick={() => onOperar(activo.simbolo)}>Operar</button>
+              <small className="market-row__status">{etiquetaEstado(precioSpot.estado, precioSpot.intentosReconexion)}</small>
+            </article>
+          )
+        })}
       </section>
-
-      <PanelCartera />
-
-      <section className="grafico" aria-labelledby="titulo-grafico">
-        <header className="grafico__cabecera">
-          <div>
-            <h2 id="titulo-grafico">Velas spot BTCUSDT</h2>
-            <p className="grafico__subtitulo">
-              Intervalo {intervalo} · Horas en tu zona local
-            </p>
-          </div>
-          <div className="grafico__controles">
-            <div
-              className="intervalos"
-              role="group"
-              aria-label="Intervalo de velas"
-            >
-              {INTERVALOS_VELA.map((valor) => (
-                <button
-                  key={valor}
-                  type="button"
-                  className={`intervalos__boton${
-                    valor === intervalo ? ' intervalos__boton--activo' : ''
-                  }`}
-                  aria-pressed={valor === intervalo}
-                  onClick={() => setIntervalo(valor)}
-                >
-                  {valor}
-                </button>
-              ))}
-            </div>
-            <span className={`estado estado--${velas.estadoConexion}`}>
-              <span className="estado__punto" aria-hidden="true" />
-              Velas: {etiquetaEstado(velas.estadoConexion, velas.intentosReconexion)}
-            </span>
-          </div>
-        </header>
-
-        <div className="grafico__cuerpo">
-          <GraficoVelas velas={velas.velas} intervalo={intervalo} />
-
-          {velas.estadoCarga === 'cargando' && (
-            <div className="grafico__overlay" role="status">
-              Cargando historial de velas…
-            </div>
-          )}
-
-          {velas.estadoCarga === 'error' && (
-            <div className="grafico__overlay" role="alert">
-              <p>{velas.error ?? 'No se pudo cargar el historial.'}</p>
-              <button
-                type="button"
-                className="grafico__reintentar"
-                onClick={velas.reintentar}
-              >
-                Reintentar
-              </button>
-            </div>
-          )}
-
-          {velas.estadoCarga === 'listo' && velas.velas.length === 0 && (
-            <div className="grafico__overlay" role="status">
-              No hay velas disponibles.
-            </div>
-          )}
-        </div>
-      </section>
-
-      <footer className="mercado__pie">
-        <p>
-          Datos públicos de Binance. Gráfico con lightweight-charts y su
-          atribución a TradingView. Solo fines educativos.
-        </p>
-      </footer>
+      <p className="market-disclaimer">Precios de demostración en vivo. Sin dinero real ni órdenes en exchanges.</p>
     </main>
   )
 }

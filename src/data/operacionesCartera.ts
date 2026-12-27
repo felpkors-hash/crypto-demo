@@ -1,4 +1,5 @@
 import { SIMBOLO } from './activos'
+import type { CodigoActivo } from './activos'
 import { TARIFA_TAKER, comprarActivo, venderActivo } from '../engine'
 import type {
   Cartera,
@@ -7,7 +8,7 @@ import type {
   ResultadoVenta,
 } from '../engine'
 
-export type UnidadImporte = 'USDT' | 'BTC'
+export type UnidadImporte = 'USDT' | CodigoActivo
 
 function esPositivoFinito(valor: number): boolean {
   return Number.isFinite(valor) && valor > 0
@@ -54,6 +55,7 @@ export function obtenerValorMaximoCompra(
   saldo: number,
   precio: number | null,
   unidad: UnidadImporte,
+  simbolo: string = SIMBOLO,
 ): number {
   const monto = obtenerMontoMaximoCompra(saldo)
 
@@ -81,7 +83,7 @@ export function obtenerValorMaximoCompra(
 
     if (
       esPositivoFinito(montoCalculado) &&
-      comprarActivo(cartera, SIMBOLO, montoCalculado, precio, 0).ok
+      comprarActivo(cartera, simbolo, montoCalculado, precio, 0).ok
     ) {
       return cantidad
     }
@@ -122,6 +124,7 @@ export function previsualizarCompra(
   valor: number,
   precio: number,
   timestamp: number,
+  simbolo: string = SIMBOLO,
 ): ResultadoCartera<ResultadoCompra> {
   if (!esPositivoFinito(valor)) {
     return { ok: false, error: 'MONTO_INVALIDO' }
@@ -133,7 +136,7 @@ export function previsualizarCompra(
 
   const monto = unidad === 'USDT' ? valor : valor * precio
 
-  return comprarActivo(cartera, SIMBOLO, monto, precio, timestamp)
+  return comprarActivo(cartera, simbolo, monto, precio, timestamp)
 }
 
 export function previsualizarVenta(
@@ -142,6 +145,7 @@ export function previsualizarVenta(
   valor: number,
   precio: number,
   timestamp: number,
+  simbolo: string = SIMBOLO,
 ): ResultadoCartera<ResultadoVenta> {
   if (!esPositivoFinito(valor)) {
     return { ok: false, error: 'CANTIDAD_INVALIDA' }
@@ -153,25 +157,26 @@ export function previsualizarVenta(
 
   const cantidad = unidad === 'BTC' ? valor : valor / precio
 
-  return venderActivo(cartera, SIMBOLO, cantidad, precio, timestamp)
+  return venderActivo(cartera, simbolo, cantidad, precio, timestamp)
 }
 
 export function previsualizarVentaTodo(
   cartera: Cartera,
   precio: number,
   timestamp: number,
+  simbolo: string = SIMBOLO,
 ): ResultadoCartera<ResultadoVenta> {
   if (!esPositivoFinito(precio)) {
     return { ok: false, error: 'PRECIO_INVALIDO' }
   }
 
   const activo = cartera.activos.find(
-    (item) => item.simbolo === SIMBOLO,
+    (item) => item.simbolo === simbolo,
   )
 
   if (!activo) {
     return { ok: false, error: 'ACTIVO_INSUFICIENTE' }
   }
 
-  return venderActivo(cartera, SIMBOLO, activo.cantidad, precio, timestamp)
+  return venderActivo(cartera, simbolo, activo.cantidad, precio, timestamp)
 }

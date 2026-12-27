@@ -13,10 +13,12 @@ import type {
   UTCTimestamp,
 } from 'lightweight-charts'
 import type { IntervaloVela, Vela } from '../data/tipos'
+import type { SimboloActivo } from '../data/activos'
 
 type Props = {
   velas: Vela[]
   intervalo: IntervaloVela
+  simbolo?: SimboloActivo
 }
 
 function fechaLocalDeTime(time: Time): Date | null {
@@ -141,7 +143,7 @@ function formatearCruceLocal(time: Time): string {
   }).format(fecha)
 }
 
-export function GraficoVelas({ velas, intervalo }: Props) {
+export function GraficoVelas({ velas, intervalo, simbolo = 'BTCUSDT' }: Props) {
   const contenedorRef = useRef<HTMLDivElement | null>(null)
   const chartRef = useRef<IChartApi | null>(null)
   const serieRef = useRef<ISeriesApi<'Candlestick'> | null>(null)
@@ -209,7 +211,7 @@ export function GraficoVelas({ velas, intervalo }: Props) {
       velasAnterioresRef.current = []
       intervaloAnteriorRef.current = null
     }
-  }, [])
+  }, [simbolo])
 
   useEffect(() => {
     const chart = chartRef.current
@@ -261,7 +263,7 @@ export function GraficoVelas({ velas, intervalo }: Props) {
     <div
       ref={contenedorRef}
       className="grafico__lienzo"
-      aria-label="Gráfico de velas de BTCUSDT spot"
+      aria-label={`Gráfico de velas de ${simbolo} spot`}
     />
   )
 }

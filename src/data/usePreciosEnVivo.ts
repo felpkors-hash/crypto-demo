@@ -17,6 +17,7 @@ import type {
 
 export type PrecioPorSimbolo = {
   precio: number | null
+  cambio24h?: number | null
   actualizadoEn: number | null
 }
 
@@ -45,11 +46,15 @@ export function aplicarPrecioActivo(
   actualizacion: PrecioActivoParseado,
   actualizadoEn: number,
 ): EstadoPreciosPorSimbolo {
+  const cambio24h =
+    actualizacion.cambio24h ?? anterior[actualizacion.simbolo].cambio24h
+
   return {
     ...anterior,
     [actualizacion.simbolo]: {
       precio: actualizacion.precio,
       actualizadoEn,
+      ...(cambio24h !== undefined && cambio24h !== null ? { cambio24h } : {}),
     },
   }
 }
@@ -71,6 +76,9 @@ export function construirPreciosEnVivo(
       actualizadoEn: dato.actualizadoEn,
       estado: conexion.estado,
       intentosReconexion: conexion.intentosReconexion,
+      ...(dato.cambio24h !== undefined && dato.cambio24h !== null
+        ? { cambio24h: dato.cambio24h }
+        : {}),
     } satisfies PrecioEnVivo
   }
 

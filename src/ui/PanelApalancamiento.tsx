@@ -6,6 +6,8 @@ import {
   precioLiquidacion,
 } from '../engine'
 import type { Lado, Posicion } from '../engine'
+import { SIMBOLO, obtenerActivo } from '../data/activos'
+import type { SimboloActivo } from '../data/activos'
 import { obtenerBloqueoOperacion } from '../data/precios'
 import type { PrecioEnVivo } from '../data/tipos'
 import { previsualizarApertura } from '../data/carteraUnificada'
@@ -15,7 +17,7 @@ import type {
 } from '../data/carteraUnificada'
 import type { UseCarteraResultado } from '../data/useCartera'
 import {
-  formatearCantidadBtc,
+  formatearCantidadActivo,
   formatearFechaHora,
   formatearGanancia,
   formatearUsdt,
@@ -33,6 +35,8 @@ import {
 } from './mensajes'
 
 type Props = {
+  simbolo?: SimboloActivo
+  mostrarHistorial?: boolean
   estado: EstadoCartera
   mark: PrecioEnVivo
   ahora: number
@@ -73,6 +77,9 @@ function DetalleOperacionApalancada({
   operacion: OperacionApalancada
 }) {
   const { posicion } = operacion
+  const activo = obtenerActivo(posicion.simbolo)
+  const codigo = activo?.codigo ?? posicion.simbolo
+  const decimales = activo?.decimalesCantidad ?? 8
   const fecha = (
     <time
       className="historial__fecha"
@@ -109,7 +116,7 @@ function DetalleOperacionApalancada({
           </div>
           <div>
             <dt>Cantidad</dt>
-            <dd>{formatearCantidadBtc(posicion.quantity)} BTC</dd>
+            <dd>{formatearCantidadActivo(posicion.quantity, decimales)} {codigo}</dd>
           </div>
           <div>
             <dt>Margen</dt>
@@ -228,7 +235,7 @@ function DetalleOperacionApalancada({
           </div>
           <div>
             <dt>Cantidad restante</dt>
-            <dd>{formatearCantidadBtc(posicionRestante.quantity)} BTC</dd>
+            <dd>{formatearCantidadActivo(posicionRestante.quantity, decimales)} {codigo}</dd>
           </div>
         </dl>
       </li>
@@ -291,6 +298,8 @@ function DetalleOperacionApalancada({
 }
 
 export function PanelApalancamiento({
+  simbolo = SIMBOLO,
+  mostrarHistorial = true,
   estado,
   mark,
   ahora,
@@ -300,7 +309,13 @@ export function PanelApalancamiento({
   inicial,
 }: Props) {
   const idBase = useId()
-  const { cartera, posiciones, operacionesApalancadas } = estado
+  const { cartera, operacionesApalancadas } = estado
+  const activo = obtenerActivo(simbolo)
+  const codigo = activo?.codigo ?? simbolo
+  const decimales = activo?.decimalesCantidad ?? 8
+  const posiciones = estado.posiciones.filter(
+    (posicion) => posicion.simbolo === simbolo,
+  )
   const [lado, setLado] = useState<Lado>(inicial?.lado ?? 'long')
   const [margenTexto, setMargenTexto] = useState(inicial?.margen ?? '')
   const [apalancamientoTexto, setApalancamientoTexto] = useState(
@@ -336,6 +351,7 @@ export function PanelApalancamiento({
     margen !== null && apalancamiento !== null && mark.precio !== null
       ? previsualizarApertura(estado, {
           lado,
+          simbolo,
           margin: margen,
           leverage: apalancamiento,
           precio: mark.precio,
@@ -401,6 +417,7 @@ export function PanelApalancamiento({
 
     const previewActual = previsualizarApertura(estado, {
       lado,
+      simbolo,
       margin: margenActual.valor,
       leverage: apalancamientoActual.valor,
       precio,
@@ -413,6 +430,7 @@ export function PanelApalancamiento({
 
     const resultado = abrir({
       lado,
+      simbolo,
       margin: margenActual.valor,
       leverage: apalancamientoActual.valor,
       precio,
@@ -541,8 +559,8 @@ export function PanelApalancamiento({
         <header className="operacion__cabecera">
           <h3 id={`${idBase}-apertura-titulo`}>Abrir posición apalancada</h3>
           <p>
-            Opera BTCUSDT con margen aislado. La posición se abre con orden de
-            mercado y comisión taker.
+            Opera {simbolo} con margen aislado. La posición se abre con orden
+            de mercado y comisión taker.
           </p>
         </header>
 
@@ -679,8 +697,8 @@ export function PanelApalancamiento({
                   <div>
                     <dt>Cantidad</dt>
                     <dd>
-                      {formatearCantidadBtc(preview.valor.posicion.quantity)}{' '}
-                      BTC
+                      {formatearCantidadActivo(preview.valor.posicion.quantity, decimales)}{' '}
+                      {codigo}
                     </dd>
                   </div>
                   <div>
@@ -791,7 +809,7 @@ export function PanelApalancamiento({
                     </div>
                     <div>
                       <dt>Cantidad</dt>
-                      <dd>{formatearCantidadBtc(posicion.quantity)} BTC</dd>
+                      <dd>{formatearCantidadActivo(posicion.quantity, decimales)} {codigo}</dd>
                     </div>
                     <div>
                       <dt>PnL no realizado</dt>
@@ -851,7 +869,7 @@ export function PanelApalancamiento({
         )}
       </section>
 
-      <section
+      {mostrarHistorial && <section
         className="historial"
         aria-labelledby={`${idBase}-historial-titulo`}
       >
@@ -881,7 +899,7 @@ export function PanelApalancamiento({
             ))}
           </ol>
         )}
-      </section>
+      </section>}
     </div>
   )
 }

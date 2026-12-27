@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
-import { SIMBOLO } from '../data/activos'
+import { SIMBOLO, obtenerActivo } from '../data/activos'
+import type { SimboloActivo } from '../data/activos'
 import { obtenerBloqueoOperacion } from '../data/precios'
 import type { PrecioEnVivo } from '../data/tipos'
 import type { Operacion } from '../data/carteraSpot'
@@ -16,8 +17,7 @@ import type { UnidadImporte } from '../data/operacionesCartera'
 import type { UseCarteraResultado } from '../data/useCartera'
 import type { CodigoErrorCartera } from '../engine'
 import {
-  formatearBtcEntrada,
-  formatearCantidadBtc,
+  formatearCantidadActivo,
   formatearFechaHora,
   formatearGanancia,
   formatearUsdt,
@@ -30,6 +30,8 @@ import {
 import { claseValor, textoBloqueo } from './mensajes'
 
 type Props = {
+  simbolo?: SimboloActivo
+  mostrarHistorial?: boolean
   estado: EstadoCartera
   spot: PrecioEnVivo
   ahora: number
@@ -42,8 +44,6 @@ type AnalisisEntrada = {
   valor: number | null
   error: string | null
 }
-
-const UNIDADES: readonly UnidadImporte[] = ['USDT', 'BTC']
 
 function analizarEntrada(texto: string): AnalisisEntrada {
   const resultado = parsearNumeroDecimal(texto)
@@ -66,48 +66,52 @@ function analizarEntrada(texto: string): AnalisisEntrada {
 function mensajeErrorCartera(
   codigo: CodigoErrorCartera,
   unidad: UnidadImporte,
+  activo: string,
 ): string {
   switch (codigo) {
     case 'SALDO_INSUFICIENTE':
       return 'Saldo insuficiente para pagar el importe y la comisión.'
     case 'MONTO_INVALIDO':
-      return unidad === 'BTC'
-        ? 'La cantidad en BTC debe ser mayor que 0.'
+      return unidad !== 'USDT'
+        ? `La cantidad en ${activo} debe ser mayor que 0.`
         : 'El monto en USDT debe ser mayor que 0.'
     case 'PRECIO_INVALIDO':
       return 'El precio spot no es válido.'
     case 'CANTIDAD_INVALIDA':
       return unidad === 'USDT'
         ? 'El importe en USDT debe ser mayor que 0.'
-        : 'La cantidad de BTC debe ser mayor que 0.'
+        : `La cantidad en ${activo} debe ser mayor que 0.`
     case 'ACTIVO_INSUFICIENTE':
       return unidad === 'USDT'
-        ? 'El importe supera el valor del BTC disponible.'
-        : 'No tienes suficiente BTC para vender esa cantidad.'
+        ? `El importe supera el valor de ${activo} disponible.`
+        : `No tienes suficiente ${activo} para vender esa cantidad.`
   }
 }
 
 function formatearValorEntrada(
   valor: number,
   unidad: UnidadImporte,
+  decimales: number,
 ): string {
   return unidad === 'USDT'
     ? formatearUsdtEntrada(valor)
-    : formatearBtcEntrada(valor)
+    : formatearCantidadActivo(valor, decimales)
 }
 
 function SelectorUnidad({
   etiqueta,
   unidad,
   onCambiar,
+  opciones,
 }: {
   etiqueta: string
   unidad: UnidadImporte
   onCambiar: (unidad: UnidadImporte) => void
+  opciones: readonly UnidadImporte[]
 }) {
   return (
     <div className="selector-unidad" role="group" aria-label={etiqueta}>
-      {UNIDADES.map((opcion) => (
+      {opciones.map((opcion) => (
         <button
           key={opcion}
           type="button"
@@ -127,6 +131,9 @@ function SelectorUnidad({
 function DetalleOperacion({ operacion }: { operacion: Operacion }) {
   const esCompra = operacion.tipo === 'compra'
   const importe = esCompra ? operacion.totalPagado : operacion.importeNeto
+  const activo = obtenerActivo(operacion.simbolo)
+  const codigo = activo?.codigo ?? operacion.simbolo
+  const decimales = activo?.decimalesCantidad ?? 8
 
   return (
     <li className="historial__item">
@@ -145,7 +152,7 @@ function DetalleOperacion({ operacion }: { operacion: Operacion }) {
       <dl className="historial__detalles">
         <div>
           <dt>Cantidad</dt>
-          <dd>{formatearCantidadBtc(operacion.cantidad)} BTC</dd>
+          <dd>{formatearCantidadActivo(operacion.cantidad, decimales)} {codigo}</dd>
         </div>
         <div>
           <dt>Precio</dt>
@@ -173,6 +180,8 @@ function DetalleOperacion({ operacion }: { operacion: Operacion }) {
 }
 
 export function PanelSpot({
+  simbolo = SIMBOLO,
+  mostrarHistorial = true,
   estado,
   spot,
   ahora,
@@ -181,17 +190,21 @@ export function PanelSpot({
 }: Props) {
   const idBase = useId()
   const { cartera, operaciones } = estado
+  const catalogo = obtenerActivo(simbolo)
+  const codigo = catalogo?.codigo ?? 'BTC'
+  const decimales = catalogo?.decimalesCantidad ?? 8
+  const unidades: readonly UnidadImporte[] = ['USDT', codigo]
   const [unidadCompra, setUnidadCompra] = useState<UnidadImporte>('USDT')
   const [montoCompra, setMontoCompra] = useState('')
   const [compraMaxima, setCompraMaxima] = useState(false)
-  const [unidadVenta, setUnidadVenta] = useState<UnidadImporte>('BTC')
+  const [unidadVenta, setUnidadVenta] = useState<UnidadImporte>(codigo)
   const [cantidadVenta, setCantidadVenta] = useState('')
   const [venderTodo, setVenderTodo] = useState(false)
   const [errorCompra, setErrorCompra] = useState<string | null>(null)
   const [errorVenta, setErrorVenta] = useState<string | null>(null)
 
   const activoBtc = cartera.activos.find(
-    (activo) => activo.simbolo === SIMBOLO,
+    (activo) => activo.simbolo === simbolo,
   )
 
   const bloqueo = obtenerBloqueoOperacion(spot, ahora)
@@ -201,6 +214,7 @@ export function PanelSpot({
     cartera.saldo,
     spot.precio,
     unidadCompra,
+    simbolo,
   )
   const puedeUsarMaximoCompra = valorMaximoCompra > 0
   const valorCompra = compraMaxima
@@ -217,18 +231,19 @@ export function PanelSpot({
           valorCompra,
           spot.precio,
           ahora,
+          simbolo,
         )
       : null
   const mensajeErrorCompra =
     errorEntradaCompra ??
     (previewCompra !== null && !previewCompra.ok
-      ? mensajeErrorCartera(previewCompra.error, unidadCompra)
+      ? mensajeErrorCartera(previewCompra.error, unidadCompra, codigo)
       : errorCompra)
   const puedeConfirmarCompra =
     bloqueo === null && previewCompra !== null && previewCompra.ok
   const textoCompraMostrado = compraMaxima
     ? valorCompra !== null
-      ? formatearValorEntrada(valorCompra, unidadCompra)
+      ? formatearValorEntrada(valorCompra, unidadCompra, decimales)
       : ''
     : montoCompra
 
@@ -236,7 +251,7 @@ export function PanelSpot({
   const previewVenta =
     spot.precio !== null
       ? venderTodo && activoBtc
-        ? previsualizarVentaTodo(cartera, spot.precio, ahora)
+        ? previsualizarVentaTodo(cartera, spot.precio, ahora, simbolo)
         : analisisVenta.valor !== null
           ? previsualizarVenta(
               cartera,
@@ -244,6 +259,7 @@ export function PanelSpot({
               analisisVenta.valor,
               spot.precio,
               ahora,
+              simbolo,
             )
           : null
       : null
@@ -252,14 +268,14 @@ export function PanelSpot({
   const mensajeErrorVenta =
     errorEntradaVenta ??
     (previewVenta !== null && !previewVenta.ok
-      ? mensajeErrorCartera(previewVenta.error, unidadVenta)
+      ? mensajeErrorCartera(previewVenta.error, unidadVenta, codigo)
       : errorVenta)
   const puedeConfirmarVenta =
     bloqueo === null && previewVenta !== null && previewVenta.ok
   const textoVentaMostrado =
     venderTodo && activoBtc
-      ? unidadVenta === 'BTC'
-        ? formatearBtcEntrada(activoBtc.cantidad)
+      ? unidadVenta !== 'USDT'
+        ? formatearCantidadActivo(activoBtc.cantidad, decimales)
         : previewVenta?.ok === true
           ? formatearUsdtEntrada(previewVenta.valor.importeBruto)
           : ''
@@ -274,7 +290,7 @@ export function PanelSpot({
     : analisisCompra.vacio
       ? unidadCompra === 'USDT'
         ? 'Introduce un monto en USDT para ver la vista previa.'
-        : 'Introduce una cantidad en BTC para ver la vista previa.'
+        : `Introduce una cantidad en ${codigo} para ver la vista previa.`
       : spot.precio === null
         ? 'Esperando el precio spot para calcular la vista previa.'
         : 'Revisa el importe para ver la vista previa.'
@@ -284,12 +300,12 @@ export function PanelSpot({
       ? activoBtc
         ? unidadVenta === 'USDT'
           ? 'Introduce un importe en USDT para ver la vista previa.'
-          : 'Introduce una cantidad en BTC para ver la vista previa.'
-        : 'No tienes BTC para vender.'
+          : `Introduce una cantidad en ${codigo} para ver la vista previa.`
+        : `No tienes ${codigo} para vender.`
       : spot.precio === null
         ? 'Esperando el precio spot para calcular la vista previa.'
         : venderTodo && activoBtc
-          ? 'Revisa la vista previa para vender todo tu BTC.'
+          ? `Revisa la vista previa para vender todo tu ${codigo}.`
           : 'Revisa el importe para ver la vista previa.'
 
   const operacionesRecientes = [...operaciones].reverse()
@@ -315,7 +331,7 @@ export function PanelSpot({
       )
       setMontoCompra(
         convertido !== null
-          ? formatearValorEntrada(convertido, nuevaUnidad)
+          ? formatearValorEntrada(convertido, nuevaUnidad, decimales)
           : '',
       )
     } else {
@@ -344,7 +360,7 @@ export function PanelSpot({
       )
       setCantidadVenta(
         convertido !== null
-          ? formatearValorEntrada(convertido, nuevaUnidad)
+          ? formatearValorEntrada(convertido, nuevaUnidad, decimales)
           : '',
       )
     } else {
@@ -374,7 +390,7 @@ export function PanelSpot({
     }
 
     const valor = compraMaxima
-      ? obtenerValorMaximoCompra(cartera.saldo, precio, unidadCompra)
+      ? obtenerValorMaximoCompra(cartera.saldo, precio, unidadCompra, simbolo)
       : analizarEntrada(montoCompra).valor
 
     if (valor === null || valor <= 0) {
@@ -387,17 +403,18 @@ export function PanelSpot({
       valor,
       precio,
       timestamp,
+      simbolo,
     )
 
     if (!previewActual.ok) {
-      setErrorCompra(mensajeErrorCartera(previewActual.error, unidadCompra))
+      setErrorCompra(mensajeErrorCartera(previewActual.error, unidadCompra, codigo))
       return
     }
 
-    const resultado = comprar(previewActual.valor.monto, precio, timestamp)
+    const resultado = comprar(previewActual.valor.monto, precio, timestamp, simbolo)
 
     if (!resultado.ok) {
-      setErrorCompra(mensajeErrorCartera(resultado.error, unidadCompra))
+      setErrorCompra(mensajeErrorCartera(resultado.error, unidadCompra, codigo))
       return
     }
 
@@ -431,7 +448,7 @@ export function PanelSpot({
       venderTodo && activoBtc ? null : analizarEntrada(cantidadVenta).valor
     const previewActual =
       venderTodo && activoBtc
-        ? previsualizarVentaTodo(cartera, precio, timestamp)
+        ? previsualizarVentaTodo(cartera, precio, timestamp, simbolo)
         : valor !== null
           ? previsualizarVenta(
               cartera,
@@ -439,6 +456,7 @@ export function PanelSpot({
               valor,
               precio,
               timestamp,
+              simbolo,
             )
           : null
 
@@ -447,7 +465,7 @@ export function PanelSpot({
     }
 
     if (!previewActual.ok) {
-      setErrorVenta(mensajeErrorCartera(previewActual.error, unidadVenta))
+      setErrorVenta(mensajeErrorCartera(previewActual.error, unidadVenta, codigo))
       return
     }
 
@@ -455,10 +473,11 @@ export function PanelSpot({
       previewActual.valor.cantidad,
       precio,
       timestamp,
+      simbolo,
     )
 
     if (!resultado.ok) {
-      setErrorVenta(mensajeErrorCartera(resultado.error, unidadVenta))
+      setErrorVenta(mensajeErrorCartera(resultado.error, unidadVenta, codigo))
       return
     }
 
@@ -481,9 +500,9 @@ export function PanelSpot({
           aria-labelledby={`${idBase}-compra-titulo`}
         >
           <header className="operacion__cabecera">
-            <h3 id={`${idBase}-compra-titulo`}>Comprar BTC</h3>
+            <h3 id={`${idBase}-compra-titulo`}>Comprar {codigo}</h3>
             <p>
-              Escribe en USDT o BTC y revisa la conversión al precio spot.
+              Escribe en USDT o {codigo} y revisa la conversión al precio spot.
             </p>
           </header>
 
@@ -493,12 +512,13 @@ export function PanelSpot({
                 <label htmlFor={`${idBase}-monto`}>
                   {unidadCompra === 'USDT'
                     ? 'Monto en USDT'
-                    : 'Cantidad en BTC'}
+                    : `Cantidad en ${codigo}`}
                 </label>
                 <SelectorUnidad
                   etiqueta="Unidad para comprar"
                   unidad={unidadCompra}
                   onCambiar={cambiarUnidadCompra}
+                  opciones={unidades}
                 />
               </div>
               <div className="operacion__fila">
@@ -515,7 +535,7 @@ export function PanelSpot({
                     autoComplete="off"
                     spellCheck={false}
                     placeholder={
-                      unidadCompra === 'USDT' ? '0,00' : '0,00000000'
+                      unidadCompra === 'USDT' ? '0,00' : `0,${'0'.repeat(decimales)}`
                     }
                     value={textoCompraMostrado}
                     aria-invalid={mensajeErrorCompra !== null}
@@ -571,7 +591,7 @@ export function PanelSpot({
                   <div>
                     <dt>Recibes</dt>
                     <dd>
-                      {formatearCantidadBtc(previewCompra.valor.cantidad)} BTC
+                      {formatearCantidadActivo(previewCompra.valor.cantidad, decimales)} {codigo}
                     </dd>
                   </div>
                   <div>
@@ -605,9 +625,9 @@ export function PanelSpot({
           aria-labelledby={`${idBase}-venta-titulo`}
         >
           <header className="operacion__cabecera">
-            <h3 id={`${idBase}-venta-titulo`}>Vender BTC</h3>
+            <h3 id={`${idBase}-venta-titulo`}>Vender {codigo}</h3>
             <p>
-              Escribe en BTC o USDT y revisa la conversión al precio spot.
+              Escribe en {codigo} o USDT y revisa la conversión al precio spot.
             </p>
           </header>
 
@@ -615,14 +635,15 @@ export function PanelSpot({
             <div className="operacion__campo">
               <div className="operacion__campo-cabecera">
                 <label htmlFor={`${idBase}-cantidad`}>
-                  {unidadVenta === 'BTC'
-                    ? 'Cantidad en BTC'
+                  {unidadVenta !== 'USDT'
+                    ? `Cantidad en ${codigo}`
                     : 'Importe en USDT'}
                 </label>
                 <SelectorUnidad
                   etiqueta="Unidad para vender"
                   unidad={unidadVenta}
                   onCambiar={cambiarUnidadVenta}
+                  opciones={unidades}
                 />
               </div>
               <div className="operacion__fila">
@@ -639,7 +660,7 @@ export function PanelSpot({
                     autoComplete="off"
                     spellCheck={false}
                     placeholder={
-                      unidadVenta === 'BTC' ? '0,00000000' : '0,00'
+                      unidadVenta !== 'USDT' ? `0,${'0'.repeat(decimales)}` : '0,00'
                     }
                     value={textoVentaMostrado}
                     aria-invalid={mensajeErrorVenta !== null}
@@ -689,9 +710,9 @@ export function PanelSpot({
                     <dd>{formatearUsdt(previewVenta.valor.precio)} USDT</dd>
                   </div>
                   <div>
-                    <dt>BTC vendidos</dt>
+                    <dt>{codigo} vendidos</dt>
                     <dd>
-                      {formatearCantidadBtc(previewVenta.valor.cantidad)} BTC
+                      {formatearCantidadActivo(previewVenta.valor.cantidad, decimales)} {codigo}
                     </dd>
                   </div>
                   <div>
@@ -740,7 +761,7 @@ export function PanelSpot({
         </section>
       </div>
 
-      <section
+      {mostrarHistorial && <section
         className="historial"
         aria-labelledby={`${idBase}-historial-titulo`}
       >
@@ -766,7 +787,7 @@ export function PanelSpot({
             ))}
           </ol>
         )}
-      </section>
+      </section>}
     </div>
   )
 }

@@ -61,6 +61,16 @@ export function formatearCantidadBtc(cantidad: number): string {
   return formateadorCantidadBtc.format(cantidad)
 }
 
+export function formatearCantidadActivo(
+  cantidad: number,
+  decimales: number,
+): string {
+  return new Intl.NumberFormat('es-ES', {
+    minimumFractionDigits: decimales,
+    maximumFractionDigits: decimales,
+  }).format(cantidad)
+}
+
 export function formatearGanancia(valor: number): string {
   return formateadorGanancia.format(valor)
 }

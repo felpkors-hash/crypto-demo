@@ -6,6 +6,7 @@ import {
   urlKlineWs,
   urlKlines,
 } from './binance'
+import type { SimboloActivo } from './activos'
 import { useConexionWebSocket } from './useConexionWebSocket'
 import { aplicarVelaEnVivo, combinarHistorialConVivo } from './velas'
 import type {
@@ -31,9 +32,12 @@ type CargaVelas = {
   error: string | null
 }
 
-export function useVelas(intervalo: IntervaloVela): ResultadoVelas {
+export function useVelas(
+  intervalo: IntervaloVela,
+  simbolo: SimboloActivo = 'BTCUSDT',
+): ResultadoVelas {
   const [versionReintento, setVersionReintento] = useState(0)
-  const clave = `${intervalo}:${versionReintento}`
+  const clave = `${simbolo}:${intervalo}:${versionReintento}`
   const [carga, setCarga] = useState<CargaVelas>(() => ({
     clave,
     velas: [],
@@ -45,7 +49,7 @@ export function useVelas(intervalo: IntervaloVela): ResultadoVelas {
 
   const alMensaje = useCallback(
     (datos: unknown) => {
-      const vela = parsearMensajeKline(datos)
+      const vela = parsearMensajeKline(datos, simbolo)
 
       if (!vela) {
         return
@@ -69,11 +73,11 @@ export function useVelas(intervalo: IntervaloVela): ResultadoVelas {
         }
       })
     },
-    [clave],
+    [clave, simbolo],
   )
 
   const { estado, intentosReconexion, reconexiones } = useConexionWebSocket(
-    urlKlineWs(intervalo),
+    urlKlineWs(intervalo, simbolo),
     alMensaje,
   )
 
@@ -86,7 +90,7 @@ export function useVelas(intervalo: IntervaloVela): ResultadoVelas {
 
     async function cargarHistorial(): Promise<void> {
       try {
-        const respuesta = await fetch(urlKlines(intervalo, LIMITE_VELAS), {
+        const respuesta = await fetch(urlKlines(intervalo, LIMITE_VELAS, simbolo), {
           signal: controlador.signal,
         })
 
@@ -149,7 +153,7 @@ export function useVelas(intervalo: IntervaloVela): ResultadoVelas {
       controlador.abort()
       capturandoVivasRef.current = false
     }
-  }, [clave, intervalo, reconexiones])
+  }, [clave, intervalo, reconexiones, simbolo])
 
   const reintentar = useCallback(() => {
     setVersionReintento((valor) => valor + 1)

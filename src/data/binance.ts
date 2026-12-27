@@ -44,9 +44,10 @@ export const URL_WS_MARK_COMBINADO = urlStreamsMark()
 export function urlKlines(
   intervalo: IntervaloVela,
   limite: number = LIMITE_VELAS,
+  simbolo: SimboloActivo = SIMBOLO,
 ): string {
   const parametros = new URLSearchParams({
-    symbol: SIMBOLO,
+    symbol: simbolo,
     interval: intervalo,
     limit: String(limite),
   })
@@ -54,8 +55,11 @@ export function urlKlines(
   return `${URL_KLINES_REST}?${parametros.toString()}`
 }
 
-export function urlKlineWs(intervalo: IntervaloVela): string {
-  return `wss://stream.binance.com:9443/ws/btcusdt@kline_${intervalo}`
+export function urlKlineWs(
+  intervalo: IntervaloVela,
+  simbolo: SimboloActivo = SIMBOLO,
+): string {
+  return `wss://stream.binance.com:9443/ws/${simbolo.toLowerCase()}@kline_${intervalo}`
 }
 
 function esObjeto(valor: unknown): valor is Record<string, unknown> {
@@ -134,14 +138,17 @@ export function parsearKlines(datos: unknown): Vela[] {
   return [...porTiempo.values()].sort((a, b) => a.time - b.time)
 }
 
-export function parsearMensajeKline(datos: unknown): Vela | null {
+export function parsearMensajeKline(
+  datos: unknown,
+  simbolo: SimboloActivo = SIMBOLO,
+): Vela | null {
   const carga = cargaDeMensaje(datos)
 
   if (!carga || carga.e !== 'kline' || !esObjeto(carga.k)) {
     return null
   }
 
-  if (typeof carga.s === 'string' && carga.s !== SIMBOLO) {
+  if (typeof carga.s === 'string' && carga.s !== simbolo) {
     return null
   }
 
@@ -175,6 +182,7 @@ export function parsearMensajeKline(datos: unknown): Vela | null {
 export type PrecioActivoParseado = {
   simbolo: SimboloActivo
   precio: number
+  cambio24h?: number | null
 }
 
 export function parsearPrecioSpotActivo(
@@ -192,7 +200,13 @@ export function parsearPrecioSpotActivo(
     return null
   }
 
-  return { simbolo: carga.s, precio }
+  const cambio24h = aNumero(carga.P)
+
+  return {
+    simbolo: carga.s,
+    precio,
+    ...(cambio24h !== null ? { cambio24h } : {}),
+  }
 }
 
 export function parsearMarkPriceActivo(

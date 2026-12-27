@@ -42,6 +42,10 @@ describe('endpoints de Binance', () => {
       'wss://stream.binance.com:9443/ws/btcusdt@kline_1d',
     )
     expect(INTERVALOS_VELA).toEqual(['1m', '15m', '1h', '1d'])
+    expect(urlKlineWs('15m', 'SOLUSDT')).toBe(
+      'wss://stream.binance.com:9443/ws/solusdt@kline_15m',
+    )
+    expect(new URL(urlKlines('1h', 24, 'BNBUSDT')).searchParams.get('symbol')).toBe('BNBUSDT')
   })
 
   it('usa un solo stream combinado spot con los cuatro activos', () => {
@@ -129,6 +133,7 @@ describe('lectura de respuestas y mensajes', () => {
         simbolo: activo.simbolo,
         precio: 123.45,
       })
+
       expect(parsearPrecioSpot(datos, activo.simbolo)).toBe(123.45)
     }
 
@@ -138,6 +143,17 @@ describe('lectura de respuestas y mensajes', () => {
     expect(
       parsearPrecioSpotActivo({ e: '24hrTicker', s: 'ETHUSDT', c: '0' }),
     ).toBeNull()
+  })
+
+  it('incluye el cambio porcentual de 24 horas del ticker spot', () => {
+    expect(
+      parsearPrecioSpotActivo({
+        e: '24hrTicker',
+        s: 'ETHUSDT',
+        c: '2500',
+        P: '-2.35',
+      }),
+    ).toEqual({ simbolo: 'ETHUSDT', precio: 2500, cambio24h: -2.35 })
   })
 
   it('parsea el mark price de futuros', () => {

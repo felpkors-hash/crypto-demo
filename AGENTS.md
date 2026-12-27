@@ -56,6 +56,14 @@ App educativa de paper trading cripto con apalancamiento. Sin dinero real, sin �
 - La cartera valora y liquida cada posición solo con el precio de su símbolo. Si falta o está desactualizado el precio de un activo con tenencia, `valorTotal` es `null`, nunca una suma parcial. `calcularDistribucionCartera` agrupa saldo y activos por símbolo.
 - Los datos guardados en `crypto-demo:cartera:v2` y la migración desde `crypto-demo:cartera-spot:v1` se conservan sin cambios.
 
+## Interfaz multi-activo (Fase 4, pasos 3, 4 y 5)
+- La navegación incluye Inicio, Mercados, Operar e Historial; en móvil se muestra como barra inferior fija.
+- Inicio presenta el valor total unificado, el saldo y la distribución de los activos del catálogo, además de las posiciones abiertas. Si faltan precios vigentes para activos con tenencia, el valor total no se calcula parcialmente.
+- Mercados muestra el precio Spot, la variación porcentual de 24 horas del ticker Binance y el mark price de BTC, ETH, SOL y BNB. La variación de 24 h se presenta directamente, sin modificar precios ni cálculos del motor.
+- Operar permite seleccionar uno de los cuatro activos y muestra sus velas Spot, formulario Spot o apalancado, y las posiciones abiertas de ese símbolo. Cada formulario recibe el precio vigente de su propio símbolo; la liquidación continúa usando mark price.
+- El historial reúne compras y ventas Spot, aperturas, cierres totales y parciales y liquidaciones. Se puede filtrar por tipo de operación y activo.
+- No cambiar el formato, la clave ni el comportamiento de migración de los datos persistidos al añadir pantallas o filtros.
+
 ## Forma de trabajar
 - Cambios pequeños, solo de la fase pedida.
 - Preguntar antes de añadir dependencias, cambiar estas reglas o hacer `git push`.
