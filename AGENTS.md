@@ -69,3 +69,11 @@ App educativa de paper trading cripto con apalancamiento. Sin dinero real, sin �
 - Preguntar antes de añadir dependencias, cambiar estas reglas o hacer `git push`.
 - Nunca cambiar el valor esperado de un test solo para que pase: si no cuadra, explicar por qué.
 - Commits con formato Conventional Commits.
+
+## Equipo de agentes
+- Solo un agente edita código a la vez.
+- Codex y Kilo no editan.
+- Antes de guardar se revisa `git status`.
+- Nunca ejecutar SQL que borre o modifique datos.
+- Nunca mostrar claves ni datos de usuarios.
+- `git push` solo con aprobación del usuario.
