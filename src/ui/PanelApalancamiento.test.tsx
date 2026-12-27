@@ -144,6 +144,10 @@ describe('PanelApalancamiento', () => {
     expect(html).toContain('Precio de liquidación')
     expect(html).toContain(`${formatearUsdt(liquidacion)} USDT`)
     expect(html).toContain('Se liquidará automáticamente si el mark price baja')
+    expect(html.indexOf('vista-previa__lista')).toBeGreaterThan(-1)
+    expect(html.indexOf('vista-previa__riesgo')).toBeGreaterThan(
+      html.indexOf('</dl>'),
+    )
     expect(html).not.toMatch(
       /<button[^>]*disabled=""[^>]*>Confirmar apertura<\/button>/,
     )

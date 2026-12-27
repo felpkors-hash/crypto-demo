@@ -193,7 +193,7 @@ export function PanelCartera({ spot, mark, ahora }: Props) {
           </dd>
         </div>
         <div className="cartera__metrica">
-          <dt>Ganancia / pérdida no realizada</dt>
+          <dt>PnL Spot</dt>
           <dd
             className={
               valoracion.gananciaSpotNoRealizada !== null
@@ -220,7 +220,7 @@ export function PanelCartera({ spot, mark, ahora }: Props) {
           </dd>
         </div>
         <div className="cartera__metrica">
-          <dt>PnL de las posiciones</dt>
+          <dt>PnL apalancado</dt>
           <dd
             className={
               valoracion.pnlPosiciones !== null

@@ -320,7 +320,10 @@
   border-radius: 12px;
   background: rgba(7, 11, 16, 0.38);
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
 }
 
 .vista-previa__lista {
@@ -686,10 +689,15 @@
 }
 
 .vista-previa__riesgo {
-  margin: 8px 0 0;
+  width: 100%;
+  margin: 0;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(239, 68, 68, 0.32);
   color: #fca5a5;
   font-size: 0.78rem;
   line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .apalancamiento__aviso {
