@@ -7,18 +7,30 @@ const formateadorPrecio = new Intl.NumberFormat('es-ES', {
 
 const formateadorUsdt = new Intl.NumberFormat('es-ES', {
   minimumFractionDigits: 2,
-  maximumFractionDigits: 6,
+  maximumFractionDigits: 2,
 })
 
 const formateadorCantidadBtc = new Intl.NumberFormat('es-ES', {
-  minimumFractionDigits: 2,
+  minimumFractionDigits: 8,
   maximumFractionDigits: 8,
 })
 
 const formateadorGanancia = new Intl.NumberFormat('es-ES', {
   minimumFractionDigits: 2,
-  maximumFractionDigits: 6,
+  maximumFractionDigits: 2,
   signDisplay: 'exceptZero',
+})
+
+const formateadorUsdtEntrada = new Intl.NumberFormat('es-ES', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  useGrouping: false,
+})
+
+const formateadorBtcEntrada = new Intl.NumberFormat('es-ES', {
+  minimumFractionDigits: 8,
+  maximumFractionDigits: 8,
+  useGrouping: false,
 })
 
 const formateadorHora = new Intl.DateTimeFormat('es-ES', {
@@ -51,6 +63,14 @@ export function formatearCantidadBtc(cantidad: number): string {
 
 export function formatearGanancia(valor: number): string {
   return formateadorGanancia.format(valor)
+}
+
+export function formatearUsdtEntrada(valor: number): string {
+  return formateadorUsdtEntrada.format(valor)
+}
+
+export function formatearBtcEntrada(valor: number): string {
+  return formateadorBtcEntrada.format(valor)
 }
 
 export function formatearHora(timestamp: number): string {

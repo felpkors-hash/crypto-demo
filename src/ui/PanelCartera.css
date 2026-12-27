@@ -190,6 +190,56 @@
   font-weight: 600;
 }
 
+.operacion__campo-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+
+.selector-unidad {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 999px;
+  background: rgba(7, 11, 16, 0.55);
+}
+
+.selector-unidad__boton {
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texto-tenue);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.selector-unidad__boton:hover {
+  color: var(--texto);
+}
+
+.selector-unidad__boton:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.selector-unidad__boton--activo,
+.selector-unidad__boton--activo:hover {
+  color: #04121c;
+  background: var(--acento);
+}
+
 .operacion__fila {
   display: flex;
   gap: 8px;
@@ -379,7 +429,7 @@
   background: rgba(239, 68, 68, 0.2);
 }
 
-.operacion__todo {
+.operacion__atajo {
   flex: 0 0 auto;
   white-space: nowrap;
 }
@@ -519,7 +569,7 @@
     flex-basis: 100%;
   }
 
-  .operacion__todo,
+  .operacion__atajo,
   .operacion__formulario > .boton--primario {
     width: 100%;
   }
@@ -531,7 +581,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .boton,
-  .operacion__control {
+  .operacion__control,
+  .selector-unidad__boton {
     transition: none;
   }
 }
