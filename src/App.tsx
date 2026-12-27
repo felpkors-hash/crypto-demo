@@ -1,10 +1,15 @@
 import { useState } from 'react'
 import type { SimboloActivo } from './data/activos'
-import { ProveedorCartera } from './ui/ProveedorCartera'
+import { AvisoSincronizacion } from './ui/AvisoSincronizacion'
+import { DialogoMigracion } from './ui/DialogoMigracion'
 import { Historial } from './ui/Historial'
 import { Inicio } from './ui/Inicio'
 import { Operar } from './ui/Operar'
+import { PanelAcceso } from './ui/PanelAcceso'
 import { PantallaMercado } from './ui/PantallaMercado'
+import { ProveedorCartera } from './ui/ProveedorCartera'
+import './ui/PantallaMercado.css'
+import './ui/PanelCartera.css'
 import './ui/Aplicacion.css'
 
 type Pantalla = 'inicio' | 'mercados' | 'operar' | 'historial'
@@ -33,11 +38,22 @@ function App() {
             ))}
           </nav>
           <span className="demo-badge">Paper trading</span>
+          <PanelAcceso />
         </header>
-        {pantalla === 'inicio' && <Inicio />}
+        <AvisoSincronizacion />
+        {pantalla === 'inicio' && (
+          <Inicio
+            onIrMercados={() => setPantalla('mercados')}
+            onOperar={(activo) => {
+              setSimbolo(activo)
+              setPantalla('operar')
+            }}
+          />
+        )}
         {pantalla === 'mercados' && <PantallaMercado onOperar={(activo) => { setSimbolo(activo); setPantalla('operar') }} />}
         {pantalla === 'operar' && <Operar simbolo={simbolo} onSimbolo={setSimbolo} />}
         {pantalla === 'historial' && <Historial />}
+        <DialogoMigracion />
         <nav className="mobile-navigation" aria-label="Navegación móvil">
           {PANTALLAS.map((item) => (
             <button key={item.id} type="button" className={pantalla === item.id ? 'mobile-navigation__item is-active' : 'mobile-navigation__item'} aria-current={pantalla === item.id ? 'page' : undefined} onClick={() => setPantalla(item.id)}>

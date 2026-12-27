@@ -8,7 +8,7 @@ import {
   formatearGanancia,
   formatearUsdt,
 } from './formato'
-import { claseValor, explicarLiquidacion } from './mensajes'
+import { claseValor, explicarLiquidacion, mensajeErrorApalancado } from './mensajes'
 import { PanelApalancamiento } from './PanelApalancamiento'
 import { PanelSpot } from './PanelSpot'
 import './PanelCartera.css'
@@ -26,6 +26,8 @@ export function PanelCartera() {
     spot: preciosSpot,
     mark: preciosMark,
     ahora,
+    guardando,
+    cargandoCartera,
     comprar,
     vender,
     abrir,
@@ -37,6 +39,7 @@ export function PanelCartera() {
   const markActual = preciosMark[SIMBOLO]
   const [pestana, setPestana] = useState<Pestana>('spot')
   const [confirmandoReinicio, setConfirmandoReinicio] = useState(false)
+  const [errorReinicio, setErrorReinicio] = useState<string | null>(null)
   const [versionReinicio, setVersionReinicio] = useState(0)
   const [liquidacionesVistas, setLiquidacionesVistas] = useState<
     Set<string>
@@ -71,8 +74,13 @@ export function PanelCartera() {
     ahora,
   )
 
-  function confirmarReinicio(): void {
-    reiniciar()
+  async function confirmarReinicio(): Promise<void> {
+    const resultado = await reiniciar()
+    if (!resultado.ok) {
+      setErrorReinicio(mensajeErrorApalancado(resultado.error))
+      return
+    }
+    setErrorReinicio(null)
     setVersionReinicio((version) => version + 1)
     setLiquidacionesVistas(new Set())
     setConfirmandoReinicio(false)
@@ -112,18 +120,27 @@ export function PanelCartera() {
                 <button
                   type="button"
                   className="boton boton--peligro"
-                  onClick={confirmarReinicio}
+                  disabled={guardando || cargandoCartera}
+                  onClick={() => void confirmarReinicio()}
                 >
-                  Sí, reiniciar
+                  {guardando ? 'Guardando…' : 'Sí, reiniciar'}
                 </button>
                 <button
                   type="button"
                   className="boton boton--secundario"
-                  onClick={() => setConfirmandoReinicio(false)}
+                  onClick={() => {
+                    setConfirmandoReinicio(false)
+                    setErrorReinicio(null)
+                  }}
                 >
                   Cancelar
                 </button>
               </div>
+              {errorReinicio !== null && (
+                <p className="operacion__error" role="alert">
+                  {errorReinicio}
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -283,6 +300,8 @@ export function PanelCartera() {
       >
         <PanelSpot
           key={`spot-${versionReinicio}`}
+          guardando={guardando}
+          cargandoCartera={cargandoCartera}
           estado={estado}
           spot={spot}
           ahora={ahora}
@@ -300,6 +319,8 @@ export function PanelCartera() {
       >
         <PanelApalancamiento
           key={`apalancamiento-${versionReinicio}`}
+          guardando={guardando}
+          cargandoCartera={cargandoCartera}
           estado={estado}
           mark={markActual}
           ahora={ahora}

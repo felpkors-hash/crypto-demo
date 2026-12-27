@@ -29,9 +29,12 @@ const MARK_FRESCO: PrecioEnVivo = {
 }
 
 const SIN_ACCIONES = {
-  abrir: () => ({ ok: false as const, error: 'SALDO_INSUFICIENTE' as const }),
-  cerrar: () => ({ ok: false as const, error: 'POSICION_NO_ENCONTRADA' as const }),
-  cerrarParcial: () => ({
+  abrir: async () => ({ ok: false as const, error: 'SALDO_INSUFICIENTE' as const }),
+  cerrar: async () => ({
+    ok: false as const,
+    error: 'POSICION_NO_ENCONTRADA' as const,
+  }),
+  cerrarParcial: async () => ({
     ok: false as const,
     error: 'POSICION_NO_ENCONTRADA' as const,
   }),

@@ -155,7 +155,7 @@ export function previsualizarVenta(
     return { ok: false, error: 'PRECIO_INVALIDO' }
   }
 
-  const cantidad = unidad === 'BTC' ? valor : valor / precio
+  const cantidad = unidad !== 'USDT' ? valor : valor / precio
 
   return venderActivo(cartera, simbolo, cantidad, precio, timestamp)
 }

@@ -1,9 +1,19 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ContextoCartera } from '../data/contextoCartera'
+import type { EstadoAuth } from '../data/useAuth'
 import { useCartera } from '../data/useCartera'
 import type { PrecioEnVivo, PreciosPorActivo } from '../data/tipos'
 import { PanelCartera } from './PanelCartera'
+
+const authLocal: EstadoAuth = {
+  configurado: false,
+  cargando: false,
+  usuario: null,
+  iniciarSesion: async () => ({ ok: false, error: 'No configurado' }),
+  registrarse: async () => ({ ok: false, error: 'No configurado' }),
+  cerrarSesion: async () => ({ ok: true }),
+}
 
 const spotConectado: PrecioEnVivo = {
   precio: 50_000,
@@ -43,6 +53,7 @@ function PanelCarteraConContexto({
     <ContextoCartera.Provider
       value={{
         ...cartera,
+        auth: authLocal,
         spot: preciosParaTodos(spot),
         mark: preciosParaTodos(mark),
         ahora,

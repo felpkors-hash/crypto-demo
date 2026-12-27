@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { comprarActivo, venderActivo } from '../engine'
 import type {
+  CodigoErrorCartera,
   Lado,
   Posicion,
-  ResultadoCartera,
   ResultadoCompra,
   ResultadoVenta,
 } from '../engine'
 import { SIMBOLO } from './activos'
 import { CLAVE_ALMACEN_CARTERA } from './almacenCartera'
+import type {
+  CodigoErrorRemoto,
+  RegistroCarteraRemota,
+  RepositorioCarteraRemota,
+} from './almacenCarteraRemota'
 import {
   CLAVE_ALMACEN_CARTERA_UNIFICADA,
   cargarCarteraUnificada,
@@ -20,17 +25,43 @@ import {
   abrirPosicionEnCartera,
   aplicarCompraSpot,
   aplicarVentaSpot,
-  crearEstadoCarteraInicial,
   cierreParcialEnCartera,
   cerrarPosicionEnCartera,
+  crearEstadoCarteraInicial,
 } from './carteraUnificada'
 import type {
+  CodigoErrorUnificada,
   EstadoCartera,
   EventoApalancado,
   OperacionLiquidacion,
-  ResultadoUnificado,
 } from './carteraUnificada'
+import {
+  crearColaAsincrona,
+  ejecutarLiquidacionRemota,
+  ejecutarOperacionRemota,
+  limpiarAlmacenLocalSesion,
+  resolverPrimerInicio,
+} from './sincronizacionCartera'
+import type { ErrorOperacionRemota } from './sincronizacionCartera'
 import type { PrecioEnVivo } from './tipos'
+
+export type ErrorPersistenciaCartera =
+  | 'ERROR_GUARDADO'
+  | 'CONFLICTO_VERSION'
+  | 'SIN_SESION'
+  | 'CARGANDO_CARTERA'
+
+export type CodigoErrorAccion<E> = E | ErrorPersistenciaCartera
+
+export type ResultadoAccion<T, E> =
+  | { ok: true; valor: T }
+  | { ok: false; error: CodigoErrorAccion<E> }
+
+export type ResultadoLiquidacionAccion = {
+  liquidadas: OperacionLiquidacion[]
+  guardado: boolean
+  conflicto: boolean
+}
 
 export type SolicitudAperturaHook = {
   simbolo?: string
@@ -41,40 +72,61 @@ export type SolicitudAperturaHook = {
   timestamp: number
 }
 
+export type OpcionesUseCartera = {
+  repositorio?: RepositorioCarteraRemota | null
+  usuarioId?: string | null
+  remotoConfigurado?: boolean
+}
+
 export type UseCarteraResultado = {
   estado: EstadoCartera
+  modoSincronizacion: 'local' | 'remoto'
+  cargandoCartera: boolean
+  guardando: boolean
+  avisoSincronizacion: string | null
+  migracionPendiente: EstadoCartera | null
+  limpiarAvisoSincronizacion: () => void
+  confirmarSubirLocal: () => Promise<boolean>
+  confirmarEmpezarNueva: () => Promise<boolean>
+  recargarCartera: () => Promise<void>
+  limpiarSesion: () => void
   comprar: (
     monto: number,
     precio: number,
     timestamp: number,
     simbolo?: string,
-  ) => ResultadoCartera<ResultadoCompra>
+  ) => Promise<ResultadoAccion<ResultadoCompra, CodigoErrorCartera>>
   vender: (
     cantidad: number,
     precio: number,
     timestamp: number,
     simbolo?: string,
-  ) => ResultadoCartera<ResultadoVenta>
+  ) => Promise<ResultadoAccion<ResultadoVenta, CodigoErrorCartera>>
   abrir: (
     solicitud: SolicitudAperturaHook,
-  ) => ResultadoUnificado<{ posicion: Posicion; saldoRestante: number }>
+  ) => Promise<
+    ResultadoAccion<
+      { posicion: Posicion; saldoRestante: number },
+      CodigoErrorUnificada
+    >
+  >
   cerrar: (
     posicionId: string,
     precio: number,
     timestamp: number,
-  ) => ResultadoUnificado<EventoApalancado>
+  ) => Promise<ResultadoAccion<EventoApalancado, CodigoErrorUnificada>>
   cerrarParcial: (
     posicionId: string,
     fraccion: number,
     precio: number,
     timestamp: number,
-  ) => ResultadoUnificado<EventoApalancado>
+  ) => Promise<ResultadoAccion<EventoApalancado, CodigoErrorUnificada>>
   liquidarPorMark: (
     simbolo: string,
     mark: PrecioEnVivo,
     ahora: number,
-  ) => OperacionLiquidacion[]
-  reiniciar: () => void
+  ) => Promise<ResultadoLiquidacionAccion>
+  reiniciar: () => Promise<ResultadoAccion<void, CodigoErrorUnificada>>
 }
 
 let secuenciaId = 0
@@ -89,18 +141,238 @@ function crearIdPosicion(timestamp: number): string {
   return `pos-${aleatorio}`
 }
 
-export function useCartera(): UseCarteraResultado {
-  const [estado, setEstado] = useState<EstadoCartera>(() =>
-    cargarCarteraUnificada(),
-  )
-  const estadoRef = useRef(estado)
+function mapearErrorRemoto<E>(
+  error: ErrorOperacionRemota<E>,
+): CodigoErrorAccion<E> {
+  if (error.origen === 'negocio') {
+    return error.error
+  }
 
-  const actualizar = useCallback((siguiente: EstadoCartera) => {
+  return error.error === 'CONFLICTO_VERSION'
+    ? 'CONFLICTO_VERSION'
+    : 'ERROR_GUARDADO'
+}
+
+function textoErrorRemoto(codigo: CodigoErrorRemoto): string {
+  switch (codigo) {
+    case 'CONFLICTO_VERSION':
+      return 'Tu cartera cambió en otro dispositivo. Ya la actualizamos.'
+    case 'NO_AUTORIZADO':
+      return 'Tu sesión expiró. Vuelve a iniciar sesión para guardar cambios.'
+    case 'DATOS_INVALIDOS':
+      return 'No se pudo leer la cartera guardada en la nube.'
+    case 'ERROR_RED':
+      return 'Sin conexión con la nube. Revisa tu internet e inténtalo de nuevo.'
+    default:
+      return 'No se pudo sincronizar la cartera con la nube.'
+  }
+}
+
+export function useCartera(
+  opciones: OpcionesUseCartera = {},
+): UseCarteraResultado {
+  const {
+    repositorio = null,
+    usuarioId = null,
+    remotoConfigurado = false,
+  } = opciones
+  const modoRemoto = repositorio !== null && usuarioId !== null
+
+  const [estado, setEstado] = useState<EstadoCartera>(() =>
+    remotoConfigurado ? crearEstadoCarteraInicial() : cargarCarteraUnificada(),
+  )
+  const [usuarioCargadoId, setUsuarioCargadoId] = useState<string | null>(null)
+  const [recargando, setRecargando] = useState(false)
+  const [guardando, setGuardando] = useState(false)
+  const [avisoSincronizacion, setAvisoSincronizacion] = useState<string | null>(
+    null,
+  )
+  const [migracionPendiente, setMigracionPendiente] =
+    useState<EstadoCartera | null>(null)
+
+  const cargandoCartera =
+    modoRemoto && (usuarioCargadoId !== usuarioId || recargando)
+
+  const estadoRef = useRef(estado)
+  const registroRef = useRef<RegistroCarteraRemota | null>(null)
+  const migracionPendienteRef = useRef<EstadoCartera | null>(null)
+  const usuarioAnteriorRef = useRef<string | null>(usuarioId)
+  const operacionesEnCursoRef = useRef(0)
+  const encolarRef = useRef<ReturnType<typeof crearColaAsincrona> | null>(null)
+
+  const obtenerEncolar = useCallback(() => {
+    if (encolarRef.current === null) {
+      encolarRef.current = crearColaAsincrona()
+    }
+    return encolarRef.current
+  }, [])
+
+  const actualizarEstado = useCallback((siguiente: EstadoCartera) => {
     estadoRef.current = siguiente
     setEstado(siguiente)
   }, [])
 
+  const actualizarRegistro = useCallback(
+    (registro: RegistroCarteraRemota | null) => {
+      registroRef.current = registro
+      if (registro !== null) {
+        actualizarEstado(registro.estado)
+      }
+    },
+    [actualizarEstado],
+  )
+
+  const actualizarMigracion = useCallback((pendiente: EstadoCartera | null) => {
+    migracionPendienteRef.current = pendiente
+    setMigracionPendiente(pendiente)
+  }, [])
+
+  const iniciarGuardado = useCallback(() => {
+    operacionesEnCursoRef.current += 1
+    setGuardando(true)
+  }, [])
+
+  const finalizarGuardado = useCallback(() => {
+    operacionesEnCursoRef.current = Math.max(
+      0,
+      operacionesEnCursoRef.current - 1,
+    )
+    if (operacionesEnCursoRef.current === 0) {
+      setGuardando(false)
+    }
+  }, [])
+
+  const limpiarSesion = useCallback(() => {
+    registroRef.current = null
+    actualizarMigracion(null)
+    setAvisoSincronizacion(null)
+    setUsuarioCargadoId(null)
+    setRecargando(false)
+    setGuardando(false)
+    operacionesEnCursoRef.current = 0
+    limpiarAlmacenLocalSesion()
+    actualizarEstado(crearEstadoCarteraInicial())
+  }, [actualizarEstado, actualizarMigracion])
+
+  const aplicarCargaDesdeNube = useCallback(
+    async (
+      repo: RepositorioCarteraRemota,
+      uid: string,
+      esVigente: () => boolean,
+    ) => {
+      const resultado = await repo.cargar(uid)
+
+      if (!esVigente()) {
+        return
+      }
+
+      if (!resultado.ok) {
+        registroRef.current = null
+        actualizarEstado(crearEstadoCarteraInicial())
+        setAvisoSincronizacion(textoErrorRemoto(resultado.error))
+        setUsuarioCargadoId(uid)
+        setRecargando(false)
+        return
+      }
+
+      const local = cargarCarteraUnificada()
+      const decision = resolverPrimerInicio(resultado.valor, local)
+
+      if (decision.accion === 'usar-nube') {
+        actualizarMigracion(null)
+        setAvisoSincronizacion(null)
+        actualizarRegistro(decision.registro)
+        setUsuarioCargadoId(uid)
+        setRecargando(false)
+        return
+      }
+
+      if (decision.accion === 'confirmar-migracion') {
+        registroRef.current = null
+        setAvisoSincronizacion(null)
+        actualizarEstado(crearEstadoCarteraInicial())
+        actualizarMigracion(decision.estadoLocal)
+        setUsuarioCargadoId(uid)
+        setRecargando(false)
+        return
+      }
+
+      const creado = await repo.crear(uid, crearEstadoCarteraInicial())
+
+      if (!esVigente()) {
+        return
+      }
+
+      if (creado.ok) {
+        actualizarMigracion(null)
+        setAvisoSincronizacion(null)
+        actualizarRegistro(creado.valor)
+        limpiarAlmacenLocalSesion()
+        setUsuarioCargadoId(uid)
+        setRecargando(false)
+        return
+      }
+
+      if (creado.error === 'YA_EXISTE') {
+        const recarga = await repo.cargar(uid)
+        if (!esVigente()) {
+          return
+        }
+        if (recarga.ok && recarga.valor !== null) {
+          actualizarMigracion(null)
+          setAvisoSincronizacion(null)
+          actualizarRegistro(recarga.valor)
+        } else {
+          setAvisoSincronizacion(
+            recarga.ok
+              ? 'No se encontró la cartera en la nube.'
+              : textoErrorRemoto(recarga.error),
+          )
+        }
+        setUsuarioCargadoId(uid)
+        setRecargando(false)
+        return
+      }
+
+      setAvisoSincronizacion(textoErrorRemoto(creado.error))
+      setUsuarioCargadoId(uid)
+      setRecargando(false)
+    },
+    [actualizarEstado, actualizarMigracion, actualizarRegistro],
+  )
+
   useEffect(() => {
+    const anterior = usuarioAnteriorRef.current
+    usuarioAnteriorRef.current = usuarioId
+
+    if (remotoConfigurado && anterior !== null && usuarioId === null) {
+      limpiarSesion()
+    }
+  }, [limpiarSesion, remotoConfigurado, usuarioId])
+
+  useEffect(() => {
+    if (!repositorio || !usuarioId) {
+      return
+    }
+
+    let activo = true
+    void Promise.resolve().then(() => {
+      if (activo) {
+        return aplicarCargaDesdeNube(repositorio, usuarioId, () => activo)
+      }
+      return undefined
+    })
+
+    return () => {
+      activo = false
+    }
+  }, [aplicarCargaDesdeNube, repositorio, usuarioId])
+
+  useEffect(() => {
+    if (remotoConfigurado) {
+      return
+    }
+
     function alCambiarAlmacen(evento: StorageEvent): void {
       if (
         evento.key !== null &&
@@ -110,7 +382,7 @@ export function useCartera(): UseCarteraResultado {
         return
       }
 
-      actualizar(cargarCarteraUnificada())
+      actualizarEstado(cargarCarteraUnificada())
     }
 
     window.addEventListener('storage', alCambiarAlmacen)
@@ -118,7 +390,162 @@ export function useCartera(): UseCarteraResultado {
     return () => {
       window.removeEventListener('storage', alCambiarAlmacen)
     }
-  }, [actualizar])
+  }, [actualizarEstado, remotoConfigurado])
+
+  const resolverMigracion = useCallback(
+    async (estadoInicial: EstadoCartera): Promise<boolean> => {
+      if (!repositorio || !usuarioId) {
+        return false
+      }
+
+      iniciarGuardado()
+      try {
+        const creado = await repositorio.crear(usuarioId, estadoInicial)
+
+        if (creado.ok) {
+          actualizarRegistro(creado.valor)
+          actualizarMigracion(null)
+          limpiarAlmacenLocalSesion()
+          setAvisoSincronizacion(null)
+          return true
+        }
+
+        if (creado.error === 'YA_EXISTE') {
+          const recarga = await repositorio.cargar(usuarioId)
+          if (recarga.ok && recarga.valor !== null) {
+            actualizarRegistro(recarga.valor)
+            actualizarMigracion(null)
+            setAvisoSincronizacion(
+              'Ya existía una cartera en la nube. Cargamos esa versión para no sobrescribirla.',
+            )
+            return false
+          }
+        }
+
+        setAvisoSincronizacion(textoErrorRemoto(creado.error))
+        return false
+      } finally {
+        finalizarGuardado()
+      }
+    },
+    [
+      actualizarMigracion,
+      actualizarRegistro,
+      finalizarGuardado,
+      iniciarGuardado,
+      repositorio,
+      usuarioId,
+    ],
+  )
+
+  const confirmarSubirLocal = useCallback(async (): Promise<boolean> => {
+    const pendiente = migracionPendienteRef.current
+    if (!pendiente) {
+      return false
+    }
+    return resolverMigracion(pendiente)
+  }, [resolverMigracion])
+
+  const confirmarEmpezarNueva = useCallback(async (): Promise<boolean> => {
+    return resolverMigracion(crearEstadoCarteraInicial())
+  }, [resolverMigracion])
+
+  const recargarCartera = useCallback(async (): Promise<void> => {
+    if (!repositorio || !usuarioId) {
+      return
+    }
+    setRecargando(true)
+    setAvisoSincronizacion(null)
+    actualizarMigracion(null)
+    await aplicarCargaDesdeNube(repositorio, usuarioId, () => true)
+  }, [actualizarMigracion, aplicarCargaDesdeNube, repositorio, usuarioId])
+
+  const ejecutarAccion = useCallback(
+    async <T, E>(
+      mutar: (
+        estadoVigente: EstadoCartera,
+      ) =>
+        | { ok: true; estado: EstadoCartera; valor: T }
+        | { ok: false; error: E },
+    ): Promise<ResultadoAccion<T, E>> => {
+      if (modoRemoto && repositorio && usuarioId) {
+        if (migracionPendienteRef.current !== null || cargandoCartera) {
+          return { ok: false, error: 'CARGANDO_CARTERA' }
+        }
+
+        const encolar = obtenerEncolar()
+
+        return encolar(async () => {
+          const actual = registroRef.current
+
+          if (!actual || actual.userId !== usuarioId) {
+            return { ok: false, error: 'CARGANDO_CARTERA' }
+          }
+
+          iniciarGuardado()
+          try {
+            const resultado = await ejecutarOperacionRemota(
+              repositorio,
+              actual,
+              mutar,
+            )
+
+            if (resultado.ok) {
+              actualizarRegistro(resultado.registro)
+              setAvisoSincronizacion(null)
+              return { ok: true, valor: resultado.valor }
+            }
+
+            if (resultado.registroActual !== null) {
+              actualizarRegistro(resultado.registroActual)
+            }
+
+            if (resultado.error.origen === 'remoto') {
+              setAvisoSincronizacion(textoErrorRemoto(resultado.error.error))
+            }
+
+            return { ok: false, error: mapearErrorRemoto(resultado.error) }
+          } finally {
+            finalizarGuardado()
+          }
+        })
+      }
+
+      if (remotoConfigurado) {
+        const resultado = mutar(estadoRef.current)
+        if (!resultado.ok) {
+          return resultado
+        }
+        actualizarEstado(resultado.estado)
+        return { ok: true, valor: resultado.valor }
+      }
+
+      const resultado = ejecutarMutacionCartera(estadoRef.current, mutar)
+
+      if (!resultado.ok) {
+        return resultado
+      }
+
+      if (!resultado.guardado) {
+        return { ok: false, error: 'ERROR_GUARDADO' }
+      }
+
+      actualizarEstado(resultado.estado)
+      return { ok: true, valor: resultado.valor }
+    },
+    [
+      actualizarEstado,
+      actualizarRegistro,
+      cargandoCartera,
+      finalizarGuardado,
+      iniciarGuardado,
+      modoRemoto,
+      obtenerEncolar,
+      remotoConfigurado,
+      repositorio,
+      usuarioId,
+    ],
+  )
 
   const comprar = useCallback(
     (
@@ -126,38 +553,28 @@ export function useCartera(): UseCarteraResultado {
       precio: number,
       timestamp: number,
       simbolo: string = SIMBOLO,
-    ): ResultadoCartera<ResultadoCompra> => {
-      const resultado = ejecutarMutacionCartera(
-        estadoRef.current,
-        (vigente) => {
-          const compra = comprarActivo(
-            vigente.cartera,
-            simbolo,
-            monto,
-            precio,
-            timestamp,
-          )
+    ): Promise<ResultadoAccion<ResultadoCompra, CodigoErrorCartera>> => {
+      return ejecutarAccion((vigente) => {
+        const compra = comprarActivo(
+          vigente.cartera,
+          simbolo,
+          monto,
+          precio,
+          timestamp,
+        )
 
-          if (!compra.ok) {
-            return compra
-          }
+        if (!compra.ok) {
+          return compra
+        }
 
-          return {
-            ok: true,
-            estado: aplicarCompraSpot(vigente, compra.valor),
-            valor: compra.valor,
-          }
-        },
-      )
-
-      if (!resultado.ok) {
-        return resultado
-      }
-
-      actualizar(resultado.estado)
-      return { ok: true, valor: resultado.valor }
+        return {
+          ok: true,
+          estado: aplicarCompraSpot(vigente, compra.valor),
+          valor: compra.valor,
+        }
+      })
     },
-    [actualizar],
+    [ejecutarAccion],
   )
 
   const vender = useCallback(
@@ -166,75 +583,60 @@ export function useCartera(): UseCarteraResultado {
       precio: number,
       timestamp: number,
       simbolo: string = SIMBOLO,
-    ): ResultadoCartera<ResultadoVenta> => {
-      const resultado = ejecutarMutacionCartera(
-        estadoRef.current,
-        (vigente) => {
-          const venta = venderActivo(
-            vigente.cartera,
-            simbolo,
-            cantidad,
-            precio,
-            timestamp,
-          )
+    ): Promise<ResultadoAccion<ResultadoVenta, CodigoErrorCartera>> => {
+      return ejecutarAccion((vigente) => {
+        const venta = venderActivo(
+          vigente.cartera,
+          simbolo,
+          cantidad,
+          precio,
+          timestamp,
+        )
 
-          if (!venta.ok) {
-            return venta
-          }
+        if (!venta.ok) {
+          return venta
+        }
 
-          return {
-            ok: true,
-            estado: aplicarVentaSpot(vigente, venta.valor),
-            valor: venta.valor,
-          }
-        },
-      )
-
-      if (!resultado.ok) {
-        return resultado
-      }
-
-      actualizar(resultado.estado)
-      return { ok: true, valor: resultado.valor }
+        return {
+          ok: true,
+          estado: aplicarVentaSpot(vigente, venta.valor),
+          valor: venta.valor,
+        }
+      })
     },
-    [actualizar],
+    [ejecutarAccion],
   )
 
   const abrir = useCallback(
     (
       solicitud: SolicitudAperturaHook,
-    ): ResultadoUnificado<{ posicion: Posicion; saldoRestante: number }> => {
-      const resultado = ejecutarMutacionCartera(
-        estadoRef.current,
-        (vigente) => {
-          const apertura = abrirPosicionEnCartera(vigente, {
-            ...solicitud,
-            id: crearIdPosicion(solicitud.timestamp),
-          })
+    ): Promise<
+      ResultadoAccion<
+        { posicion: Posicion; saldoRestante: number },
+        CodigoErrorUnificada
+      >
+    > => {
+      return ejecutarAccion((vigente) => {
+        const apertura = abrirPosicionEnCartera(vigente, {
+          ...solicitud,
+          id: crearIdPosicion(solicitud.timestamp),
+        })
 
-          if (!apertura.ok) {
-            return apertura
-          }
+        if (!apertura.ok) {
+          return apertura
+        }
 
-          return {
-            ok: true,
-            estado: apertura.valor.estado,
-            valor: {
-              posicion: apertura.valor.posicion,
-              saldoRestante: apertura.valor.saldoRestante,
-            },
-          }
-        },
-      )
-
-      if (!resultado.ok) {
-        return resultado
-      }
-
-      actualizar(resultado.estado)
-      return { ok: true, valor: resultado.valor }
+        return {
+          ok: true,
+          estado: apertura.valor.estado,
+          valor: {
+            posicion: apertura.valor.posicion,
+            saldoRestante: apertura.valor.saldoRestante,
+          },
+        }
+      })
     },
-    [actualizar],
+    [ejecutarAccion],
   )
 
   const cerrar = useCallback(
@@ -242,37 +644,27 @@ export function useCartera(): UseCarteraResultado {
       posicionId: string,
       precio: number,
       timestamp: number,
-    ): ResultadoUnificado<EventoApalancado> => {
-      const resultado = ejecutarMutacionCartera(
-        estadoRef.current,
-        (vigente) => {
-          const cierre = cerrarPosicionEnCartera(
-            vigente,
-            posicionId,
-            precio,
-            timestamp,
-          )
+    ): Promise<ResultadoAccion<EventoApalancado, CodigoErrorUnificada>> => {
+      return ejecutarAccion((vigente) => {
+        const cierre = cerrarPosicionEnCartera(
+          vigente,
+          posicionId,
+          precio,
+          timestamp,
+        )
 
-          if (!cierre.ok) {
-            return cierre
-          }
+        if (!cierre.ok) {
+          return cierre
+        }
 
-          return {
-            ok: true,
-            estado: cierre.valor.estado,
-            valor: cierre.valor.evento,
-          }
-        },
-      )
-
-      if (!resultado.ok) {
-        return resultado
-      }
-
-      actualizar(resultado.estado)
-      return { ok: true, valor: resultado.valor }
+        return {
+          ok: true,
+          estado: cierre.valor.estado,
+          valor: cierre.valor.evento,
+        }
+      })
     },
-    [actualizar],
+    [ejecutarAccion],
   )
 
   const cerrarParcial = useCallback(
@@ -281,46 +673,91 @@ export function useCartera(): UseCarteraResultado {
       fraccion: number,
       precio: number,
       timestamp: number,
-    ): ResultadoUnificado<EventoApalancado> => {
-      const resultado = ejecutarMutacionCartera(
-        estadoRef.current,
-        (vigente) => {
-          const cierre = cierreParcialEnCartera(
-            vigente,
-            posicionId,
-            fraccion,
-            precio,
-            timestamp,
-          )
+    ): Promise<ResultadoAccion<EventoApalancado, CodigoErrorUnificada>> => {
+      return ejecutarAccion((vigente) => {
+        const cierre = cierreParcialEnCartera(
+          vigente,
+          posicionId,
+          fraccion,
+          precio,
+          timestamp,
+        )
 
-          if (!cierre.ok) {
-            return cierre
-          }
+        if (!cierre.ok) {
+          return cierre
+        }
 
-          return {
-            ok: true,
-            estado: cierre.valor.estado,
-            valor: cierre.valor.evento,
-          }
-        },
-      )
-
-      if (!resultado.ok) {
-        return resultado
-      }
-
-      actualizar(resultado.estado)
-      return { ok: true, valor: resultado.valor }
+        return {
+          ok: true,
+          estado: cierre.valor.estado,
+          valor: cierre.valor.evento,
+        }
+      })
     },
-    [actualizar],
+    [ejecutarAccion],
   )
 
   const liquidarPorMark = useCallback(
-    (
+    async (
       simbolo: string,
       mark: PrecioEnVivo,
       ahora: number,
-    ): OperacionLiquidacion[] => {
+    ): Promise<ResultadoLiquidacionAccion> => {
+      if (modoRemoto && repositorio && usuarioId) {
+        if (migracionPendienteRef.current !== null || cargandoCartera) {
+          return { liquidadas: [], guardado: false, conflicto: false }
+        }
+
+        const encolar = obtenerEncolar()
+
+        return encolar(async () => {
+          const actual = registroRef.current
+
+          if (!actual || actual.userId !== usuarioId) {
+            return { liquidadas: [], guardado: false, conflicto: false }
+          }
+
+          const resultado = await ejecutarLiquidacionRemota(
+            repositorio,
+            actual,
+            simbolo,
+            mark,
+            ahora,
+          )
+
+          if (resultado.conflicto) {
+            actualizarRegistro(resultado.registro)
+            return {
+              liquidadas: [],
+              guardado: false,
+              conflicto: true,
+            }
+          }
+
+          if (!resultado.guardado) {
+            return {
+              liquidadas: [],
+              guardado: false,
+              conflicto: false,
+            }
+          }
+
+          if (resultado.liquidadas.length > 0) {
+            actualizarRegistro(resultado.registro)
+          }
+
+          return {
+            liquidadas: resultado.liquidadas,
+            guardado: true,
+            conflicto: false,
+          }
+        })
+      }
+
+      if (remotoConfigurado) {
+        return { liquidadas: [], guardado: true, conflicto: false }
+      }
+
       const resultado = liquidarAutomaticamentePersistida(
         estadoRef.current,
         simbolo,
@@ -328,22 +765,74 @@ export function useCartera(): UseCarteraResultado {
         ahora,
       )
 
-      if (resultado.liquidadas.length > 0) {
-        actualizar(resultado.estado)
+      if (!resultado.guardado) {
+        return { liquidadas: [], guardado: false, conflicto: false }
       }
 
-      return resultado.liquidadas
+      if (resultado.liquidadas.length > 0) {
+        actualizarEstado(resultado.estado)
+      }
+
+      return {
+        liquidadas: resultado.liquidadas,
+        guardado: true,
+        conflicto: false,
+      }
     },
-    [actualizar],
+    [
+      actualizarEstado,
+      actualizarRegistro,
+      cargandoCartera,
+      modoRemoto,
+      obtenerEncolar,
+      remotoConfigurado,
+      repositorio,
+      usuarioId,
+    ],
   )
 
-  const reiniciar = useCallback(() => {
-    reiniciarAlmacenCartera()
-    actualizar(crearEstadoCarteraInicial())
-  }, [actualizar])
+  const reiniciar = useCallback(async (): Promise<
+    ResultadoAccion<void, CodigoErrorUnificada>
+  > => {
+    if (modoRemoto) {
+      return ejecutarAccion(() => ({
+        ok: true,
+        estado: crearEstadoCarteraInicial(),
+        valor: undefined,
+      }))
+    }
+
+    if (remotoConfigurado) {
+      actualizarEstado(crearEstadoCarteraInicial())
+      return { ok: true, valor: undefined }
+    }
+
+    const reiniciado = reiniciarAlmacenCartera()
+
+    if (!reiniciado) {
+      return { ok: false, error: 'ERROR_GUARDADO' }
+    }
+
+    actualizarEstado(crearEstadoCarteraInicial())
+    return { ok: true, valor: undefined }
+  }, [actualizarEstado, ejecutarAccion, modoRemoto, remotoConfigurado])
+
+  const limpiarAvisoSincronizacion = useCallback(() => {
+    setAvisoSincronizacion(null)
+  }, [])
 
   return {
     estado,
+    modoSincronizacion: modoRemoto ? 'remoto' : 'local',
+    cargandoCartera,
+    guardando,
+    avisoSincronizacion,
+    migracionPendiente,
+    limpiarAvisoSincronizacion,
+    confirmarSubirLocal,
+    confirmarEmpezarNueva,
+    recargarCartera,
+    limpiarSesion,
     comprar,
     vender,
     abrir,

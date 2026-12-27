@@ -271,6 +271,46 @@ describe('previsualizarVenta', () => {
     expect(a50Mil.importeNeto).toBeCloseTo(499.75, 12)
   })
 
+  it('en ETH, SOL y BNB vende la cantidad exacta del activo sin dividirla por el precio', () => {
+    const casos: readonly [string, 'ETH' | 'SOL' | 'BNB', number, number][] = [
+      ['ETHUSDT', 'ETH', 2500, 3000],
+      ['SOLUSDT', 'SOL', 100, 120],
+      ['BNBUSDT', 'BNB', 500, 600],
+    ]
+
+    for (const [simbolo, codigo, precioCompra, precioVenta] of casos) {
+      const carteraActivo = desenvolver(
+        comprarActivo(
+          { saldo: 10_000, activos: [] },
+          simbolo,
+          1000,
+          precioCompra,
+          1,
+        ),
+      ).cartera
+      const cantidadVender = 0.25
+      const esperadoBruto = cantidadVender * precioVenta
+      const esperadoComision = esperadoBruto * TARIFA_TAKER
+      const esperadoNeto = esperadoBruto - esperadoComision
+
+      const resultado = desenvolver(
+        previsualizarVenta(
+          carteraActivo,
+          codigo,
+          cantidadVender,
+          precioVenta,
+          2,
+          simbolo,
+        ),
+      )
+
+      expect(resultado.cantidad).toBeCloseTo(cantidadVender, 12)
+      expect(resultado.importeBruto).toBeCloseTo(esperadoBruto, 12)
+      expect(resultado.comision).toBeCloseTo(esperadoComision, 12)
+      expect(resultado.importeNeto).toBeCloseTo(esperadoNeto, 12)
+    }
+  })
+
   it('rechaza vender más BTC del disponible en ambas unidades', () => {
     expect(previsualizarVenta(cartera, 'BTC', 0.03, 60_000, 1)).toEqual({
       ok: false,

@@ -37,6 +37,8 @@ import {
 type Props = {
   simbolo?: SimboloActivo
   mostrarHistorial?: boolean
+  guardando?: boolean
+  cargandoCartera?: boolean
   estado: EstadoCartera
   mark: PrecioEnVivo
   ahora: number
@@ -300,6 +302,8 @@ function DetalleOperacionApalancada({
 export function PanelApalancamiento({
   simbolo = SIMBOLO,
   mostrarHistorial = true,
+  guardando = false,
+  cargandoCartera = false,
   estado,
   mark,
   ahora,
@@ -325,7 +329,9 @@ export function PanelApalancamiento({
   const [aviso, setAviso] = useState<Aviso | null>(null)
 
   const bloqueo = obtenerBloqueoOperacion(mark, ahora)
+  const ocupado = guardando || cargandoCartera
   const markDisponible = bloqueo === null && mark.precio !== null
+  const puedeOperarMark = !ocupado && markDisponible
 
   const analisisMargen = parsearNumeroDecimal(margenTexto)
   const analisisApalancamiento = parsearNumeroDecimal(apalancamientoTexto)
@@ -370,7 +376,7 @@ export function PanelApalancamiento({
     errorApertura
 
   const puedeConfirmar =
-    markDisponible &&
+    puedeOperarMark &&
     preview !== null &&
     preview.ok &&
     errorFormatoMargen === null &&
@@ -385,7 +391,9 @@ export function PanelApalancamiento({
 
   const operacionesRecientes = [...operacionesApalancadas].reverse()
 
-  function confirmarApertura(evento: FormEvent<HTMLFormElement>): void {
+  async function confirmarApertura(
+    evento: FormEvent<HTMLFormElement>,
+  ): Promise<void> {
     evento.preventDefault()
 
     if (!puedeConfirmar) {
@@ -428,7 +436,7 @@ export function PanelApalancamiento({
       return
     }
 
-    const resultado = abrir({
+    const resultado = await abrir({
       lado,
       simbolo,
       margin: margenActual.valor,
@@ -448,14 +456,17 @@ export function PanelApalancamiento({
   }
 
   function cerrarTotal(posicion: Posicion): void {
-    ejecutarCierre(posicion.id, null)
+    void ejecutarCierre(posicion.id, null)
   }
 
   function cerrarFraccion(posicion: Posicion, fraccion: number): void {
-    ejecutarCierre(posicion.id, fraccion)
+    void ejecutarCierre(posicion.id, fraccion)
   }
 
-  function ejecutarCierre(posicionId: string, fraccion: number | null): void {
+  async function ejecutarCierre(
+    posicionId: string,
+    fraccion: number | null,
+  ): Promise<void> {
     const timestamp = Date.now()
     const bloqueoActual = obtenerBloqueoOperacion(mark, timestamp)
 
@@ -479,8 +490,8 @@ export function PanelApalancamiento({
 
     const resultado =
       fraccion === null
-        ? cerrar(posicionId, precio, timestamp)
-        : cerrarParcial(posicionId, fraccion, precio, timestamp)
+        ? await cerrar(posicionId, precio, timestamp)
+        : await cerrarParcial(posicionId, fraccion, precio, timestamp)
 
     if (!resultado.ok) {
       setAviso({
@@ -564,7 +575,7 @@ export function PanelApalancamiento({
           </p>
         </header>
 
-        <form className="operacion__formulario" onSubmit={confirmarApertura}>
+        <form className="operacion__formulario" onSubmit={(evento) => void confirmarApertura(evento)}>
           <div className="operacion__campo">
             <span className="operacion__etiqueta">Lado de la posición</span>
             <div
@@ -732,7 +743,7 @@ export function PanelApalancamiento({
             className="boton boton--primario"
             disabled={!puedeConfirmar}
           >
-            Confirmar apertura
+            {guardando ? 'Guardando…' : 'Confirmar apertura'}
           </button>
         </form>
       </section>
@@ -843,7 +854,7 @@ export function PanelApalancamiento({
                     <button
                       type="button"
                       className="boton boton--peligro"
-                      disabled={!markDisponible}
+                      disabled={!puedeOperarMark}
                       onClick={() => cerrarTotal(posicion)}
                     >
                       Cerrar total
@@ -853,7 +864,7 @@ export function PanelApalancamiento({
                         key={fraccion.valor}
                         type="button"
                         className="boton boton--secundario"
-                        disabled={!markDisponible}
+                        disabled={!puedeOperarMark}
                         onClick={() =>
                           cerrarFraccion(posicion, fraccion.valor)
                         }

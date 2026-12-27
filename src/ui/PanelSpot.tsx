@@ -14,7 +14,10 @@ import {
   previsualizarVentaTodo,
 } from '../data/operacionesCartera'
 import type { UnidadImporte } from '../data/operacionesCartera'
-import type { UseCarteraResultado } from '../data/useCartera'
+import type {
+  CodigoErrorAccion,
+  UseCarteraResultado,
+} from '../data/useCartera'
 import type { CodigoErrorCartera } from '../engine'
 import {
   formatearCantidadActivo,
@@ -27,11 +30,18 @@ import {
   mensajeErrorEntrada,
   parsearNumeroDecimal,
 } from './entradaNumerica'
-import { claseValor, textoBloqueo } from './mensajes'
+import {
+  claseValor,
+  esErrorPersistencia,
+  mensajeErrorPersistencia,
+  textoBloqueo,
+} from './mensajes'
 
 type Props = {
   simbolo?: SimboloActivo
   mostrarHistorial?: boolean
+  guardando?: boolean
+  cargandoCartera?: boolean
   estado: EstadoCartera
   spot: PrecioEnVivo
   ahora: number
@@ -64,10 +74,14 @@ function analizarEntrada(texto: string): AnalisisEntrada {
 }
 
 function mensajeErrorCartera(
-  codigo: CodigoErrorCartera,
+  codigo: CodigoErrorAccion<CodigoErrorCartera>,
   unidad: UnidadImporte,
   activo: string,
 ): string {
+  if (esErrorPersistencia(codigo)) {
+    return mensajeErrorPersistencia(codigo)
+  }
+
   switch (codigo) {
     case 'SALDO_INSUFICIENTE':
       return 'Saldo insuficiente para pagar el importe y la comisión.'
@@ -182,6 +196,8 @@ function DetalleOperacion({ operacion }: { operacion: Operacion }) {
 export function PanelSpot({
   simbolo = SIMBOLO,
   mostrarHistorial = true,
+  guardando = false,
+  cargandoCartera = false,
   estado,
   spot,
   ahora,
@@ -239,8 +255,9 @@ export function PanelSpot({
     (previewCompra !== null && !previewCompra.ok
       ? mensajeErrorCartera(previewCompra.error, unidadCompra, codigo)
       : errorCompra)
+  const ocupado = guardando || cargandoCartera
   const puedeConfirmarCompra =
-    bloqueo === null && previewCompra !== null && previewCompra.ok
+    !ocupado && bloqueo === null && previewCompra !== null && previewCompra.ok
   const textoCompraMostrado = compraMaxima
     ? valorCompra !== null
       ? formatearValorEntrada(valorCompra, unidadCompra, decimales)
@@ -271,7 +288,7 @@ export function PanelSpot({
       ? mensajeErrorCartera(previewVenta.error, unidadVenta, codigo)
       : errorVenta)
   const puedeConfirmarVenta =
-    bloqueo === null && previewVenta !== null && previewVenta.ok
+    !ocupado && bloqueo === null && previewVenta !== null && previewVenta.ok
   const textoVentaMostrado =
     venderTodo && activoBtc
       ? unidadVenta !== 'USDT'
@@ -368,7 +385,7 @@ export function PanelSpot({
     }
   }
 
-  function confirmarCompra(evento: FormEvent<HTMLFormElement>): void {
+  async function confirmarCompra(evento: FormEvent<HTMLFormElement>): Promise<void> {
     evento.preventDefault()
 
     if (!puedeConfirmarCompra) {
@@ -411,7 +428,12 @@ export function PanelSpot({
       return
     }
 
-    const resultado = comprar(previewActual.valor.monto, precio, timestamp, simbolo)
+    const resultado = await comprar(
+      previewActual.valor.monto,
+      precio,
+      timestamp,
+      simbolo,
+    )
 
     if (!resultado.ok) {
       setErrorCompra(mensajeErrorCartera(resultado.error, unidadCompra, codigo))
@@ -423,7 +445,7 @@ export function PanelSpot({
     setErrorCompra(null)
   }
 
-  function confirmarVenta(evento: FormEvent<HTMLFormElement>): void {
+  async function confirmarVenta(evento: FormEvent<HTMLFormElement>): Promise<void> {
     evento.preventDefault()
 
     if (!puedeConfirmarVenta) {
@@ -469,7 +491,7 @@ export function PanelSpot({
       return
     }
 
-    const resultado = vender(
+    const resultado = await vender(
       previewActual.valor.cantidad,
       precio,
       timestamp,
@@ -506,7 +528,7 @@ export function PanelSpot({
             </p>
           </header>
 
-          <form className="operacion__formulario" onSubmit={confirmarCompra}>
+          <form className="operacion__formulario" onSubmit={(evento) => void confirmarCompra(evento)}>
             <div className="operacion__campo">
               <div className="operacion__campo-cabecera">
                 <label htmlFor={`${idBase}-monto`}>
@@ -615,7 +637,7 @@ export function PanelSpot({
               className="boton boton--primario"
               disabled={!puedeConfirmarCompra}
             >
-              Confirmar compra
+              {guardando ? 'Guardando…' : 'Confirmar compra'}
             </button>
           </form>
         </section>
@@ -631,7 +653,7 @@ export function PanelSpot({
             </p>
           </header>
 
-          <form className="operacion__formulario" onSubmit={confirmarVenta}>
+          <form className="operacion__formulario" onSubmit={(evento) => void confirmarVenta(evento)}>
             <div className="operacion__campo">
               <div className="operacion__campo-cabecera">
                 <label htmlFor={`${idBase}-cantidad`}>
@@ -755,7 +777,7 @@ export function PanelSpot({
               className="boton boton--primario"
               disabled={!puedeConfirmarVenta}
             >
-              Confirmar venta
+              {guardando ? 'Guardando…' : 'Confirmar venta'}
             </button>
           </form>
         </section>

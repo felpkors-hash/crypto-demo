@@ -2,6 +2,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ACTIVOS } from '../data/activos'
 import { ContextoCartera } from '../data/contextoCartera'
+import type { CarteraApp } from '../data/contextoCartera'
+import { crearEstadoCarteraInicial } from '../data/carteraUnificada'
+import type { EstadoAuth } from '../data/useAuth'
 import { useCartera } from '../data/useCartera'
 import type { PreciosPorActivo } from '../data/tipos'
 import { Historial } from './Historial'
@@ -16,10 +19,49 @@ const precios: PreciosPorActivo = {
   BNBUSDT: { precio: 600, cambio24h: 0, actualizadoEn: 1000, estado: 'conectado', intentosReconexion: 0 },
 }
 
+const authLocal: EstadoAuth = {
+  configurado: false,
+  cargando: false,
+  usuario: null,
+  iniciarSesion: async () => ({ ok: false, error: 'No configurado' }),
+  registrarse: async () => ({ ok: false, error: 'No configurado' }),
+  cerrarSesion: async () => ({ ok: true }),
+}
+
+function crearContextoBase(sobreescritura: Partial<CarteraApp> = {}): CarteraApp {
+  return {
+    estado: crearEstadoCarteraInicial(),
+    modoSincronizacion: 'local',
+    cargandoCartera: false,
+    guardando: false,
+    avisoSincronizacion: null,
+    migracionPendiente: null,
+    limpiarAvisoSincronizacion: () => undefined,
+    confirmarSubirLocal: async () => false,
+    confirmarEmpezarNueva: async () => false,
+    recargarCartera: async () => undefined,
+    limpiarSesion: () => undefined,
+    comprar: async () => ({ ok: false, error: 'PRECIO_INVALIDO' }),
+    vender: async () => ({ ok: false, error: 'PRECIO_INVALIDO' }),
+    abrir: async () => ({ ok: false, error: 'PRECIO_INVALIDO' }),
+    cerrar: async () => ({ ok: false, error: 'POSICION_NO_ENCONTRADA' }),
+    cerrarParcial: async () => ({ ok: false, error: 'POSICION_NO_ENCONTRADA' }),
+    liquidarPorMark: async () => ({ liquidadas: [], guardado: true, conflicto: false }),
+    reiniciar: async () => ({ ok: true, valor: undefined }),
+    auth: authLocal,
+    spot: precios,
+    mark: precios,
+    ahora: 2000,
+    ...sobreescritura,
+  }
+}
+
 function ConCartera({ children }: { children: React.ReactNode }) {
   const cartera = useCartera()
   return (
-    <ContextoCartera.Provider value={{ ...cartera, spot: precios, mark: precios, ahora: 2000 }}>
+    <ContextoCartera.Provider
+      value={{ ...cartera, auth: authLocal, spot: precios, mark: precios, ahora: 2000 }}
+    >
       {children}
     </ContextoCartera.Provider>
   )
@@ -65,5 +107,46 @@ describe('pantallas multi-activo', () => {
     expect(html).toContain('Todos los movimientos')
     expect(html).toContain('Todos los activos')
     expect(html).toContain('Apalancamiento')
+  })
+
+  it('oculta el precio spot desactualizado en el subtítulo del gráfico en Operar', () => {
+    const html = renderToStaticMarkup(
+      <ContextoCartera.Provider value={crearContextoBase({ ahora: 20_000 })}>
+        <Operar simbolo="ETHUSDT" onSimbolo={() => undefined} />
+      </ContextoCartera.Provider>,
+    )
+
+    expect(html).toContain('Precio spot: —')
+  })
+
+  it('formatea las cantidades de operaciones spot en Historial', () => {
+    const html = renderToStaticMarkup(
+      <ContextoCartera.Provider
+        value={crearContextoBase({
+          estado: {
+            cartera: { saldo: 9000, activos: [] },
+            posiciones: [],
+            operaciones: [
+              {
+                tipo: 'compra',
+                simbolo: 'BTCUSDT',
+                timestamp: 1000,
+                precio: 50_000,
+                monto: 1000,
+                cantidad: 0.012345678912345,
+                comision: 0.5,
+                totalPagado: 1000.5,
+              },
+            ],
+            operacionesApalancadas: [],
+          },
+        })}
+      >
+        <Historial />
+      </ContextoCartera.Provider>,
+    )
+
+    expect(html).not.toContain('0.012345678912345')
+    expect(html).toContain('BTC')
   })
 })

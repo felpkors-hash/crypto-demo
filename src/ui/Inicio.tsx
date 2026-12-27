@@ -1,16 +1,61 @@
 import { ACTIVOS, esSimboloActivo, obtenerActivo } from '../data/activos'
+import type { SimboloActivo } from '../data/activos'
 import { calcularPnL } from '../engine'
 import { useCarteraApp } from '../data/contextoCartera'
-import { calcularDistribucionCartera, valorarCarteraUnificada } from '../data/carteraUnificada'
+import {
+  calcularDistribucionCartera,
+  valorarCarteraUnificada,
+} from '../data/carteraUnificada'
 import { obtenerPrecioVigente } from '../data/precios'
-import { formatearCantidadActivo, formatearGanancia, formatearUsdt } from './formato'
+import {
+  formatearCantidadActivo,
+  formatearGanancia,
+  formatearUsdt,
+} from './formato'
 import { claseValor } from './mensajes'
 
-export function Inicio() {
+type Props = {
+  onIrMercados?: () => void
+  onOperar?: (simbolo: SimboloActivo) => void
+}
+
+export function Inicio({ onIrMercados, onOperar }: Props) {
   const { estado, spot, mark, ahora } = useCarteraApp()
   const precios = { spot, mark }
   const valoracion = valorarCarteraUnificada(estado, precios, ahora)
   const distribucion = calcularDistribucionCartera(estado, precios, ahora)
+  const pnlTotal =
+    valoracion.gananciaSpotNoRealizada !== null &&
+    valoracion.pnlPosiciones !== null
+      ? valoracion.gananciaSpotNoRealizada + valoracion.pnlPosiciones
+      : null
+
+  const segmentos = [
+    {
+      clave: 'cash',
+      etiqueta: 'Saldo',
+      porcentaje: distribucion.porcentajeSaldo,
+      clase: 'allocation-bar__seg--cash',
+    },
+    ...ACTIVOS.map((activo) => {
+      const fila = distribucion.activos.find(
+        (item) => item.simbolo === activo.simbolo,
+      )
+      return {
+        clave: activo.simbolo,
+        etiqueta: activo.codigo,
+        porcentaje: fila?.porcentaje ?? null,
+        clase: `allocation-bar__seg--${activo.codigo.toLowerCase()}`,
+      }
+    }),
+  ].filter(
+    (segmento): segmento is {
+      clave: string
+      etiqueta: string
+      porcentaje: number
+      clase: string
+    } => segmento.porcentaje !== null && segmento.porcentaje > 0,
+  )
 
   return (
     <main className="app-content inicio">
@@ -18,10 +63,69 @@ export function Inicio() {
         <p className="screen-kicker">Cartera demostrativa</p>
         <h1>Inicio</h1>
       </header>
+
       <section className="home-total" aria-label="Valor total de la cartera">
-        <p>Valor total</p>
-        <strong>{valoracion.valorTotal === null ? '—' : `${formatearUsdt(valoracion.valorTotal)} USDT`}</strong>
-        <span>Saldo disponible: {formatearUsdt(estado.cartera.saldo)} USDT</span>
+        <div className="home-total__main">
+          <div>
+            <p>Valor total</p>
+            <strong>
+              {valoracion.valorTotal === null
+                ? '—'
+                : `${formatearUsdt(valoracion.valorTotal)} USDT`}
+            </strong>
+          </div>
+          {(onIrMercados || onOperar) && (
+            <div className="home-total__actions">
+              {onOperar && (
+                <button
+                  type="button"
+                  className="boton boton--primario"
+                  onClick={() => onOperar('BTCUSDT')}
+                >
+                  Operar
+                </button>
+              )}
+              {onIrMercados && (
+                <button
+                  type="button"
+                  className="boton boton--secundario"
+                  onClick={onIrMercados}
+                >
+                  Ver mercados
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        <dl className="home-metrics">
+          <div>
+            <dt>Saldo disponible</dt>
+            <dd>{formatearUsdt(estado.cartera.saldo)} USDT</dd>
+          </div>
+          <div>
+            <dt>Valor Spot</dt>
+            <dd>
+              {valoracion.valorSpot === null
+                ? '—'
+                : `${formatearUsdt(valoracion.valorSpot)} USDT`}
+            </dd>
+          </div>
+          <div>
+            <dt>Valor apalancado</dt>
+            <dd>
+              {valoracion.valorPosiciones === null
+                ? '—'
+                : `${formatearUsdt(valoracion.valorPosiciones)} USDT`}
+            </dd>
+          </div>
+          <div>
+            <dt>PnL no realizado</dt>
+            <dd className={pnlTotal === null ? 'muted' : claseValor(pnlTotal)}>
+              {pnlTotal === null ? '—' : `${formatearGanancia(pnlTotal)} USDT`}
+            </dd>
+          </div>
+        </dl>
       </section>
 
       <section className="screen-card" aria-labelledby="distribucion-titulo">
@@ -30,30 +134,81 @@ export function Inicio() {
             <p className="screen-kicker">Asignación actual</p>
             <h2 id="distribucion-titulo">Distribución por activo</h2>
           </div>
-          {valoracion.valorTotal === null && <span className="muted">Esperando precios actualizados</span>}
+          {valoracion.valorTotal === null && (
+            <span className="muted">Esperando precios actualizados</span>
+          )}
         </div>
+
+        {segmentos.length > 0 && (
+          <div
+            className="allocation-bar"
+            role="img"
+            aria-label={segmentos
+              .map((s) => `${s.etiqueta} ${s.porcentaje.toFixed(1)} %`)
+              .join(', ')}
+          >
+            {segmentos.map((segmento) => (
+              <span
+                key={segmento.clave}
+                className={`allocation-bar__seg ${segmento.clase}`}
+                style={{ width: `${segmento.porcentaje}%` }}
+                title={`${segmento.etiqueta}: ${segmento.porcentaje.toFixed(1)} %`}
+              />
+            ))}
+          </div>
+        )}
+
         <ul className="allocation-list">
           <li>
             <span className="asset-mark asset-mark--cash">＄</span>
-            <span className="allocation-name"><strong>Saldo</strong><small>USDT disponible</small></span>
-            <span className="allocation-value">{formatearUsdt(distribucion.saldo)} USDT</span>
-            <span className="allocation-share">{distribucion.porcentajeSaldo === null ? '—' : `${distribucion.porcentajeSaldo.toFixed(1)} %`}</span>
+            <span className="allocation-name">
+              <strong>Saldo</strong>
+              <small>USDT disponible</small>
+            </span>
+            <span className="allocation-value">
+              {formatearUsdt(distribucion.saldo)} USDT
+            </span>
+            <span className="allocation-share">
+              {distribucion.porcentajeSaldo === null
+                ? '—'
+                : `${distribucion.porcentajeSaldo.toFixed(1)} %`}
+            </span>
           </li>
           {ACTIVOS.map((activo) => {
-            const fila = distribucion.activos.find((item) => item.simbolo === activo.simbolo)
+            const fila = distribucion.activos.find(
+              (item) => item.simbolo === activo.simbolo,
+            )
             return (
               <li key={activo.simbolo}>
-                <span className={`asset-mark asset-mark--${activo.codigo.toLowerCase()}`}>{activo.codigo.slice(0, 1)}</span>
-                <span className="allocation-name"><strong>{activo.codigo}</strong><small>{activo.nombre}</small></span>
-                <span className="allocation-value">{fila?.valorTotal === null || fila?.valorTotal === undefined ? '—' : `${formatearUsdt(fila.valorTotal)} USDT`}</span>
-                <span className="allocation-share">{fila?.porcentaje === null || fila?.porcentaje === undefined ? '—' : `${fila.porcentaje.toFixed(1)} %`}</span>
+                <span
+                  className={`asset-mark asset-mark--${activo.codigo.toLowerCase()}`}
+                >
+                  {activo.codigo.slice(0, 1)}
+                </span>
+                <span className="allocation-name">
+                  <strong>{activo.codigo}</strong>
+                  <small>{activo.nombre}</small>
+                </span>
+                <span className="allocation-value">
+                  {fila?.valorTotal === null || fila?.valorTotal === undefined
+                    ? '—'
+                    : `${formatearUsdt(fila.valorTotal)} USDT`}
+                </span>
+                <span className="allocation-share">
+                  {fila?.porcentaje === null || fila?.porcentaje === undefined
+                    ? '—'
+                    : `${fila.porcentaje.toFixed(1)} %`}
+                </span>
               </li>
             )
           })}
         </ul>
       </section>
 
-      <section className="screen-card" aria-labelledby="posiciones-inicio-titulo">
+      <section
+        className="screen-card"
+        aria-labelledby="posiciones-inicio-titulo"
+      >
         <div className="screen-card__heading">
           <div>
             <p className="screen-kicker">Futuros · margen aislado</p>
@@ -67,19 +222,50 @@ export function Inicio() {
           <ul className="position-summary">
             {estado.posiciones.map((posicion) => {
               const activo = obtenerActivo(posicion.simbolo)
-              const precioMark = esSimboloActivo(posicion.simbolo)
-                ? obtenerPrecioVigente(mark[posicion.simbolo], ahora)
+              const simboloActivo = esSimboloActivo(posicion.simbolo)
+                ? posicion.simbolo
                 : null
-              const pnl = precioMark === null ? null : calcularPnL(posicion, precioMark)
+              const precioMark = simboloActivo
+                ? obtenerPrecioVigente(mark[simboloActivo], ahora)
+                : null
+              const pnl =
+                precioMark === null ? null : calcularPnL(posicion, precioMark)
               return (
                 <li key={posicion.id}>
                   <div className="position-summary__name">
+                    <span
+                      className={`asset-mark asset-mark--sm asset-mark--${(activo?.codigo ?? 'btc').toLowerCase()}`}
+                    >
+                      {(activo?.codigo ?? posicion.simbolo).slice(0, 1)}
+                    </span>
                     <strong>{activo?.codigo ?? posicion.simbolo}</strong>
-                    <span className={`position-direction position-direction--${posicion.lado}`}>{posicion.lado === 'long' ? 'Long' : 'Short'} · {posicion.leverage}x</span>
+                    <span
+                      className={`position-direction position-direction--${posicion.lado}`}
+                    >
+                      {posicion.lado === 'long' ? 'Long' : 'Short'} ·{' '}
+                      {posicion.leverage}x
+                    </span>
                   </div>
                   <span>{formatearUsdt(posicion.margin)} USDT margen</span>
-                  <span className={pnl === null ? 'muted' : claseValor(pnl)}>{pnl === null ? '—' : `${formatearGanancia(pnl)} USDT`}</span>
-                  <span>{formatearCantidadActivo(posicion.quantity, activo?.decimalesCantidad ?? 8)} {activo?.codigo ?? ''}</span>
+                  <span className={pnl === null ? 'muted' : claseValor(pnl)}>
+                    {pnl === null ? '—' : `${formatearGanancia(pnl)} USDT`}
+                  </span>
+                  <span>
+                    {formatearCantidadActivo(
+                      posicion.quantity,
+                      activo?.decimalesCantidad ?? 8,
+                    )}{' '}
+                    {activo?.codigo ?? ''}
+                  </span>
+                  {onOperar && simboloActivo && (
+                    <button
+                      type="button"
+                      className="market-row__action position-summary__action"
+                      onClick={() => onOperar(simboloActivo)}
+                    >
+                      Gestionar
+                    </button>
+                  )}
                 </li>
               )
             })}

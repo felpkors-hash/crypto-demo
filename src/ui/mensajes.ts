@@ -4,6 +4,10 @@ import type {
   OperacionLiquidacion,
 } from '../data/carteraUnificada'
 import type { BloqueoOperacion } from '../data/precios'
+import type {
+  CodigoErrorAccion,
+  ErrorPersistenciaCartera,
+} from '../data/useCartera'
 import { formatearUsdt } from './formato'
 
 export type MercadoBloqueo = 'spot' | 'mark'
@@ -40,9 +44,39 @@ export function textoBloqueo(
   }
 }
 
-export function mensajeErrorApalancado(
-  codigo: CodigoErrorUnificada,
+export function esErrorPersistencia(
+  codigo: string,
+): codigo is ErrorPersistenciaCartera {
+  return (
+    codigo === 'ERROR_GUARDADO' ||
+    codigo === 'CONFLICTO_VERSION' ||
+    codigo === 'SIN_SESION' ||
+    codigo === 'CARGANDO_CARTERA'
+  )
+}
+
+export function mensajeErrorPersistencia(
+  codigo: ErrorPersistenciaCartera,
 ): string {
+  switch (codigo) {
+    case 'CONFLICTO_VERSION':
+      return 'Tu cartera cambió en otro dispositivo. Ya la actualizamos; revisa antes de repetir la operación.'
+    case 'ERROR_GUARDADO':
+      return 'No se pudo guardar la operación. Revisa tu conexión e inténtalo de nuevo.'
+    case 'SIN_SESION':
+      return 'Inicia sesión para guardar esta operación.'
+    case 'CARGANDO_CARTERA':
+      return 'Espera un momento mientras se carga tu cartera.'
+  }
+}
+
+export function mensajeErrorApalancado(
+  codigo: CodigoErrorAccion<CodigoErrorUnificada>,
+): string {
+  if (esErrorPersistencia(codigo)) {
+    return mensajeErrorPersistencia(codigo)
+  }
+
   switch (codigo) {
     case 'SALDO_INSUFICIENTE':
       return 'Saldo insuficiente para cubrir el margen y la comisión de apertura.'

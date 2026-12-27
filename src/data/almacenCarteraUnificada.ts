@@ -35,7 +35,7 @@ type EstadoGuardado = {
 }
 
 export type ResultadoMutacionCartera<T, E = CodigoErrorUnificada> =
-  | { ok: true; estado: EstadoCartera; valor: T }
+  | { ok: true; estado: EstadoCartera; valor: T; guardado: boolean }
   | { ok: false; error: E }
 
 function normalizarPosicion(valor: unknown): Posicion | null {
@@ -465,12 +465,13 @@ export function ejecutarMutacionCartera<T, E = CodigoErrorUnificada>(
     return resultado
   }
 
-  guardarCarteraUnificada(resultado.estado, almacen)
+  const guardado = guardarCarteraUnificada(resultado.estado, almacen)
 
   return {
     ok: true,
     estado: resultado.estado,
     valor: resultado.valor,
+    guardado,
   }
 }
 
@@ -484,15 +485,19 @@ export function liquidarAutomaticamentePersistida(
   estado: EstadoCartera
   liquidadas: OperacionLiquidacion[]
   bloqueo: ReturnType<typeof liquidarConMarkPrice>['bloqueo']
+  guardado: boolean
 } {
   const vigente = leerEstadoVigente(almacen, estadoEnMemoria)
   const resultado = liquidarConMarkPrice(vigente, simbolo, mark, ahora)
+  const guardado =
+    resultado.liquidadas.length > 0
+      ? guardarCarteraUnificada(resultado.estado, almacen)
+      : true
 
-  if (resultado.liquidadas.length > 0) {
-    guardarCarteraUnificada(resultado.estado, almacen)
+  return {
+    ...resultado,
+    guardado,
   }
-
-  return resultado
 }
 
 export function reiniciarAlmacenCartera(
