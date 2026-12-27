@@ -22,6 +22,7 @@ export {
   calcularPnL,
   cerrarPosicion,
   cierreParcial,
+  evaluarLiquidaciones,
   liquidarPosicion,
   precioLiquidacion,
   verificarLiquidacion,

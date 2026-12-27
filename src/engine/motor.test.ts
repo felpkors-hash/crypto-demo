@@ -5,6 +5,7 @@ import {
   calcularPnL,
   cerrarPosicion,
   cierreParcial,
+  evaluarLiquidaciones,
   liquidarPosicion,
   precioLiquidacion,
   verificarLiquidacion,
@@ -423,6 +424,47 @@ describe('validaciones', () => {
       ).toEqual({ ok: false, error: 'FRACCION_INVALIDA' })
     },
   )
+})
+
+describe('evaluarLiquidaciones', () => {
+  it('liquida solo las posiciones que verificarLiquidacion indica', () => {
+    const longLiquidable = abrirLong()
+    const longEstable = abrir(datosLong({ id: 'pos-long-2', precio: 80 })).posicion
+    const shortEstable = abrirShort()
+    const posiciones = congelar([longLiquidable, longEstable, shortEstable])
+
+    expect(verificarLiquidacion(longLiquidable, 90.49, CONFIG)).toBe(true)
+    expect(verificarLiquidacion(longEstable, 90.49, CONFIG)).toBe(false)
+    expect(verificarLiquidacion(shortEstable, 90.49, CONFIG)).toBe(false)
+
+    const resultado = evaluarLiquidaciones(posiciones, 90.49, CONFIG, 5000)
+
+    expect(resultado.ok).toBe(true)
+    if (!resultado.ok) return
+
+    expect(resultado.valor).toHaveLength(1)
+    expect(resultado.valor[0].posicionId).toBe('pos-long')
+    expect(resultado.valor[0].timestamp).toBe(5000)
+    expect(resultado.valor[0].montoDevuelto).toBe(0)
+    expect(resultado.valor[0].pnlNeto).toBeCloseTo(-100.5, 10)
+    expect(posiciones).toHaveLength(3)
+    expect(longLiquidable.id).toBe('pos-long')
+  })
+
+  it.each([
+    0,
+    -1,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+  ])('con un markPrice inválido (%s) no liquida nada', (markPrice) => {
+    const posiciones = congelar([abrirLong(), abrirShort()])
+
+    const resultado = evaluarLiquidaciones(posiciones, markPrice, CONFIG, 5000)
+
+    expect(resultado).toEqual({ ok: true, valor: [] })
+    expect(posiciones).toHaveLength(2)
+  })
 })
 
 describe('pureza', () => {

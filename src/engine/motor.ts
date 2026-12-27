@@ -165,6 +165,35 @@ export function liquidarPosicion(
   }
 }
 
+export function evaluarLiquidaciones(
+  posiciones: Posicion[],
+  markPrice: number,
+  config: Configuracion,
+  timestamp: number,
+): Resultado<ResultadoLiquidacion[]> {
+  if (!esPositivoFinito(markPrice)) {
+    return { ok: true, valor: [] }
+  }
+
+  const liquidadas: ResultadoLiquidacion[] = []
+
+  for (const posicion of posiciones) {
+    if (!verificarLiquidacion(posicion, markPrice, config)) {
+      continue
+    }
+
+    const liquidacion = liquidarPosicion(posicion, timestamp)
+
+    if (!liquidacion.ok) {
+      return liquidacion
+    }
+
+    liquidadas.push(liquidacion.valor)
+  }
+
+  return { ok: true, valor: liquidadas }
+}
+
 export function cerrarPosicion(
   posicion: Posicion,
   precio: number,
