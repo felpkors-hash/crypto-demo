@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   formatearBtcEntrada,
+  formatearCantidadActivo,
   formatearCantidadBtc,
   formatearGanancia,
   formatearUsdt,
@@ -22,6 +23,18 @@ describe('formato de importes', () => {
     expect(formatearCantidadBtc(0.02)).toBe('0,02000000')
     expect(formatearCantidadBtc(1.234567891)).toBe('1,23456789')
     expect(formatearCantidadBtc(12_345.5)).toBe('12.345,50000000')
+  })
+
+  it('reutiliza el formateador de cantidad para la misma precisión', () => {
+    const crearFormateador = vi.spyOn(Intl, 'NumberFormat')
+
+    try {
+      expect(formatearCantidadActivo(1.234567, 6)).toBe('1,234567')
+      expect(formatearCantidadActivo(2.345678, 6)).toBe('2,345678')
+      expect(crearFormateador).toHaveBeenCalledTimes(1)
+    } finally {
+      crearFormateador.mockRestore()
+    }
   })
 
   it('prepara valores editables sin separadores de miles y con 2 u 8 decimales', () => {

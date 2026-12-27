@@ -49,6 +49,8 @@ const formateadorFechaHora = new Intl.DateTimeFormat('es-ES', {
   hour12: false,
 })
 
+const formateadoresCantidadActivo = new Map<number, Intl.NumberFormat>()
+
 export function formatearPrecio(precio: number): string {
   return formateadorPrecio.format(precio)
 }
@@ -65,10 +67,17 @@ export function formatearCantidadActivo(
   cantidad: number,
   decimales: number,
 ): string {
-  return new Intl.NumberFormat('es-ES', {
-    minimumFractionDigits: decimales,
-    maximumFractionDigits: decimales,
-  }).format(cantidad)
+  let formateador = formateadoresCantidadActivo.get(decimales)
+
+  if (!formateador) {
+    formateador = new Intl.NumberFormat('es-ES', {
+      minimumFractionDigits: decimales,
+      maximumFractionDigits: decimales,
+    })
+    formateadoresCantidadActivo.set(decimales, formateador)
+  }
+
+  return formateador.format(cantidad)
 }
 
 export function formatearGanancia(valor: number): string {

@@ -17,6 +17,34 @@ type EstadoConexionInterno = {
   reconexiones: number
 }
 
+export function registrarEventosReconexion(
+  reconectar: () => void,
+  objetivoOnline: EventTarget = window,
+  objetivoVisibilidad: EventTarget = document,
+  estaVisible: () => boolean = () => document.visibilityState === 'visible',
+): () => void {
+  const alVolverEnLinea = () => reconectar()
+  const alCambiarVisibilidad = () => {
+    if (estaVisible()) {
+      reconectar()
+    }
+  }
+
+  objetivoOnline.addEventListener('online', alVolverEnLinea)
+  objetivoVisibilidad.addEventListener(
+    'visibilitychange',
+    alCambiarVisibilidad,
+  )
+
+  return () => {
+    objetivoOnline.removeEventListener('online', alVolverEnLinea)
+    objetivoVisibilidad.removeEventListener(
+      'visibilitychange',
+      alCambiarVisibilidad,
+    )
+  }
+}
+
 export function useConexionWebSocket(
   url: string,
   onMensaje: (datos: unknown) => void,
@@ -39,6 +67,7 @@ export function useConexionWebSocket(
     let temporizador: ReturnType<typeof setTimeout> | null = null
     let intentos = 0
     let reconexiones = 0
+    let reconexionSolicitada = false
 
     function cerrarSocket(ws: WebSocket): void {
       try {
@@ -138,10 +167,46 @@ export function useConexionWebSocket(
       }
     }
 
+    function reconectarAhora(): void {
+      if (!activo || reconexionSolicitada) {
+        return
+      }
+
+      reconexionSolicitada = true
+      queueMicrotask(() => {
+        reconexionSolicitada = false
+      })
+
+      if (temporizador !== null) {
+        clearTimeout(temporizador)
+        temporizador = null
+      }
+
+      if (socket) {
+        socket.onopen = null
+        socket.onmessage = null
+        socket.onerror = null
+        socket.onclose = null
+        cerrarSocket(socket)
+        socket = null
+      }
+
+      intentos = Math.max(1, intentos)
+      setConexion({
+        url,
+        estado: 'conectando',
+        intentosReconexion: intentos,
+        reconexiones,
+      })
+      conectar()
+    }
+
     conectar()
+    const limpiarEventos = registrarEventosReconexion(reconectarAhora)
 
     return () => {
       activo = false
+      limpiarEventos()
 
       if (temporizador !== null) {
         clearTimeout(temporizador)

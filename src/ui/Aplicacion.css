@@ -687,6 +687,7 @@
 }
 
 @media (max-width: 420px) {
+  .demo-badge { display: none; }
   .screen-card__heading { align-items: flex-start; flex-direction: column; }
   .position-summary__name { flex-wrap: wrap; }
   .home-total__actions { width: 100%; }
