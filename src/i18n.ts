@@ -10,6 +10,24 @@ const ES = {
   Mercados: 'Mercados',
   Operar: 'Operar',
   Historial: 'Historial',
+  'Cómo funciona': 'Cómo funciona',
+  'Información sobre EyesFX': 'Información sobre EyesFX',
+  'Qué es EyesFX': 'Qué es EyesFX',
+  'Una herramienta educativa para simular y analizar mercados. No es un exchange ni un servicio de asesoría.':
+    'Una herramienta educativa para simular y analizar mercados. No es un exchange ni un servicio de asesoría.',
+  Propósito: 'Propósito',
+  'Practica la lectura de precios, comprende riesgos y observa resultados hipotéticos con datos de mercado; no predice ni garantiza resultados.':
+    'Practica la lectura de precios, comprende riesgos y observa resultados hipotéticos con datos de mercado; no predice ni garantiza resultados.',
+  'Compra y venta sin apalancamiento: el importe simulado compra una cantidad del activo y las comisiones se reflejan en saldo y resultado.':
+    'Compra y venta sin apalancamiento: el importe simulado compra una cantidad del activo y las comisiones se reflejan en saldo y resultado.',
+  'Abre posiciones Long o Short con margen aislado. El mark price puede liquidar la posición; podrías perder el margen aislado y la comisión de apertura.':
+    'Abre posiciones Long o Short con margen aislado. El mark price puede liquidar la posición; podrías perder el margen aislado y la comisión de apertura.',
+  'Qué significa demo': 'Qué significa demo',
+  'Las cotizaciones vienen del mercado, pero el saldo, las operaciones y sus resultados son simulados. No se conectan cuentas ni se envían órdenes a exchanges.':
+    'Las cotizaciones vienen del mercado, pero el saldo, las operaciones y sus resultados son simulados. No se conectan cuentas ni se envían órdenes a exchanges.',
+  'Qué datos se guardan': 'Qué datos se guardan',
+  'La cartera incluye saldo, activos Spot, posiciones e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y fecha de nacimiento. La preferencia de idioma se guarda en el navegador.':
+    'La cartera incluye saldo, activos Spot, posiciones e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y fecha de nacimiento. La preferencia de idioma se guarda en el navegador.',
   'Navegación principal': 'Navegación principal',
   'Navegación móvil': 'Navegación móvil',
   'Cargando pantalla…': 'Cargando pantalla…',
@@ -382,6 +400,24 @@ const PT_BR: Record<keyof typeof ES, string> = {
   Mercados: 'Mercados',
   Operar: 'Negociar',
   Historial: 'Histórico',
+  'Cómo funciona': 'Como funciona',
+  'Información sobre EyesFX': 'Informações sobre a EyesFX',
+  'Qué es EyesFX': 'O que é EyesFX',
+  'Una herramienta educativa para simular y analizar mercados. No es un exchange ni un servicio de asesoría.':
+    'Uma ferramenta educativa para simular e analisar mercados. Não é uma exchange nem um serviço de consultoria.',
+  Propósito: 'Propósito',
+  'Practica la lectura de precios, comprende riesgos y observa resultados hipotéticos con datos de mercado; no predice ni garantiza resultados.':
+    'Pratique a leitura de preços, compreenda os riscos e observe resultados hipotéticos com dados de mercado; não prevê nem garante resultados.',
+  'Compra y venta sin apalancamiento: el importe simulado compra una cantidad del activo y las comisiones se reflejan en saldo y resultado.':
+    'Compra e venda sem alavancagem: o valor simulado compra uma quantidade do ativo, e as taxas aparecem no saldo e no resultado.',
+  'Abre posiciones Long o Short con margen aislado. El mark price puede liquidar la posición; podrías perder el margen aislado y la comisión de apertura.':
+    'Abra posições Long ou Short com margem isolada. O mark price pode liquidar a posição; você pode perder a margem isolada e a taxa de abertura.',
+  'Qué significa demo': 'O que significa demo',
+  'Las cotizaciones vienen del mercado, pero el saldo, las operaciones y sus resultados son simulados. No se conectan cuentas ni se envían órdenes a exchanges.':
+    'As cotações vêm do mercado, mas o saldo, as operações e seus resultados são simulados. Nenhuma conta é conectada nem ordens são enviadas a exchanges.',
+  'Qué datos se guardan': 'Quais dados são armazenados',
+  'La cartera incluye saldo, activos Spot, posiciones e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y fecha de nacimiento. La preferencia de idioma se guarda en el navegador.':
+    'A carteira inclui saldo, ativos Spot, posições e histórico; fica armazenada no navegador e, ao entrar na conta, é sincronizada com o Supabase. Ao se cadastrar, o Supabase Auth gerencia o e-mail e a senha, e o perfil inclui nome, sobrenome, contato e data de nascimento. A preferência de idioma fica salva no navegador.',
   'Navegación principal': 'Navegação principal',
   'Navegación móvil': 'Navegação móvel',
   'Cargando pantalla…': 'Carregando tela…',

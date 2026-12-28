@@ -14,6 +14,11 @@ import './ui/Aplicacion.css'
 const Historial = lazy(() =>
   import('./ui/Historial').then((modulo) => ({ default: modulo.Historial })),
 )
+const ComoFunciona = lazy(() =>
+  import('./ui/ComoFunciona').then((modulo) => ({
+    default: modulo.ComoFunciona,
+  })),
+)
 const Inicio = lazy(() =>
   import('./ui/Inicio').then((modulo) => ({ default: modulo.Inicio })),
 )
@@ -26,13 +31,19 @@ const PantallaMercado = lazy(() =>
   })),
 )
 
-type Pantalla = 'inicio' | 'mercados' | 'operar' | 'historial'
+type Pantalla =
+  | 'inicio'
+  | 'mercados'
+  | 'operar'
+  | 'historial'
+  | 'como-funciona'
 
 const PANTALLAS: readonly { id: Pantalla; etiqueta: ClaveTraduccion }[] = [
   { id: 'inicio', etiqueta: 'Inicio' },
   { id: 'mercados', etiqueta: 'Mercados' },
   { id: 'operar', etiqueta: 'Operar' },
   { id: 'historial', etiqueta: 'Historial' },
+  { id: 'como-funciona', etiqueta: 'Cómo funciona' },
 ]
 
 function App() {
@@ -110,6 +121,7 @@ function App() {
               <Operar simbolo={simbolo} onSimbolo={setSimbolo} />
             )}
             {pantalla === 'historial' && <Historial />}
+            {pantalla === 'como-funciona' && <ComoFunciona />}
           </Suspense>
           <DialogoMigracion />
           <nav className="mobile-navigation" aria-label={t('Navegación móvil')}>

@@ -174,6 +174,31 @@
   box-shadow: var(--sombra);
 }
 
+.how-it-works__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.how-it-works__card {
+  padding: 20px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: linear-gradient(180deg, rgba(17, 28, 40, 0.92), var(--fondo-elevado));
+}
+
+.how-it-works__card h2 {
+  margin-bottom: 8px;
+  color: #f8fafc;
+  font-size: 1rem;
+}
+
+.how-it-works__card p {
+  color: var(--texto-suave);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
 /* Inicio */
 .home-total {
   padding: clamp(22px, 3vw, 30px);
@@ -683,7 +708,7 @@
     min-height: calc(64px + env(safe-area-inset-bottom));
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     border-top: 1px solid var(--borde);
     background: rgba(7, 11, 16, 0.96);
     backdrop-filter: blur(18px);
@@ -697,9 +722,10 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    font-size: 0.65rem;
+    font-size: 0.58rem;
     cursor: pointer;
   }
+  .mobile-navigation__item span:last-child { white-space: nowrap; }
   .mobile-navigation__item.is-active { color: #7dd3fc; }
   .mobile-navigation__icon { width: 19px; height: 19px; border: 1.7px solid currentColor; border-radius: 6px; position: relative; }
   .mobile-navigation__icon--mercados { border-radius: 50%; }
@@ -720,6 +746,7 @@
   .market-row__status { display: inline-flex; }
   .asset-picker { grid-template-columns: repeat(2, 1fr); }
   .asset-picker__pair { display: none; }
+  .how-it-works__grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 420px) {
