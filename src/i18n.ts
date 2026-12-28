@@ -4,17 +4,15 @@ const ES = {
   Idioma: 'Idioma',
   Español: 'Español',
   'Português (Brasil)': 'Português (Brasil)',
-  'EyesFX · Simulación de paper trading educativo':
-    'EyesFX · Simulación de paper trading educativo',
+  'EyesFX · Simulación y análisis educativo':
+    'EyesFX · Simulación y análisis educativo',
   Inicio: 'Inicio',
   Mercados: 'Mercados',
   Operar: 'Operar',
   Historial: 'Historial',
   'Navegación principal': 'Navegación principal',
   'Navegación móvil': 'Navegación móvil',
-  'Simulación · Paper trading': 'Simulación · Paper trading',
   'Cargando pantalla…': 'Cargando pantalla…',
-  'Cartera demostrativa': 'Cartera demostrativa',
   'Valor total': 'Valor total',
   'Valor total de la cartera': 'Valor total de la cartera',
   'Saldo disponible': 'Saldo disponible',
@@ -45,9 +43,9 @@ const ES = {
   'Precio spot': 'Precio spot',
   'Cambio 24 h': 'Cambio 24 h',
   'Mark price': 'Mark price',
-  'Precios de demostración en vivo. Sin dinero real ni órdenes en exchanges.':
-    'Precios de demostración en vivo. Sin dinero real ni órdenes en exchanges.',
-  'Precios en vivo · cartera ficticia': 'Precios en vivo · cartera ficticia',
+  'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.':
+    'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.',
+  'Precios de mercado en vivo': 'Precios de mercado en vivo',
   'Seleccionar activo': 'Seleccionar activo',
   'Precio spot:': 'Precio spot:',
   'Mark price:': 'Mark price:',
@@ -80,8 +78,8 @@ const ES = {
   'Short {leverage}x · margen {margin} USDT': 'Short {leverage}x · margen {margin} USDT',
   'Short {leverage}x · {price} USDT': 'Short {leverage}x · {price} USDT',
   'Cargando tu cartera desde la nube…': 'Cargando tu cartera desde la nube…',
-  'Inicia sesión para guardar y sincronizar tu cartera ficticia entre dispositivos.':
-    'Inicia sesión para guardar y sincronizar tu cartera ficticia entre dispositivos.',
+  'Inicia sesión para guardar y sincronizar tu cartera entre dispositivos.':
+    'Inicia sesión para guardar y sincronizar tu cartera entre dispositivos.',
   Cerrar: 'Cerrar',
   'Primer inicio de sesión': 'Primer inicio de sesión',
   '¿Subir tu cartera local?': '¿Subir tu cartera local?',
@@ -358,8 +356,6 @@ const ES = {
   'Mi cartera BTC': 'Mi cartera BTC',
   'Spot sin apalancamiento y futuros con margen aislado':
     'Spot sin apalancamiento y futuros con margen aislado',
-  'Cartera demostrativa con saldo ficticio compartido en USDT. Las operaciones Spot y apalancadas se guardan en este navegador.':
-    'Cartera demostrativa con saldo ficticio compartido en USDT. Las operaciones Spot y apalancadas se guardan en este navegador.',
   'Reiniciar cartera': 'Reiniciar cartera',
   '¿Reiniciar la cartera? Se restaurarán 10.000 USDT y se borrarán los activos Spot, las posiciones apalancadas y todos los historiales.':
     '¿Reiniciar la cartera? Se restaurarán 10.000 USDT y se borrarán los activos Spot, las posiciones apalancadas y todos los historiales.',
@@ -380,17 +376,15 @@ const PT_BR: Record<keyof typeof ES, string> = {
   Idioma: 'Idioma',
   Español: 'Espanhol',
   'Português (Brasil)': 'Português (Brasil)',
-  'EyesFX · Simulación de paper trading educativo':
-    'EyesFX · Simulação educativa de paper trading',
+  'EyesFX · Simulación y análisis educativo':
+    'EyesFX · Simulação e análise educativa',
   Inicio: 'Início',
   Mercados: 'Mercados',
   Operar: 'Negociar',
   Historial: 'Histórico',
   'Navegación principal': 'Navegação principal',
   'Navegación móvil': 'Navegação móvel',
-  'Simulación · Paper trading': 'Simulação · Paper trading',
   'Cargando pantalla…': 'Carregando tela…',
-  'Cartera demostrativa': 'Carteira demonstrativa',
   'Valor total': 'Valor total',
   'Valor total de la cartera': 'Valor total da carteira',
   'Saldo disponible': 'Saldo disponível',
@@ -421,9 +415,9 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Precio spot': 'Preço spot',
   'Cambio 24 h': 'Variação 24 h',
   'Mark price': 'Mark price',
-  'Precios de demostración en vivo. Sin dinero real ni órdenes en exchanges.':
-    'Preços demonstrativos em tempo real. Sem dinheiro real nem ordens em exchanges.',
-  'Precios en vivo · cartera ficticia': 'Preços em tempo real · carteira fictícia',
+  'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.':
+    'Ferramenta educativa de simulação e análise. O saldo e as operações são fictícios; as cotações são de mercado. Não oferece previsões nem promessas e não opera com dinheiro real nem envia ordens a exchanges.',
+  'Precios de mercado en vivo': 'Preços de mercado em tempo real',
   'Seleccionar activo': 'Selecionar ativo',
   'Precio spot:': 'Preço spot:',
   'Mark price:': 'Mark price:',
@@ -454,8 +448,8 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Short {leverage}x · margen {margin} USDT': 'Short {leverage}x · margem {margin} USDT',
   'Short {leverage}x · {price} USDT': 'Short {leverage}x · {price} USDT',
   'Cargando tu cartera desde la nube…': 'Carregando sua carteira da nuvem…',
-  'Inicia sesión para guardar y sincronizar tu cartera ficticia entre dispositivos.':
-    'Entre para salvar e sincronizar sua carteira fictícia entre dispositivos.',
+  'Inicia sesión para guardar y sincronizar tu cartera entre dispositivos.':
+    'Entre para salvar e sincronizar sua carteira entre dispositivos.',
   Cerrar: 'Fechar',
   'Primer inicio de sesión': 'Primeiro acesso',
   '¿Subir tu cartera local?': 'Enviar sua carteira local?',
@@ -733,8 +727,6 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Mi cartera BTC': 'Minha carteira BTC',
   'Spot sin apalancamiento y futuros con margen aislado':
     'Spot sem alavancagem e futuros com margem isolada',
-  'Cartera demostrativa con saldo ficticio compartido en USDT. Las operaciones Spot y apalancadas se guardan en este navegador.':
-    'Carteira demonstrativa com saldo fictício em USDT. As operações Spot e alavancadas ficam salvas neste navegador.',
   'Reiniciar cartera': 'Redefinir carteira',
   '¿Reiniciar la cartera? Se restaurarán 10.000 USDT y se borrarán los activos Spot, las posiciones apalancadas y todos los historiales.':
     'Redefinir a carteira? O saldo voltará para 10.000 USDT e os ativos Spot, as posições alavancadas e todo o histórico serão apagados.',

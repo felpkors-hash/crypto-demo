@@ -51,7 +51,7 @@ export function IdiomaProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = idioma
     document.title = traducir(
-      'EyesFX · Simulación de paper trading educativo',
+      'EyesFX · Simulación y análisis educativo',
       idioma,
     )
   }, [idioma])

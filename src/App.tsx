@@ -74,9 +74,13 @@ function App() {
               ))}
             </nav>
             <SelectorIdioma />
-            <span className="demo-badge">{t('Simulación · Paper trading')}</span>
             <PanelAcceso />
           </header>
+          <aside className="demo-notice" role="note">
+            {t(
+              'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.',
+            )}
+          </aside>
           <AvisoSincronizacion />
           <Suspense
             fallback={

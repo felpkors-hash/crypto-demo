@@ -98,11 +98,6 @@ export function PantallaMercado({
           )
         })}
       </section>
-      <p className="market-disclaimer">
-        {t(
-          'Precios de demostración en vivo. Sin dinero real ni órdenes en exchanges.',
-        )}
-      </p>
     </main>
   )
 }

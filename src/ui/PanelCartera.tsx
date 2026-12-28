@@ -97,11 +97,6 @@ export function PanelCartera() {
             {t('Spot sin apalancamiento y futuros con margen aislado')}
           </p>
           <h2 id={`${idBase}-titulo`}>{t('Mi cartera BTC')}</h2>
-          <p className="cartera__subtitulo">
-            {t(
-              'Cartera demostrativa con saldo ficticio compartido en USDT. Las operaciones Spot y apalancadas se guardan en este navegador.',
-            )}
-          </p>
         </div>
 
         <div className="cartera__reinicio">

@@ -63,7 +63,7 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
   return (
     <main className="app-content inicio">
       <header className="screen-heading">
-        <p className="screen-kicker">{t('Cartera demostrativa')}</p>
+        <p className="screen-kicker">{t('Resumen de la cartera')}</p>
         <h1>{t('Inicio')}</h1>
       </header>
 

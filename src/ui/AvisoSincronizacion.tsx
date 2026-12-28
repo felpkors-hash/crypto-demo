@@ -55,7 +55,7 @@ export function AvisoSincronizacion() {
       <div className="sync-banner" role="status">
         <p>
           {t(
-            'Inicia sesión para guardar y sincronizar tu cartera ficticia entre dispositivos.',
+            'Inicia sesión para guardar y sincronizar tu cartera entre dispositivos.',
           )}
         </p>
       </div>

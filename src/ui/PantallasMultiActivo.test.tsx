@@ -78,6 +78,7 @@ describe('pantallas multi-activo', () => {
     expect(html).toContain('+2,40 %')
     expect(html).toContain('-1,20 %')
     expect(html).toContain('Mark price')
+    expect(html).not.toContain('Precios de demostración en vivo')
   })
 
   it('muestra distribución completa y posiciones en Inicio', () => {

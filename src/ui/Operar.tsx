@@ -44,7 +44,7 @@ export function Operar({
   return (
     <main className="app-content operating-screen">
       <header className="screen-heading">
-        <p className="screen-kicker">{t('Precios en vivo · cartera ficticia')}</p>
+        <p className="screen-kicker">{t('Precios de mercado en vivo')}</p>
         <h1>{t('Operar')}</h1>
       </header>
       <div className="asset-picker" role="group" aria-label={t('Seleccionar activo')}>
