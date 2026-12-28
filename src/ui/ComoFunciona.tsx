@@ -4,7 +4,7 @@ const SECCIONES = [
   {
     titulo: 'Qué es EyesFX',
     texto:
-      'Una herramienta educativa para simular y analizar mercados. No es un exchange ni un servicio de asesoría.',
+      'Una herramienta educativa para visualizar una cartera de seguimiento y explorar escenarios hipotéticos con precios de mercado. No es un exchange, intermediario ni servicio de asesoría financiera.',
   },
   {
     titulo: 'Propósito',
@@ -14,22 +14,22 @@ const SECCIONES = [
   {
     titulo: 'Spot',
     texto:
-      'Compra y venta sin apalancamiento: el importe simulado compra una cantidad del activo y las comisiones se reflejan en saldo y resultado.',
+      'En la simulación Spot se representa una compra o venta sin apalancamiento. El saldo, las cantidades y las comisiones se calculan como parte del ejercicio; no se realiza ninguna operación real.',
   },
   {
     titulo: 'Apalancamiento',
     texto:
-      'Abre posiciones Long o Short con margen aislado. El mark price puede liquidar la posición; podrías perder el margen aislado y la comisión de apertura.',
+      'La simulación permite explorar escenarios Long o Short con margen aislado. El mark price puede activar una liquidación simulada. La pérdida máxima que muestra la app se aplica solo dentro del modelo simplificado de esta simulación.',
   },
   {
     titulo: 'Qué significa demo',
     texto:
-      'Las cotizaciones vienen del mercado, pero el saldo, las operaciones y sus resultados son simulados. No se conectan cuentas ni se envían órdenes a exchanges.',
+      'Las cotizaciones vienen del mercado; el saldo, las posiciones y los resultados generados por la simulación son hipotéticos. La cartera de seguimiento muestra datos guardados en la app y no verifica titularidad. No se conectan cuentas ni se envían órdenes a exchanges.',
   },
   {
     titulo: 'Qué datos se guardan',
     texto:
-      'La cartera incluye saldo, activos Spot, posiciones e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y fecha de nacimiento. La preferencia de idioma se guarda en el navegador.',
+      'La cartera de simulación incluye saldo ficticio, activos Spot, posiciones simuladas e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y la fecha de nacimiento que declaras. La preferencia de idioma se guarda en el navegador.',
   },
 ] as const
 

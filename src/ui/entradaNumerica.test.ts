@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { mensajeErrorEntrada, parsearNumeroDecimal } from './entradaNumerica'
+import {
+  formatearNumeroEditable,
+  mensajeErrorEntrada,
+  parsearNumeroDecimal,
+  porcentajeATasaDecimal,
+} from './entradaNumerica'
 
 describe('parsearNumeroDecimal', () => {
   it('acepta enteros y decimales con coma o con punto', () => {
@@ -77,5 +82,27 @@ describe('mensajeErrorEntrada', () => {
 
     expect(mensaje).toContain('0,01')
     expect(mensaje).toContain('0.01')
+  })
+})
+
+describe('porcentajeATasaDecimal y formatearNumeroEditable', () => {
+  it('convierte porcentajes sin ruido binario de punto flotante', () => {
+    expect(porcentajeATasaDecimal('0,07')).toBe(0.0007)
+    expect(porcentajeATasaDecimal('0.14')).toBe(0.0014)
+    expect(porcentajeATasaDecimal('0.55')).toBe(0.0055)
+    expect(porcentajeATasaDecimal('1.1')).toBe(0.011)
+    expect(porcentajeATasaDecimal('10')).toBe(0.1)
+    expect(porcentajeATasaDecimal('0')).toBe(0)
+    expect(porcentajeATasaDecimal('abc')).toBeNull()
+  })
+
+  it('expande notación científica simple para que vuelva a ser editable', () => {
+    expect(formatearNumeroEditable(1e-7)).toBe('0.0000001')
+    expect(formatearNumeroEditable(2.5e-8)).toBe('0.000000025')
+    expect(formatearNumeroEditable(0.5)).toBe('0.5')
+    expect(parsearNumeroDecimal(formatearNumeroEditable(1e-7))).toEqual({
+      ok: true,
+      valor: 1e-7,
+    })
   })
 })

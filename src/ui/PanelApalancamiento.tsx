@@ -74,6 +74,12 @@ function etiquetaPosicion(posicion: Posicion): string {
   return `${etiquetaLado(posicion.lado)} ${posicion.leverage}x`
 }
 
+function exposicionNominalParaVista(
+  posicion: Pick<Posicion, 'margin' | 'leverage'>,
+): number {
+  return posicion.margin * posicion.leverage
+}
+
 function formatearPorcentaje(fraccion: number): string {
   const porcentaje = fraccion * 100
   return `${formatearNumeroPorcentaje(
@@ -102,7 +108,7 @@ function DetalleOperacionApalancada({
   )
 
   if (operacion.tipo === 'apertura') {
-    const notional = posicion.margin * posicion.leverage
+    const notional = exposicionNominalParaVista(posicion)
     const liquidacion = precioLiquidacion(posicion, CONFIG_POR_DEFECTO)
 
     return (
@@ -817,7 +823,7 @@ export function PanelApalancamiento({
                 posicion,
                 CONFIG_POR_DEFECTO,
               )
-              const notional = posicion.margin * posicion.leverage
+              const notional = exposicionNominalParaVista(posicion)
 
               return (
                 <li key={posicion.id} className="posicion">

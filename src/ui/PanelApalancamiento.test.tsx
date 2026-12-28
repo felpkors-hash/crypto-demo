@@ -98,20 +98,20 @@ describe('PanelApalancamiento', () => {
   it('muestra el formulario Long/Short, el aviso de riesgo y los estados vacíos', () => {
     const html = renderizar(crearEstadoCarteraInicial())
 
-    expect(html).toContain('Abrir posición apalancada')
+    expect(html).toContain('Simular posición apalancada')
     expect(html).toContain('>Long</button>')
     expect(html).toContain('>Short</button>')
     expect(html).toContain('Margen en USDT')
     expect(html).toContain('Apalancamiento (1x a 100x)')
     expect(html).toContain('Aviso de riesgo:')
-    expect(html).toContain('liquidación es automática')
-    expect(html).toContain('Confirmar apertura')
+    expect(html).toContain('modelo simplificado de esta simulación')
+    expect(html).toContain('Confirmar simulación')
     expect(html).toContain('No hay posiciones abiertas.')
-    expect(html).toContain('Aún no hay operaciones apalancadas.')
+    expect(html).toContain('Aún no hay simulaciones apalancadas.')
     expect(html).toContain('Mark price actual:')
     expect(html).toContain('50.000,00 USDT')
     expect(html).toMatch(
-      /<button[^>]*disabled=""[^>]*>Confirmar apertura<\/button>/,
+      /<button[^>]*disabled=""[^>]*>Confirmar simulación<\/button>/,
     )
   })
 
@@ -152,7 +152,7 @@ describe('PanelApalancamiento', () => {
       html.indexOf('</dl>'),
     )
     expect(html).not.toMatch(
-      /<button[^>]*disabled=""[^>]*>Confirmar apertura<\/button>/,
+      /<button[^>]*disabled=""[^>]*>Confirmar simulación<\/button>/,
     )
   })
 
@@ -172,7 +172,7 @@ describe('PanelApalancamiento', () => {
       2000,
     )
     expect(desconectado).toContain(
-      'Sin conexión con el mark price. Las operaciones están desactivadas.',
+      'Sin conexión con el mark price. La simulación está desactivada.',
     )
     expect(desconectado).toMatch(
       /<button[^>]*disabled=""[^>]*>Cerrar total<\/button>/,
@@ -187,7 +187,7 @@ describe('PanelApalancamiento', () => {
       11_001,
     )
     expect(desactualizado).toContain(
-      'El mark price lleva más de 10 segundos sin actualizarse. Las operaciones están desactivadas.',
+      'El mark price lleva más de 10 segundos sin actualizarse. La simulación está desactivada.',
     )
     expect(desactualizado).toMatch(
       /<button[^>]*disabled=""[^>]*>Cerrar total<\/button>/,

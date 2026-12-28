@@ -1,5 +1,6 @@
 import { ACTIVOS, esSimboloActivo, obtenerActivo } from '../data/activos'
 import type { SimboloActivo } from '../data/activos'
+import { supabase } from '../data/supabase'
 import { calcularPnL } from '../engine'
 import { useCarteraApp } from '../data/contextoCartera'
 import {
@@ -15,6 +16,9 @@ import {
 } from './formato'
 import { claseValor } from './mensajes'
 import { useIdioma } from './contextoIdioma'
+import { usePortafolioSeguimiento } from '../data/usePortafolioSeguimiento'
+import { PanelCarteraSeguimiento } from './PanelCarteraSeguimiento'
+import { PanelEscenariosCfd } from './PanelEscenariosCfd'
 
 type Props = {
   onIrMercados?: () => void
@@ -22,8 +26,14 @@ type Props = {
 }
 
 export function Inicio({ onIrMercados, onOperar }: Props) {
-  const { estado, spot, mark, ahora } = useCarteraApp()
+  const contexto = useCarteraApp()
+  const { estado, spot, mark, ahora, auth } = contexto
   const { t } = useIdioma()
+  const seguimiento = usePortafolioSeguimiento(
+    supabase,
+    auth.usuario?.id ?? null,
+    auth.cargando,
+  )
   const precios = { spot, mark }
   const valoracion = valorarCarteraUnificada(estado, precios, ahora)
   const distribucion = calcularDistribucionCartera(estado, precios, ahora)
@@ -66,6 +76,33 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
         <p className="screen-kicker">{t('Resumen de la cartera')}</p>
         <h1>{t('Inicio')}</h1>
       </header>
+
+      <PanelCarteraSeguimiento
+        auth={auth}
+        spot={spot}
+        ahora={ahora}
+        seguimiento={seguimiento}
+      />
+
+      <PanelEscenariosCfd
+        auth={auth}
+        spot={spot}
+        ahora={ahora}
+        seguimiento={seguimiento}
+      />
+
+      <section
+        className="screen-card legacy-simulation"
+        aria-labelledby="simulacion-existente-titulo"
+      >
+        <header className="screen-card__heading">
+          <div>
+            <p className="screen-kicker">{t('Simulación existente')}</p>
+            <h2 id="simulacion-existente-titulo">{t('Simulación existente')}</h2>
+          </div>
+          <p>{t('Esta cartera conserva el saldo y las operaciones simuladas de la app.')}</p>
+        </header>
+      </section>
 
       <section
         className="home-total"

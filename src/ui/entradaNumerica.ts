@@ -51,6 +51,64 @@ export function parsearNumeroDecimal(texto: string): ResultadoEntrada {
     : { ok: false, error: 'FORMATO_INVALIDO' }
 }
 
+/**
+ * Convierte un porcentaje decimal positivo o cero (ej. "0,07" o "0.14") en su
+ * tasa decimal equivalente ("0.0007" / "0.0014") desplazando la coma en texto
+ * para evitar ruido de punto flotante binario al dividir por 100.
+ */
+export function porcentajeATasaDecimal(texto: string): number | null {
+  const analisis = parsearNumeroDecimal(texto)
+
+  if (!analisis.ok) {
+    return null
+  }
+
+  const normalizado = texto.trim().replace(',', '.')
+  const indicePunto = normalizado.indexOf('.')
+  const digitos =
+    indicePunto === -1
+      ? normalizado
+      : `${normalizado.slice(0, indicePunto)}${normalizado.slice(indicePunto + 1)}`
+  const decimalesActuales =
+    indicePunto === -1 ? 0 : normalizado.length - indicePunto - 1
+  const decimalesDestino = decimalesActuales + 2
+  const digitosRellenados = digitos.padStart(decimalesDestino + 1, '0')
+  const posicionPunto = digitosRellenados.length - decimalesDestino
+  const tasa = Number(
+    `${digitosRellenados.slice(0, posicionPunto)}.${digitosRellenados.slice(posicionPunto)}`,
+  )
+
+  return Number.isFinite(tasa) ? tasa : null
+}
+
+/**
+ * Expande notación científica simple (ej. 1e-7 -> "0.0000001") para que un
+ * número cargado en un input de texto siga siendo aceptado por el parser.
+ */
+export function formatearNumeroEditable(valor: number): string {
+  const texto = String(valor)
+  const coincidencia = /^(-?)(\d+)(?:\.(\d+))?[eE]([+-]?\d+)$/.exec(texto)
+
+  if (!coincidencia) {
+    return texto
+  }
+
+  const [, signo, enteros, decimales = '', exponenteTexto] = coincidencia
+  const exponente = Number(exponenteTexto)
+  const digitos = `${enteros}${decimales}`
+  const posicionPunto = enteros.length + exponente
+
+  if (posicionPunto <= 0) {
+    return `${signo}0.${'0'.repeat(-posicionPunto)}${digitos}`
+  }
+
+  if (posicionPunto >= digitos.length) {
+    return `${signo}${digitos}${'0'.repeat(posicionPunto - digitos.length)}`
+  }
+
+  return `${signo}${digitos.slice(0, posicionPunto)}.${digitos.slice(posicionPunto)}`
+}
+
 export function mensajeErrorEntrada(
   codigo: CodigoErrorEntrada,
   idioma: Idioma = 'es',

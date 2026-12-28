@@ -1,5 +1,23 @@
 # Plan de mejora general (`PLAN_UPGRADE.md`)
 
+## Encuadre del producto
+
+EyesFX es una herramienta educativa para visualizar una cartera de seguimiento y explorar escenarios financieros hipotéticos. La persona usuaria puede consultar cotizaciones disponibles y estudiar resultados bajo supuestos explícitos. Los valores y resultados de la simulación no son predicciones ni garantías.
+
+La cartera de seguimiento representa datos guardados en la app. EyesFX no verifica titularidad, no custodia activos ni conecta cuentas de intermediarios. Las cotizaciones pueden retrasarse, faltar o cambiar; las valoraciones son estimaciones y deben mostrar la fuente y la hora de actualización.
+
+El simulador usa un modelo matemático simplificado inspirado en algunas dinámicas de apalancamiento y CFD. No ofrece CFDs ni reproduce necesariamente las condiciones de un proveedor o instrumento real. EyesFX no es un bróker ni intermediario financiero, no recibe fondos y no crea, transmite ni ejecuta órdenes reales. No ofrece recomendaciones personalizadas ni asesoría financiera.
+
+### Glosario de producto ES/PT-BR
+
+| Español | Portugués de Brasil | Uso |
+| --- | --- | --- |
+| cartera de seguimiento | carteira de acompanhamento | Datos de activos que la persona usuaria mantiene para observar; no acredita titularidad ni representa custodia. |
+| simulación | simulação | Cálculo educativo con saldo, posiciones y resultados ficticios. |
+| escenario hipotético | cenário hipotético | Resultado condicionado a entradas y supuestos visibles; no es predicción ni garantía. |
+
+En las pantallas, usar “Simular” y “Confirmar simulación” para acciones del modelo. Describir el precio de referencia y las comisiones como supuestos del escenario. Las declaraciones de edad deben presentarse como datos declarados por la persona usuaria; no insinuar verificación documental ni enlazar a un aviso de privacidad que no exista.
+
 Fecha del análisis: 2026-12-27  
 Commit revisado: `48d6e5d` (`fix: keep session on tab focus`)  
 Alcance: revisión completa de solo lectura. No se modificó código, base de datos ni dependencias, y no se hizo commit ni push.
@@ -193,6 +211,11 @@ La base del proyecto está bien planteada: `src/engine/` es lógica pura y clara
 
 ### Situación actual (`supabase/schema.sql`)
 Una sola tabla `public.carteras (user_id, estado jsonb, version integer, updated_at timestamptz)`. Todo —saldo, activos Spot, posiciones abiertas, historial Spot y apalancado— vive dentro de un único campo `estado`.
+
+### Decisión aditiva para seguimiento y escenarios hipotéticos
+La cartera de seguimiento y los escenarios CFD hipotéticos se guardan en entidades separadas de `public.carteras`: `portafolios_seguimiento` con filas de `activos_seguimiento`, y `escenarios_cfd` para sus entradas y versión del modelo. El script `supabase/portafolios_y_escenarios.sql` añade esas tablas y políticas RLS por `auth.uid()`; no cambia `carteras`, `perfiles` ni sus datos.
+
+Las restricciones de base de datos limitan formas y rangos básicos, pero RLS solo aísla datos por usuario. Quedan pendientes la validación de reglas de negocio y rangos finales en servidor/RPC, la asignación confiable de marcas de tiempo y la decisión de versionado/actualización transaccional. `parametros` guarda entradas y supuestos; los resultados se deben recalcular con la versión de modelo indicada y no tratar como valores autoritativos persistidos. El límite `apalancamiento <= 100` es provisional y debe revisarse con el modelo educativo antes de publicar.
 
 ### Comparación
 

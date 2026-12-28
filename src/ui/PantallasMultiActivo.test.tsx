@@ -97,7 +97,7 @@ describe('pantallas multi-activo', () => {
 
     expect(html).toContain('ETH/USDT')
     expect(html).toContain('Gráfico de velas de ETHUSDT spot')
-    expect(html).toContain('Comprar ETH')
+    expect(html).toContain('Simular compra de ETH')
     expect(html).toContain('Cantidad en ETH')
     expect(html).toContain('Spot')
     expect(html).toContain('Apalancamiento')

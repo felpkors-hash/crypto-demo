@@ -8,9 +8,10 @@ import type {
   CodigoErrorAccion,
   ErrorPersistenciaCartera,
 } from '../data/useCartera'
+import type { ErrorDatosSeguimiento } from '../data/portafolioSeguimiento'
 import { formatearUsdt } from './formato'
 import { traducir } from '../i18n'
-import type { Idioma } from '../i18n'
+import type { ClaveTraduccion, Idioma } from '../i18n'
 
 export type MercadoBloqueo = 'spot' | 'mark'
 
@@ -165,4 +166,21 @@ export function explicarLiquidacion(
       comision,
     },
   )
+}
+
+const CLAVES_ERROR_SEGUIMIENTO: Record<ErrorDatosSeguimiento, ClaveTraduccion> =
+  {
+    NO_AUTENTICADO: 'Inicia sesión para guardar datos de seguimiento.',
+    NO_AUTORIZADO: 'No tienes permiso para acceder a estos datos.',
+    ESQUEMA_NO_DISPONIBLE:
+      'Las tablas de seguimiento aún no están disponibles en Supabase.',
+    DATOS_INVALIDOS: 'Los datos recibidos no tienen un formato válido.',
+    ERROR_RED: 'No se pudo conectar con Supabase. Inténtalo de nuevo.',
+    ERROR_DESCONOCIDO: 'No se pudieron sincronizar los datos de seguimiento.',
+  }
+
+export function claveErrorSeguimiento(
+  error: ErrorDatosSeguimiento | null,
+): ClaveTraduccion | null {
+  return error === null ? null : CLAVES_ERROR_SEGUIMIENTO[error]
 }

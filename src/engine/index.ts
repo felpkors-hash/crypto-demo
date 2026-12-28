@@ -41,3 +41,16 @@ export type {
   ResultadoLiquidacion,
   TipoOrden,
 } from './tipos'
+
+export { proyectarEscenarioCfd } from './proyeccionCfd'
+
+export type {
+  CodigoErrorProyeccionCfd,
+  CostosCalculadosCfd,
+  CostosProyeccionCfd,
+  DireccionProyeccionCfd,
+  EntradaProyeccionCfd,
+  ExposicionNotionalCfd,
+  ProyeccionCfd,
+  ResultadoProyeccionCfd,
+} from './proyeccionCfd-tipos'

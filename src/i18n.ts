@@ -8,26 +8,26 @@ const ES = {
     'EyesFX · Simulación y análisis educativo',
   Inicio: 'Inicio',
   Mercados: 'Mercados',
-  Operar: 'Operar',
+  Operar: 'Simular',
   Historial: 'Historial',
   'Cómo funciona': 'Cómo funciona',
   'Información sobre EyesFX': 'Información sobre EyesFX',
   'Qué es EyesFX': 'Qué es EyesFX',
-  'Una herramienta educativa para simular y analizar mercados. No es un exchange ni un servicio de asesoría.':
-    'Una herramienta educativa para simular y analizar mercados. No es un exchange ni un servicio de asesoría.',
+  'Una herramienta educativa para visualizar una cartera de seguimiento y explorar escenarios hipotéticos con precios de mercado. No es un exchange, intermediario ni servicio de asesoría financiera.':
+    'Una herramienta educativa para visualizar una cartera de seguimiento y explorar escenarios hipotéticos con precios de mercado. No es un exchange, intermediario ni servicio de asesoría financiera.',
   Propósito: 'Propósito',
   'Practica la lectura de precios, comprende riesgos y observa resultados hipotéticos con datos de mercado; no predice ni garantiza resultados.':
     'Practica la lectura de precios, comprende riesgos y observa resultados hipotéticos con datos de mercado; no predice ni garantiza resultados.',
-  'Compra y venta sin apalancamiento: el importe simulado compra una cantidad del activo y las comisiones se reflejan en saldo y resultado.':
-    'Compra y venta sin apalancamiento: el importe simulado compra una cantidad del activo y las comisiones se reflejan en saldo y resultado.',
-  'Abre posiciones Long o Short con margen aislado. El mark price puede liquidar la posición; podrías perder el margen aislado y la comisión de apertura.':
-    'Abre posiciones Long o Short con margen aislado. El mark price puede liquidar la posición; podrías perder el margen aislado y la comisión de apertura.',
+  'En la simulación Spot se representa una compra o venta sin apalancamiento. El saldo, las cantidades y las comisiones se calculan como parte del ejercicio; no se realiza ninguna operación real.':
+    'En la simulación Spot se representa una compra o venta sin apalancamiento. El saldo, las cantidades y las comisiones se calculan como parte del ejercicio; no se realiza ninguna operación real.',
+  'La simulación permite explorar escenarios Long o Short con margen aislado. El mark price puede activar una liquidación simulada. La pérdida máxima que muestra la app se aplica solo dentro del modelo simplificado de esta simulación.':
+    'La simulación permite explorar escenarios Long o Short con margen aislado. El mark price puede activar una liquidación simulada. La pérdida máxima que muestra la app se aplica solo dentro del modelo simplificado de esta simulación.',
   'Qué significa demo': 'Qué significa demo',
-  'Las cotizaciones vienen del mercado, pero el saldo, las operaciones y sus resultados son simulados. No se conectan cuentas ni se envían órdenes a exchanges.':
-    'Las cotizaciones vienen del mercado, pero el saldo, las operaciones y sus resultados son simulados. No se conectan cuentas ni se envían órdenes a exchanges.',
+  'Las cotizaciones vienen del mercado; el saldo, las posiciones y los resultados generados por la simulación son hipotéticos. La cartera de seguimiento muestra datos guardados en la app y no verifica titularidad. No se conectan cuentas ni se envían órdenes a exchanges.':
+    'Las cotizaciones vienen del mercado; el saldo, las posiciones y los resultados generados por la simulación son hipotéticos. La cartera de seguimiento muestra datos guardados en la app y no verifica titularidad. No se conectan cuentas ni se envían órdenes a exchanges.',
   'Qué datos se guardan': 'Qué datos se guardan',
-  'La cartera incluye saldo, activos Spot, posiciones e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y fecha de nacimiento. La preferencia de idioma se guarda en el navegador.':
-    'La cartera incluye saldo, activos Spot, posiciones e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y fecha de nacimiento. La preferencia de idioma se guarda en el navegador.',
+  'La cartera de simulación incluye saldo ficticio, activos Spot, posiciones simuladas e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y la fecha de nacimiento que declaras. La preferencia de idioma se guarda en el navegador.':
+    'La cartera de simulación incluye saldo ficticio, activos Spot, posiciones simuladas e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y la fecha de nacimiento que declaras. La preferencia de idioma se guarda en el navegador.',
   'Navegación principal': 'Navegación principal',
   'Navegación móvil': 'Navegación móvil',
   'Cargando pantalla…': 'Cargando pantalla…',
@@ -55,14 +55,14 @@ const ES = {
   'Mercado cripto · datos públicos de Binance':
     'Mercado cripto · datos públicos de Binance',
   'Precios spot en vivo, cambio de las últimas 24 horas y mark price para las operaciones apalancadas.':
-    'Precios spot en vivo, cambio de las últimas 24 horas y mark price para las operaciones apalancadas.',
+    'Precios spot en vivo, cambio de las últimas 24 horas y mark price para escenarios apalancados simulados.',
   'Precios de activos': 'Precios de activos',
   Activo: 'Activo',
   'Precio spot': 'Precio spot',
   'Cambio 24 h': 'Cambio 24 h',
   'Mark price': 'Mark price',
   'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.':
-    'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.',
+    'Herramienta educativa para visualizar una cartera de seguimiento y explorar escenarios hipotéticos. El saldo y los resultados son simulados; las cotizaciones son de mercado. No ofrece predicciones ni promesas; no usa dinero real, no envía órdenes a exchanges ni brinda asesoría financiera.',
   'Precios de mercado en vivo': 'Precios de mercado en vivo',
   'Seleccionar activo': 'Seleccionar activo',
   'Precio spot:': 'Precio spot:',
@@ -127,7 +127,7 @@ const ES = {
   'Introduce tu correo y tu contraseña.': 'Introduce tu correo y tu contraseña.',
   'Completa nombre, apellido y contacto.': 'Completa nombre, apellido y contacto.',
   'Acepta el aviso de privacidad y simulación para continuar.':
-    'Acepta el aviso de privacidad y simulación para continuar.',
+    'Confirma la declaración de edad y el uso educativo simulado para continuar.',
   'Cuenta creada. Revisa tu correo para confirmarla antes de iniciar sesión.':
     'Cuenta creada. Revisa tu correo para confirmarla antes de iniciar sesión.',
   'Sincronización en la nube': 'Sincronización en la nube',
@@ -148,7 +148,7 @@ const ES = {
   'Mínimo 8 caracteres': 'Mínimo 8 caracteres',
   'Repite tu contraseña': 'Repite tu contraseña',
   'Acepto que se guarden mi nombre, apellido, correo y contacto. La app es una simulación: no maneja dinero ni órdenes reales.':
-    'Acepto que se guarden mi nombre, apellido, correo y contacto. La app es una simulación: no maneja dinero ni órdenes reales.',
+    'Declaro que tengo al menos 18 años y que la fecha de nacimiento que proporciono es correcta. Acepto que se guarden mi nombre, apellido, correo y contacto. Entiendo que EyesFX es una simulación educativa: no maneja dinero ni envía órdenes reales.',
   'Procesando…': 'Procesando…',
   'Entrar a mi cartera': 'Entrar a mi cartera',
   'Mi perfil': 'Mi perfil',
@@ -197,24 +197,24 @@ const ES = {
   'No se pudo sincronizar la cartera con la nube.':
     'No se pudo sincronizar la cartera con la nube.',
   'No se pudo guardar la operación. Revisa tu conexión e inténtalo de nuevo.':
-    'No se pudo guardar la operación. Revisa tu conexión e inténtalo de nuevo.',
-  'Inicia sesión para operar.': 'Inicia sesión para operar.',
+    'No se pudo guardar la simulación. Revisa tu conexión e inténtalo de nuevo.',
+  'Inicia sesión para operar.': 'Inicia sesión para simular.',
   'Espera un momento mientras se carga tu cartera.':
     'Espera un momento mientras se carga tu cartera.',
   'El resultado es incierto. Recarga la cartera antes de volver a operar.':
-    'El resultado es incierto. Recarga la cartera antes de volver a operar.',
+    'El resultado es incierto. Recarga la cartera antes de volver a simular.',
   'Sin conexión con el precio spot. Las operaciones están desactivadas.':
-    'Sin conexión con el precio spot. Las operaciones están desactivadas.',
+    'Sin conexión con el precio spot. La simulación está desactivada.',
   'Sin conexión con el mark price. Las operaciones están desactivadas.':
-    'Sin conexión con el mark price. Las operaciones están desactivadas.',
+    'Sin conexión con el mark price. La simulación está desactivada.',
   'Esperando el precio spot para permitir operaciones.':
-    'Esperando el precio spot para permitir operaciones.',
+    'Esperando el precio spot para habilitar la simulación.',
   'Esperando el mark price para permitir operaciones.':
-    'Esperando el mark price para permitir operaciones.',
+    'Esperando el mark price para habilitar la simulación.',
   'El precio spot lleva más de 10 segundos sin actualizarse. Las operaciones están desactivadas.':
-    'El precio spot lleva más de 10 segundos sin actualizarse. Las operaciones están desactivadas.',
+    'El precio spot lleva más de 10 segundos sin actualizarse. La simulación está desactivada.',
   'El mark price lleva más de 10 segundos sin actualizarse. Las operaciones están desactivadas.':
-    'El mark price lleva más de 10 segundos sin actualizarse. Las operaciones están desactivadas.',
+    'El mark price lleva más de 10 segundos sin actualizarse. La simulación está desactivada.',
   'Saldo insuficiente para cubrir el margen y la comisión de apertura.':
     'Saldo insuficiente para cubrir el margen y la comisión de apertura.',
   'El margen debe ser mayor que 0 USDT.': 'El margen debe ser mayor que 0 USDT.',
@@ -243,9 +243,9 @@ const ES = {
   'Se cerró el {fraccion} de la posición {posicion} a {precio} USDT.':
     'Se cerró el {fraccion} de la posición {posicion} a {precio} USDT.',
   Entendido: 'Entendido',
-  'Abrir posición apalancada': 'Abrir posición apalancada',
+  'Abrir posición apalancada': 'Simular posición apalancada',
   'Opera {simbolo} con margen aislado. La posición se abre con orden de mercado y comisión taker.':
-    'Opera {simbolo} con margen aislado. La posición se abre con orden de mercado y comisión taker.',
+    'Simula un escenario hipotético de {simbolo} con margen aislado, usando precio de referencia de mercado y comisión taker simulada.',
   'Lado de la posición': 'Lado de la posición',
   'Margen en USDT': 'Margen en USDT',
   'Margen aislado que se descuenta del saldo junto con la comisión de apertura. Acepta coma o punto decimal.':
@@ -255,7 +255,7 @@ const ES = {
     'Multiplica el tamaño de la posición y el riesgo del margen.',
   'Aviso de riesgo:': 'Aviso de riesgo:',
   'Con apalancamiento puedes perder todo el margen aislado y la comisión de apertura si el mark price alcanza el precio de liquidación. La liquidación es automática y nunca perderás más que ese margen y esa comisión.':
-    'Con apalancamiento puedes perder todo el margen aislado y la comisión de apertura si el mark price alcanza el precio de liquidación. La liquidación es automática y nunca perderás más que ese margen y esa comisión.',
+    'En el modelo simplificado de esta simulación, si el mark price alcanza el precio de liquidación, el resultado puede incluir la pérdida del margen aislado y la comisión de apertura. Este límite pertenece a este modelo educativo y no describe ni garantiza las condiciones de un producto real.',
   Lado: 'Lado',
   'Precio mark': 'Precio mark',
   'Tamaño de la posición': 'Tamaño de la posición',
@@ -275,7 +275,7 @@ const ES = {
     'Revisa el margen y el apalancamiento para ver la vista previa.',
   'Revisa el margen y el apalancamiento.':
     'Revisa el margen y el apalancamiento.',
-  'Confirmar apertura': 'Confirmar apertura',
+  'Confirmar apertura': 'Confirmar simulación',
   posición: 'posición',
   posiciones: 'posiciones',
   'No hay posiciones abiertas.': 'No hay posiciones abiertas.',
@@ -290,7 +290,7 @@ const ES = {
   'Cantidad restante': 'Cantidad restante',
   Apertura: 'Apertura',
   'Se abrió una posición {posicion} con margen aislado de {margen} USDT.':
-    'Se abrió una posición {posicion} con margen aislado de {margen} USDT.',
+    'Se creó una posición simulada {posicion} con margen aislado de {margen} USDT.',
   'Cierre parcial de': 'Cierre parcial de',
   'Liquidación al intentar cerrar': 'Liquidación al intentar cerrar',
   Posición: 'Posición',
@@ -300,10 +300,10 @@ const ES = {
   Automática: 'Automática',
   'Intento de cierre': 'Intento de cierre',
   'Historial de operaciones apalancadas':
-    'Historial de operaciones apalancadas',
+    'Historial de simulaciones apalancadas',
   operación: 'operación',
   operaciones: 'operaciones',
-  'Aún no hay operaciones apalancadas.': 'Aún no hay operaciones apalancadas.',
+  'Aún no hay operaciones apalancadas.': 'Aún no hay simulaciones apalancadas.',
   'Se liquidará si el mark price alcanza {precio} USDT o menos.':
     'Se liquidará si el mark price alcanza {precio} USDT o menos.',
   'Se liquidará si el mark price alcanza {precio} USDT o más.':
@@ -347,7 +347,7 @@ const ES = {
   'No tienes {activo} para vender.': 'No tienes {activo} para vender.',
   'Revisa la vista previa para vender todo tu {activo}.':
     'Revisa la vista previa para vender todo tu {activo}.',
-  'Comprar {activo}': 'Comprar {activo}',
+  'Comprar {activo}': 'Simular compra de {activo}',
   'Escribe en USDT o {activo} y revisa la conversión al precio spot.':
     'Escribe en USDT o {activo} y revisa la conversión al precio spot.',
   'Monto en USDT': 'Monto en USDT',
@@ -359,8 +359,8 @@ const ES = {
   'Valor de compra': 'Valor de compra',
   Recibes: 'Recibes',
   'Total a pagar': 'Total a pagar',
-  'Confirmar compra': 'Confirmar compra',
-  'Vender {activo}': 'Vender {activo}',
+  'Confirmar compra': 'Confirmar simulación',
+  'Vender {activo}': 'Simular venta de {activo}',
   'Escribe en {activo} o USDT y revisa la conversión al precio spot.':
     'Escribe en {activo} o USDT y revisa la conversión al precio spot.',
   'Importe en USDT': 'Importe en USDT',
@@ -368,7 +368,7 @@ const ES = {
   'Vender todo': 'Vender todo',
   '{activo} vendidos': '{activo} vendidos',
   'Valor de venta': 'Valor de venta',
-  'Confirmar venta': 'Confirmar venta',
+  'Confirmar venta': 'Confirmar simulación',
   'Historial de operaciones Spot': 'Historial de operaciones Spot',
   'Aún no hay operaciones spot.': 'Aún no hay operaciones spot.',
   'Mi cartera BTC': 'Mi cartera BTC',
@@ -388,6 +388,119 @@ const ES = {
   'Secciones de la cartera': 'Secciones de la cartera',
   'No se pudo cargar el historial de velas de Binance.':
     'No se pudo cargar el historial de velas de Binance.',
+  'Cartera declarada': 'Cartera declarada',
+  'Cartera de seguimiento': 'Cartera de seguimiento',
+  'Cantidades y costos declarados por ti; esta vista no acredita titularidad ni custodia.':
+    'Cantidades y costos declarados por ti; esta vista no acredita titularidad ni custodia.',
+  'Datos declarados': 'Datos declarados',
+  'Cargando datos de seguimiento…': 'Cargando datos de seguimiento…',
+  'Inicia sesión para guardar y cargar tu cartera de seguimiento.':
+    'Inicia sesión para guardar y cargar tu cartera de seguimiento.',
+  'Configura Supabase e inicia sesión para sincronizar datos de seguimiento.':
+    'Configura Supabase e inicia sesión para sincronizar datos de seguimiento.',
+  'Inicia sesión para guardar datos de seguimiento.':
+    'Inicia sesión para guardar datos de seguimiento.',
+  'No tienes permiso para acceder a estos datos.':
+    'No tienes permiso para acceder a estos datos.',
+  'Las tablas de seguimiento aún no están disponibles en Supabase.':
+    'Las tablas de seguimiento aún no están disponibles en Supabase.',
+  'Los datos recibidos no tienen un formato válido.':
+    'Los datos recibidos no tienen un formato válido.',
+  'No se pudo conectar con Supabase. Inténtalo de nuevo.':
+    'No se pudo conectar con Supabase. Inténtalo de nuevo.',
+  'No se pudieron sincronizar los datos de seguimiento.':
+    'No se pudieron sincronizar los datos de seguimiento.',
+  'Nombre de la cartera': 'Nombre de la cartera',
+  'Ejemplo: cartera de seguimiento': 'Ejemplo: cartera de seguimiento',
+  'Crear cartera de seguimiento': 'Crear cartera de seguimiento',
+  Cartera: 'Cartera',
+  'Seleccionar cartera': 'Seleccionar cartera',
+  'Valor estimado': 'Valor estimado',
+  'Faltan precios vigentes para {cantidad} activos; el total completo no se calcula.':
+    'Faltan precios vigentes para {cantidad} activos; el total completo no se calcula.',
+  'Añadir activo declarado': 'Añadir activo declarado',
+  'Editar activo declarado': 'Editar activo declarado',
+  'Los cambios se guardan como información declarada por el usuario.':
+    'Los cambios se guardan como información declarada por el usuario.',
+  'Cantidad declarada': 'Cantidad declarada',
+  'Este activo ya está en la cartera; al guardar se actualizarán sus datos declarados.':
+    'Este activo ya está en la cartera; al guardar se actualizarán sus datos declarados.',
+  'La cantidad debe ser mayor que cero y tener hasta 12 decimales.':
+    'La cantidad debe ser mayor que cero y tener hasta 12 decimales.',
+  'El costo declarado debe ser cero o mayor y tener hasta 12 decimales.':
+    'El costo declarado debe ser cero o mayor y tener hasta 12 decimales.',
+  'Costo promedio declarado (opcional)': 'Costo promedio declarado (opcional)',
+  'Guardar activo declarado': 'Guardar activo declarado',
+  Editar: 'Editar',
+  Eliminar: 'Eliminar',
+  'Cancelar edición': 'Cancelar edición',
+  'Aún no declaraste activos en esta cartera.':
+    'Aún no declaraste activos en esta cartera.',
+  'Activos declarados': 'Activos declarados',
+  'Declarado por el usuario': 'Declarado por el usuario',
+  'Fecha de referencia no indicada': 'Fecha de referencia no indicada',
+  'Precio spot de referencia': 'Precio spot de referencia',
+  'Valor de mercado estimado': 'Valor de mercado estimado',
+  'Costo promedio declarado': 'Costo promedio declarado',
+  'Variación hipotética no realizada': 'Variación hipotética no realizada',
+  'Fuente: Binance Spot · sin cotización disponible':
+    'Fuente: Binance Spot · sin cotización disponible',
+  'Fuente: Binance Spot · actualización {hora} · hace {segundos} s':
+    'Fuente: Binance Spot · actualización {hora} · hace {segundos} s',
+  'Simulación educativa': 'Simulación educativa',
+  'Binance Spot': 'Binance Spot',
+  'Escenarios hipotéticos CFD': 'Escenarios hipotéticos CFD',
+  'Explora un resultado condicional con precios y costos que declaras; no es una predicción.':
+    'Explora un resultado condicional con precios y costos que declaras; no es una predicción.',
+  Hipotético: 'Hipotético',
+  'Cargando escenarios…': 'Cargando escenarios…',
+  'Puedes preparar una proyección aquí; inicia sesión para guardar y cargar escenarios.':
+    'Puedes preparar una proyección aquí; inicia sesión para guardar y cargar escenarios.',
+  'Configura Supabase e inicia sesión para guardar escenarios hipotéticos.':
+    'Configura Supabase e inicia sesión para guardar escenarios hipotéticos.',
+  'Nombre del escenario': 'Nombre del escenario',
+  'Activo de referencia': 'Activo de referencia',
+  'Dirección hipotética': 'Dirección hipotética',
+  Dirección: 'Dirección',
+  'Precio de referencia de Binance Spot no disponible o desactualizado.':
+    'Precio de referencia de Binance Spot no disponible o desactualizado.',
+  'Referencia Binance Spot: {precio} USDT · actualizada {hora}':
+    'Referencia Binance Spot: {precio} USDT · actualizada {hora}',
+  'Precio de salida hipotético (USDT)': 'Precio de salida hipotético (USDT)',
+  'Margen simulado (USDT)': 'Margen simulado (USDT)',
+  'Apalancamiento hipotético (1x a 100x)': 'Apalancamiento hipotético (1x a 100x)',
+  'Horizonte hipotético (horas)': 'Horizonte hipotético (horas)',
+  'Costos declarados del modelo (%)': 'Costos declarados del modelo (%)',
+  'Comisión de apertura (%)': 'Comisión de apertura (%)',
+  'Comisión de cierre (%)': 'Comisión de cierre (%)',
+  'Financiación diaria (%)': 'Financiación diaria (%)',
+  'Estos porcentajes son supuestos de esta simulación, no tarifas de un proveedor.':
+    'Estos porcentajes son supuestos de esta simulación, no tarifas de un proveedor.',
+  'Completa valores válidos y espera una cotización vigente para ver el escenario.':
+    'Completa valores válidos y espera una cotización vigente para ver el escenario.',
+  'Resultado hipotético': 'Resultado hipotético',
+  'No es una predicción': 'No es una predicción',
+  'Exposición teórica': 'Exposición teórica',
+  'PnL bruto condicional': 'PnL bruto condicional',
+  'Costos declarados': 'Costos declarados',
+  'PnL neto hipotético': 'PnL neto hipotético',
+  'Capital final hipotético': 'Capital final hipotético',
+  'Retorno hipotético sobre margen': 'Retorno hipotético sobre margen',
+  'Cálculo lineal con tus entradas; no incorpora liquidación ni costos distintos de los mostrados.':
+    'Cálculo lineal con tus entradas; no incorpora liquidación ni costos distintos de los mostrados.',
+  'Guardar escenario hipotético': 'Guardar escenario hipotético',
+  'Escenarios guardados': 'Escenarios guardados',
+  'Entradas guardadas; resultados recalculados':
+    'Entradas guardadas; resultados recalculados',
+  'Todavía no guardaste escenarios.': 'Todavía no guardaste escenarios.',
+  'Referencia guardada: {precio} {moneda} · fuente {fuente} · hora {hora}':
+    'Referencia guardada: {precio} {moneda} · fuente {fuente} · hora {hora}',
+  'No hay una versión compatible del modelo para recalcular este escenario.':
+    'No hay una versión compatible del modelo para recalcular este escenario.',
+  'Ejemplo: BTC a precio hipotético': 'Ejemplo: BTC a precio hipotético',
+  'Simulación existente': 'Simulación existente',
+  'Esta cartera conserva el saldo y las operaciones simuladas de la app.':
+    'Esta cartera conserva el saldo y las operaciones simuladas de la app.',
 } as const
 
 const PT_BR: Record<keyof typeof ES, string> = {
@@ -398,26 +511,26 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'EyesFX · Simulação e análise educativa',
   Inicio: 'Início',
   Mercados: 'Mercados',
-  Operar: 'Negociar',
+  Operar: 'Simular',
   Historial: 'Histórico',
   'Cómo funciona': 'Como funciona',
   'Información sobre EyesFX': 'Informações sobre a EyesFX',
   'Qué es EyesFX': 'O que é EyesFX',
-  'Una herramienta educativa para simular y analizar mercados. No es un exchange ni un servicio de asesoría.':
-    'Uma ferramenta educativa para simular e analisar mercados. Não é uma exchange nem um serviço de consultoria.',
+  'Una herramienta educativa para visualizar una cartera de seguimiento y explorar escenarios hipotéticos con precios de mercado. No es un exchange, intermediario ni servicio de asesoría financiera.':
+    'Uma ferramenta educativa para visualizar uma carteira de acompanhamento e explorar cenários hipotéticos com cotações de mercado. Não é uma corretora nem intermedeia operações, e não presta consultoria financeira.',
   Propósito: 'Propósito',
   'Practica la lectura de precios, comprende riesgos y observa resultados hipotéticos con datos de mercado; no predice ni garantiza resultados.':
     'Pratique a leitura de preços, compreenda os riscos e observe resultados hipotéticos com dados de mercado; não prevê nem garante resultados.',
-  'Compra y venta sin apalancamiento: el importe simulado compra una cantidad del activo y las comisiones se reflejan en saldo y resultado.':
-    'Compra e venda sem alavancagem: o valor simulado compra uma quantidade do ativo, e as taxas aparecem no saldo e no resultado.',
-  'Abre posiciones Long o Short con margen aislado. El mark price puede liquidar la posición; podrías perder el margen aislado y la comisión de apertura.':
-    'Abra posições Long ou Short com margem isolada. O mark price pode liquidar a posição; você pode perder a margem isolada e a taxa de abertura.',
+  'En la simulación Spot se representa una compra o venta sin apalancamiento. El saldo, las cantidades y las comisiones se calculan como parte del ejercicio; no se realiza ninguna operación real.':
+    'Na simulação Spot, uma compra ou venda sem alavancagem é representada. O saldo, as quantidades e as taxas são calculados como parte do exercício; nenhuma operação real é realizada.',
+  'La simulación permite explorar escenarios Long o Short con margen aislado. El mark price puede activar una liquidación simulada. La pérdida máxima que muestra la app se aplica solo dentro del modelo simplificado de esta simulación.':
+    'A simulação permite explorar cenários Long ou Short com margem isolada. O mark price pode acionar uma liquidação simulada. A perda máxima exibida pelo app se aplica apenas ao modelo simplificado desta simulação.',
   'Qué significa demo': 'O que significa demo',
-  'Las cotizaciones vienen del mercado, pero el saldo, las operaciones y sus resultados son simulados. No se conectan cuentas ni se envían órdenes a exchanges.':
-    'As cotações vêm do mercado, mas o saldo, as operações e seus resultados são simulados. Nenhuma conta é conectada nem ordens são enviadas a exchanges.',
+  'Las cotizaciones vienen del mercado; el saldo, las posiciones y los resultados generados por la simulación son hipotéticos. La cartera de seguimiento muestra datos guardados en la app y no verifica titularidad. No se conectan cuentas ni se envían órdenes a exchanges.':
+    'As cotações vêm do mercado; o saldo, as posições e os resultados gerados pela simulação são hipotéticos. A carteira de acompanhamento exibe dados salvos no app e não verifica titularidade. Nenhuma conta é conectada nem ordens são enviadas a exchanges.',
   'Qué datos se guardan': 'Quais dados são armazenados',
-  'La cartera incluye saldo, activos Spot, posiciones e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y fecha de nacimiento. La preferencia de idioma se guarda en el navegador.':
-    'A carteira inclui saldo, ativos Spot, posições e histórico; fica armazenada no navegador e, ao entrar na conta, é sincronizada com o Supabase. Ao se cadastrar, o Supabase Auth gerencia o e-mail e a senha, e o perfil inclui nome, sobrenome, contato e data de nascimento. A preferência de idioma fica salva no navegador.',
+  'La cartera de simulación incluye saldo ficticio, activos Spot, posiciones simuladas e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y la fecha de nacimiento que declaras. La preferencia de idioma se guarda en el navegador.':
+    'A carteira de simulação inclui saldo fictício, ativos Spot, posições simuladas e histórico; fica armazenada no navegador e, ao entrar na conta, é sincronizada com o Supabase. Ao se cadastrar, o Supabase Auth gerencia o e-mail e a senha, e o perfil inclui nome, sobrenome, contato e a data de nascimento declarada por você. A preferência de idioma fica salva no navegador.',
   'Navegación principal': 'Navegação principal',
   'Navegación móvil': 'Navegação móvel',
   'Cargando pantalla…': 'Carregando tela…',
@@ -445,14 +558,14 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Mercado cripto · datos públicos de Binance':
     'Mercado cripto · dados públicos da Binance',
   'Precios spot en vivo, cambio de las últimas 24 horas y mark price para las operaciones apalancadas.':
-    'Preços spot em tempo real, variação das últimas 24 horas e mark price para operações alavancadas.',
+    'Preços spot em tempo real, variação das últimas 24 horas e mark price para cenários alavancados simulados.',
   'Precios de activos': 'Preços dos ativos',
   Activo: 'Ativo',
   'Precio spot': 'Preço spot',
   'Cambio 24 h': 'Variação 24 h',
   'Mark price': 'Mark price',
   'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.':
-    'Ferramenta educativa de simulação e análise. O saldo e as operações são fictícios; as cotações são de mercado. Não oferece previsões nem promessas e não opera com dinheiro real nem envia ordens a exchanges.',
+    'Ferramenta educativa para visualizar uma carteira de acompanhamento e explorar cenários hipotéticos. O saldo e os resultados são simulados; as cotações são de mercado. Não oferece previsões nem promessas; não usa dinheiro real, não envia ordens a exchanges nem presta consultoria financeira.',
   'Precios de mercado en vivo': 'Preços de mercado em tempo real',
   'Seleccionar activo': 'Selecionar ativo',
   'Precio spot:': 'Preço spot:',
@@ -516,7 +629,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Introduce tu correo y tu contraseña.': 'Informe seu e-mail e sua senha.',
   'Completa nombre, apellido y contacto.': 'Preencha nome, sobrenome e contato.',
   'Acepta el aviso de privacidad y simulación para continuar.':
-    'Aceite o aviso de privacidade e simulação para continuar.',
+    'Confirme a declaração de idade e o uso educativo simulado para continuar.',
   'Cuenta creada. Revisa tu correo para confirmarla antes de iniciar sesión.':
     'Conta criada. Verifique seu e-mail para confirmá-la antes de entrar.',
   'Sincronización en la nube': 'Sincronização na nuvem',
@@ -537,7 +650,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Mínimo 8 caracteres': 'Mínimo de 8 caracteres',
   'Repite tu contraseña': 'Digite sua senha novamente',
   'Acepto que se guarden mi nombre, apellido, correo y contacto. La app es una simulación: no maneja dinero ni órdenes reales.':
-    'Concordo que meu nome, sobrenome, e-mail e contato sejam armazenados. O app é uma simulação: não movimenta dinheiro nem envia ordens reais.',
+    'Declaro que tenho pelo menos 18 anos e que a data de nascimento informada é correta. Concordo com o armazenamento do meu nome, sobrenome, e-mail e contato. Entendo que o EyesFX é uma simulação educativa: não movimenta dinheiro nem envia ordens reais.',
   'Procesando…': 'Processando…',
   'Entrar a mi cartera': 'Acessar minha carteira',
   'Mi perfil': 'Meu perfil',
@@ -587,23 +700,23 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'Não foi possível sincronizar a carteira com a nuvem.',
   'No se pudo guardar la operación. Revisa tu conexión e inténtalo de nuevo.':
     'Não foi possível salvar a operação. Verifique sua conexão e tente novamente.',
-  'Inicia sesión para operar.': 'Entre para negociar.',
+  'Inicia sesión para operar.': 'Entre para simular.',
   'Espera un momento mientras se carga tu cartera.':
     'Aguarde enquanto sua carteira é carregada.',
   'El resultado es incierto. Recarga la cartera antes de volver a operar.':
-    'O resultado é incerto. Recarregue a carteira antes de negociar novamente.',
+    'O resultado é incerto. Recarregue a carteira antes de simular novamente.',
   'Sin conexión con el precio spot. Las operaciones están desactivadas.':
-    'Sem conexão com o preço spot. As operações estão desativadas.',
+    'Sem conexão com o preço spot. A simulação está desativada.',
   'Sin conexión con el mark price. Las operaciones están desactivadas.':
-    'Sem conexão com o mark price. As operações estão desativadas.',
+    'Sem conexão com o mark price. A simulação está desativada.',
   'Esperando el precio spot para permitir operaciones.':
-    'Aguardando o preço spot para liberar as negociações.',
+    'Aguardando o preço spot para habilitar a simulação.',
   'Esperando el mark price para permitir operaciones.':
-    'Aguardando o mark price para liberar as negociações.',
+    'Aguardando o mark price para habilitar a simulação.',
   'El precio spot lleva más de 10 segundos sin actualizarse. Las operaciones están desactivadas.':
-    'O preço spot está sem atualização há mais de 10 segundos. As operações estão desativadas.',
+    'O preço spot está sem atualização há mais de 10 segundos. A simulação está desativada.',
   'El mark price lleva más de 10 segundos sin actualizarse. Las operaciones están desactivadas.':
-    'O mark price está sem atualização há mais de 10 segundos. As operações estão desativadas.',
+    'O mark price está sem atualização há mais de 10 segundos. A simulação está desativada.',
   'Saldo insuficiente para cubrir el margen y la comisión de apertura.':
     'Saldo insuficiente para cobrir a margem e a taxa de abertura.',
   'El margen debe ser mayor que 0 USDT.': 'A margem deve ser maior que 0 USDT.',
@@ -632,9 +745,9 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Se cerró el {fraccion} de la posición {posicion} a {precio} USDT.':
     'Fechamento de {fraccion} da posição {posicion} a {precio} USDT.',
   Entendido: 'Entendi',
-  'Abrir posición apalancada': 'Abrir posição alavancada',
+  'Abrir posición apalancada': 'Simular posição alavancada',
   'Opera {simbolo} con margen aislado. La posición se abre con orden de mercado y comisión taker.':
-    'Negocie {simbolo} com margem isolada. A posição é aberta a mercado com taxa taker.',
+    'Simule um cenário hipotético de {simbolo} com margem isolada, usando preço de referência de mercado e taxa taker simulada.',
   'Lado de la posición': 'Direção da posição',
   'Margen en USDT': 'Margem em USDT',
   'Margen aislado que se descuenta del saldo junto con la comisión de apertura. Acepta coma o punto decimal.':
@@ -644,7 +757,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'Multiplica o tamanho da posição e o risco da margem.',
   'Aviso de riesgo:': 'Aviso de risco:',
   'Con apalancamiento puedes perder todo el margen aislado y la comisión de apertura si el mark price alcanza el precio de liquidación. La liquidación es automática y nunca perderás más que ese margen y esa comisión.':
-    'Com alavancagem, você pode perder toda a margem isolada e a taxa de abertura se o mark price atingir o preço de liquidação. A liquidação é automática e você nunca perderá mais do que essa margem e essa taxa.',
+    'No modelo simplificado desta simulação, se o mark price atingir o preço de liquidação, o resultado pode incluir a perda da margem isolada e da taxa de abertura. Esse limite pertence a este modelo educativo e não descreve nem garante as condições de um produto real.',
   Lado: 'Direção',
   'Precio mark': 'Preço mark',
   'Tamaño de la posición': 'Tamanho da posição',
@@ -664,7 +777,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'Confira a margem e a alavancagem para ver a prévia.',
   'Revisa el margen y el apalancamiento.':
     'Confira a margem e a alavancagem.',
-  'Confirmar apertura': 'Confirmar abertura',
+  'Confirmar apertura': 'Confirmar simulação',
   posición: 'posição',
   posiciones: 'posições',
   'No hay posiciones abiertas.': 'Não há posições abertas.',
@@ -679,7 +792,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Cantidad restante': 'Quantidade restante',
   Apertura: 'Abertura',
   'Se abrió una posición {posicion} con margen aislado de {margen} USDT.':
-    'Uma posição {posicion} foi aberta com margem isolada de {margen} USDT.',
+    'Foi criada uma posição simulada {posicion} com margem isolada de {margen} USDT.',
   'Cierre parcial de': 'Fechamento parcial de',
   'Liquidación automática': 'Liquidação automática',
   'Liquidación al intentar cerrar': 'Liquidação ao tentar fechar',
@@ -689,10 +802,10 @@ const PT_BR: Record<keyof typeof ES, string> = {
   Origen: 'Origem',
   Automática: 'Automática',
   'Intento de cierre': 'Tentativa de fechamento',
-  'Historial de operaciones apalancadas': 'Histórico de operações alavancadas',
+  'Historial de operaciones apalancadas': 'Histórico de simulações alavancadas',
   operación: 'operação',
   operaciones: 'operações',
-  'Aún no hay operaciones apalancadas.': 'Ainda não há operações alavancadas.',
+  'Aún no hay operaciones apalancadas.': 'Ainda não há simulações alavancadas.',
   'Se liquidará si el mark price alcanza {precio} USDT o menos.':
     'Será liquidada se o mark price atingir {precio} USDT ou menos.',
   'Se liquidará si el mark price alcanza {precio} USDT o más.':
@@ -736,7 +849,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'No tienes {activo} para vender.': 'Você não tem {activo} para vender.',
   'Revisa la vista previa para vender todo tu {activo}.':
     'Confira a prévia para vender todo o seu {activo}.',
-  'Comprar {activo}': 'Comprar {activo}',
+  'Comprar {activo}': 'Simular compra de {activo}',
   'Escribe en USDT o {activo} y revisa la conversión al precio spot.':
     'Informe o valor em USDT ou {activo} e confira a conversão pelo preço spot.',
   'Monto en USDT': 'Valor em USDT',
@@ -748,8 +861,8 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Valor de compra': 'Valor da compra',
   Recibes: 'Você recebe',
   'Total a pagar': 'Total a pagar',
-  'Confirmar compra': 'Confirmar compra',
-  'Vender {activo}': 'Vender {activo}',
+  'Confirmar compra': 'Confirmar simulação',
+  'Vender {activo}': 'Simular venda de {activo}',
   'Escribe en {activo} o USDT y revisa la conversión al precio spot.':
     'Informe o valor em {activo} ou USDT e confira a conversão pelo preço spot.',
   'Importe en USDT': 'Valor em USDT',
@@ -757,7 +870,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Vender todo': 'Vender tudo',
   '{activo} vendidos': '{activo} vendidos',
   'Valor de venta': 'Valor da venda',
-  'Confirmar venta': 'Confirmar venda',
+  'Confirmar venta': 'Confirmar simulação',
   'Historial de operaciones Spot': 'Histórico de operações Spot',
   'Aún no hay operaciones spot.': 'Ainda não há operações spot.',
   'Mi cartera BTC': 'Minha carteira BTC',
@@ -777,6 +890,119 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Secciones de la cartera': 'Seções da carteira',
   'No se pudo cargar el historial de velas de Binance.':
     'Não foi possível carregar o histórico de candles da Binance.',
+  'Cartera declarada': 'Carteira declarada',
+  'Cartera de seguimiento': 'Carteira de acompanhamento',
+  'Cantidades y costos declarados por ti; esta vista no acredita titularidad ni custodia.':
+    'Quantidades e custos declarados por você; esta visualização não comprova titularidade nem custódia.',
+  'Datos declarados': 'Dados declarados',
+  'Cargando datos de seguimiento…': 'Carregando dados de acompanhamento…',
+  'Inicia sesión para guardar y cargar tu cartera de seguimiento.':
+    'Entre para salvar e carregar sua carteira de acompanhamento.',
+  'Configura Supabase e inicia sesión para sincronizar datos de seguimiento.':
+    'Configure o Supabase e entre para sincronizar os dados de acompanhamento.',
+  'Inicia sesión para guardar datos de seguimiento.':
+    'Entre para salvar os dados de acompanhamento.',
+  'No tienes permiso para acceder a estos datos.':
+    'Você não tem permissão para acessar estes dados.',
+  'Las tablas de seguimiento aún no están disponibles en Supabase.':
+    'As tabelas de acompanhamento ainda não estão disponíveis no Supabase.',
+  'Los datos recibidos no tienen un formato válido.':
+    'Os dados recebidos não têm um formato válido.',
+  'No se pudo conectar con Supabase. Inténtalo de nuevo.':
+    'Não foi possível conectar ao Supabase. Tente novamente.',
+  'No se pudieron sincronizar los datos de seguimiento.':
+    'Não foi possível sincronizar os dados de acompanhamento.',
+  'Nombre de la cartera': 'Nome da carteira',
+  'Ejemplo: cartera de seguimiento': 'Exemplo: carteira de acompanhamento',
+  'Crear cartera de seguimiento': 'Criar carteira de acompanhamento',
+  Cartera: 'Carteira',
+  'Seleccionar cartera': 'Selecionar carteira',
+  'Valor estimado': 'Valor estimado',
+  'Faltan precios vigentes para {cantidad} activos; el total completo no se calcula.':
+    'Faltam preços atuais para {cantidad} ativos; o valor total não será calculado.',
+  'Añadir activo declarado': 'Adicionar ativo declarado',
+  'Editar activo declarado': 'Editar ativo declarado',
+  'Los cambios se guardan como información declarada por el usuario.':
+    'As alterações são salvas como informações declaradas pelo usuário.',
+  'Cantidad declarada': 'Quantidade declarada',
+  'Este activo ya está en la cartera; al guardar se actualizarán sus datos declarados.':
+    'Este ativo já está na carteira; ao salvar, os dados declarados serão atualizados.',
+  'La cantidad debe ser mayor que cero y tener hasta 12 decimales.':
+    'A quantidade deve ser maior que zero e ter até 12 casas decimais.',
+  'El costo declarado debe ser cero o mayor y tener hasta 12 decimales.':
+    'O custo declarado deve ser zero ou maior e ter até 12 casas decimais.',
+  'Costo promedio declarado (opcional)': 'Custo médio declarado (opcional)',
+  'Guardar activo declarado': 'Salvar ativo declarado',
+  Editar: 'Editar',
+  Eliminar: 'Excluir',
+  'Cancelar edición': 'Cancelar edição',
+  'Aún no declaraste activos en esta cartera.':
+    'Você ainda não declarou ativos nesta carteira.',
+  'Activos declarados': 'Ativos declarados',
+  'Declarado por el usuario': 'Declarado pelo usuário',
+  'Fecha de referencia no indicada': 'Data de referência não informada',
+  'Precio spot de referencia': 'Preço spot de referência',
+  'Valor de mercado estimado': 'Valor de mercado estimado',
+  'Costo promedio declarado': 'Custo médio declarado',
+  'Variación hipotética no realizada': 'Variação hipotética não realizada',
+  'Fuente: Binance Spot · sin cotización disponible':
+    'Fonte: Binance Spot · sem cotação disponível',
+  'Fuente: Binance Spot · actualización {hora} · hace {segundos} s':
+    'Fonte: Binance Spot · atualização {hora} · há {segundos} s',
+  'Simulación educativa': 'Simulação educativa',
+  'Binance Spot': 'Binance Spot',
+  'Escenarios hipotéticos CFD': 'Cenários hipotéticos de CFD',
+  'Explora un resultado condicional con precios y costos que declaras; no es una predicción.':
+    'Explore um resultado condicional com preços e custos declarados por você; não é uma previsão.',
+  Hipotético: 'Hipotético',
+  'Cargando escenarios…': 'Carregando cenários…',
+  'Puedes preparar una proyección aquí; inicia sesión para guardar y cargar escenarios.':
+    'Você pode preparar uma projeção aqui; entre para salvar e carregar cenários.',
+  'Configura Supabase e inicia sesión para guardar escenarios hipotéticos.':
+    'Configure o Supabase e entre para salvar cenários hipotéticos.',
+  'Nombre del escenario': 'Nome do cenário',
+  'Activo de referencia': 'Ativo de referência',
+  'Dirección hipotética': 'Direção hipotética',
+  Dirección: 'Direção',
+  'Precio de referencia de Binance Spot no disponible o desactualizado.':
+    'Preço de referência da Binance Spot indisponível ou desatualizado.',
+  'Referencia Binance Spot: {precio} USDT · actualizada {hora}':
+    'Referência Binance Spot: {precio} USDT · atualizada {hora}',
+  'Precio de salida hipotético (USDT)': 'Preço de saída hipotético (USDT)',
+  'Margen simulado (USDT)': 'Margem simulada (USDT)',
+  'Apalancamiento hipotético (1x a 100x)': 'Alavancagem hipotética (1x a 100x)',
+  'Horizonte hipotético (horas)': 'Horizonte hipotético (horas)',
+  'Costos declarados del modelo (%)': 'Custos declarados do modelo (%)',
+  'Comisión de apertura (%)': 'Taxa de abertura (%)',
+  'Comisión de cierre (%)': 'Taxa de fechamento (%)',
+  'Financiación diaria (%)': 'Financiamento diário (%)',
+  'Estos porcentajes son supuestos de esta simulación, no tarifas de un proveedor.':
+    'Estas porcentagens são premissas desta simulação, não tarifas de um provedor.',
+  'Completa valores válidos y espera una cotización vigente para ver el escenario.':
+    'Informe valores válidos e aguarde uma cotação atual para visualizar o cenário.',
+  'Resultado hipotético': 'Resultado hipotético',
+  'No es una predicción': 'Não é uma previsão',
+  'Exposición teórica': 'Exposição teórica',
+  'PnL bruto condicional': 'PnL bruto condicional',
+  'Costos declarados': 'Custos declarados',
+  'PnL neto hipotético': 'PnL líquido hipotético',
+  'Capital final hipotético': 'Capital final hipotético',
+  'Retorno hipotético sobre margen': 'Retorno hipotético sobre a margem',
+  'Cálculo lineal con tus entradas; no incorpora liquidación ni costos distintos de los mostrados.':
+    'Cálculo linear com seus dados; não inclui liquidação nem custos diferentes dos exibidos.',
+  'Guardar escenario hipotético': 'Salvar cenário hipotético',
+  'Escenarios guardados': 'Cenários salvos',
+  'Entradas guardadas; resultados recalculados':
+    'Entradas salvas; resultados recalculados',
+  'Todavía no guardaste escenarios.': 'Você ainda não salvou cenários.',
+  'Referencia guardada: {precio} {moneda} · fuente {fuente} · hora {hora}':
+    'Referência salva: {precio} {moneda} · fonte {fuente} · horário {hora}',
+  'No hay una versión compatible del modelo para recalcular este escenario.':
+    'Não há uma versão compatível do modelo para recalcular este cenário.',
+  'Ejemplo: BTC a precio hipotético': 'Exemplo: BTC a um preço hipotético',
+  'Simulación existente': 'Simulação existente',
+  'Esta cartera conserva el saldo y las operaciones simuladas de la app.':
+    'Esta carteira mantém o saldo e as operações simuladas do app.',
 }
 
 export type ClaveTraduccion = keyof typeof ES
