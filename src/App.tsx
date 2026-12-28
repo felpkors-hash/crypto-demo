@@ -1,5 +1,8 @@
-import { lazy, Suspense, useState } from 'react'
-import type { SimboloActivo } from './data/activos'
+import { lazy, Suspense, useEffect } from 'react'
+import type { ReactNode } from 'react'
+import { useAuthApp } from './data/contextoAuth'
+import { useCarteraOpcional } from './data/contextoCartera'
+import { AccesoRequerido } from './ui/AccesoRequerido'
 import { AvisoSincronizacion } from './ui/AvisoSincronizacion'
 import { DialogoMigracion } from './ui/DialogoMigracion'
 import { PanelAcceso } from './ui/PanelAcceso'
@@ -7,146 +10,268 @@ import { ProveedorCartera } from './ui/ProveedorCartera'
 import { ErrorBoundary } from './ui/ErrorBoundary'
 import { useIdioma } from './ui/contextoIdioma'
 import { SelectorIdioma } from './ui/SelectorIdioma'
+import { ContextoNavegacion } from './ui/contextoNavegacion'
+import { Enlace } from './ui/navegacion'
+import { useRuta } from './ui/useRuta'
+import { esRutaPrivada } from './ui/rutas'
+import type { Ruta } from './ui/rutas'
 import type { ClaveTraduccion } from './i18n'
-import './ui/PanelCartera.css'
-import './ui/Aplicacion.css'
+import './estilos/componentes.css'
 
-const Historial = lazy(() =>
-  import('./ui/Historial').then((modulo) => ({ default: modulo.Historial })),
+const PantallaMercado = lazy(() =>
+  import('./ui/PantallaMercado').then((modulo) => ({
+    default: modulo.PantallaMercado,
+  })),
+)
+const DetalleMercado = lazy(() =>
+  import('./ui/DetalleMercado').then((modulo) => ({
+    default: modulo.DetalleMercado,
+  })),
+)
+const Operar = lazy(() =>
+  import('./ui/Operar').then((modulo) => ({ default: modulo.Operar })),
+)
+const PantallaCartera = lazy(() =>
+  import('./ui/PantallaCartera').then((modulo) => ({
+    default: modulo.PantallaCartera,
+  })),
+)
+const PantallaHerramientas = lazy(() =>
+  import('./ui/PantallaHerramientas').then((modulo) => ({
+    default: modulo.PantallaHerramientas,
+  })),
 )
 const ComoFunciona = lazy(() =>
   import('./ui/ComoFunciona').then((modulo) => ({
     default: modulo.ComoFunciona,
   })),
 )
-const Inicio = lazy(() =>
-  import('./ui/Inicio').then((modulo) => ({ default: modulo.Inicio })),
+const PantallaPrivacidad = lazy(() =>
+  import('./ui/PantallaPrivacidad').then((modulo) => ({
+    default: modulo.PantallaPrivacidad,
+  })),
 )
-const Operar = lazy(() =>
-  import('./ui/Operar').then((modulo) => ({ default: modulo.Operar })),
+const PantallaTerminos = lazy(() =>
+  import('./ui/PantallaTerminos').then((modulo) => ({
+    default: modulo.PantallaTerminos,
+  })),
 )
-const PantallaMercado = lazy(() =>
-  import('./ui/PantallaMercado').then((modulo) => ({
-    default: modulo.PantallaMercado,
+const PantallaNoEncontrada = lazy(() =>
+  import('./ui/PantallaNoEncontrada').then((modulo) => ({
+    default: modulo.PantallaNoEncontrada,
   })),
 )
 
-type Pantalla =
-  | 'inicio'
-  | 'mercados'
-  | 'operar'
-  | 'historial'
-  | 'como-funciona'
+type DestinoNav = 'mercados' | 'operar' | 'cartera' | 'herramientas'
 
-const PANTALLAS: readonly { id: Pantalla; etiqueta: ClaveTraduccion }[] = [
-  { id: 'inicio', etiqueta: 'Inicio' },
-  { id: 'mercados', etiqueta: 'Mercados' },
-  { id: 'operar', etiqueta: 'Operar' },
-  { id: 'historial', etiqueta: 'Historial' },
-  { id: 'como-funciona', etiqueta: 'Cómo funciona' },
+const NAVEGACION: readonly {
+  id: DestinoNav
+  etiqueta: ClaveTraduccion
+  ruta: Ruta
+}[] = [
+  { id: 'mercados', etiqueta: 'Mercados', ruta: { nombre: 'mercados' } },
+  { id: 'operar', etiqueta: 'Operar', ruta: { nombre: 'operar' } },
+  {
+    id: 'cartera',
+    etiqueta: 'Cartera',
+    ruta: { nombre: 'cartera', seccion: 'resumen' },
+  },
+  { id: 'herramientas', etiqueta: 'Herramientas', ruta: { nombre: 'herramientas' } },
 ]
 
-function App() {
-  const [pantalla, setPantalla] = useState<Pantalla>('inicio')
-  const [simbolo, setSimbolo] = useState<SimboloActivo>('BTCUSDT')
+function esDestinoActivo(destino: DestinoNav, ruta: Ruta): boolean {
+  switch (destino) {
+    case 'mercados':
+      return ruta.nombre === 'mercados' || ruta.nombre === 'mercado'
+    case 'operar':
+      return ruta.nombre === 'operar'
+    case 'cartera':
+      return ruta.nombre === 'cartera'
+    case 'herramientas':
+      return ruta.nombre === 'herramientas'
+  }
+}
+
+function tituloDeRuta(ruta: Ruta, t: (clave: ClaveTraduccion) => string): string {
+  switch (ruta.nombre) {
+    case 'mercados':
+    case 'mercado':
+      return t('Mercados')
+    case 'operar':
+      return t('Operar')
+    case 'cartera':
+      return t('Cartera')
+    case 'herramientas':
+      return t('Herramientas')
+    case 'informacion':
+      return t('Cómo funciona')
+    case 'privacidad':
+      return t('Política de privacidad')
+    case 'terminos':
+      return t('Términos de uso')
+    case 'no-encontrada':
+      return t('Página no encontrada')
+  }
+}
+
+function RutaPrivada({
+  ruta,
+  children,
+}: {
+  ruta: Ruta
+  children: ReactNode
+}) {
+  const auth = useAuthApp()
+  const cartera = useCarteraOpcional()
   const { t } = useIdioma()
+
+  if (esRutaPrivada(ruta) && cartera === null) {
+    if (auth.cargando) {
+      return (
+        <main className="app-content">
+          <p className="screen-status" role="status">
+            {t('Comprobando tu sesión…')}
+          </p>
+        </main>
+      )
+    }
+    return <AccesoRequerido />
+  }
+
+  return <>{children}</>
+}
+
+function ContenidoRuta({ ruta }: { ruta: Ruta }) {
+  switch (ruta.nombre) {
+    case 'mercados':
+      return <PantallaMercado />
+    case 'mercado':
+      return <DetalleMercado simbolo={ruta.simbolo} />
+    case 'operar':
+      return <Operar simbolo={ruta.simbolo ?? 'BTCUSDT'} />
+    case 'cartera':
+      return (
+        <RutaPrivada ruta={ruta}>
+          <PantallaCartera seccion={ruta.seccion} />
+        </RutaPrivada>
+      )
+    case 'herramientas':
+      return <PantallaHerramientas />
+    case 'informacion':
+      return <ComoFunciona />
+    case 'privacidad':
+      return <PantallaPrivacidad />
+    case 'terminos':
+      return <PantallaTerminos />
+    case 'no-encontrada':
+      return <PantallaNoEncontrada />
+  }
+}
+
+function App() {
+  const { ruta, navegar } = useRuta()
+  const { t } = useIdioma()
+
+  useEffect(() => {
+    document.title = `${tituloDeRuta(ruta, t)} · EyesFX`
+  }, [ruta, t])
 
   return (
     <ErrorBoundary>
-      <ProveedorCartera>
-        <div className="app-shell">
-          <header className="app-topbar">
-            <a
-              className="app-brand"
-              href="#inicio"
-              onClick={(event) => {
-                event.preventDefault()
-                setPantalla('inicio')
-              }}
-            >
-              <span className="app-brand__mark">E</span>
-              <span className="app-brand__accent">EyesFX</span>
-            </a>
-            <nav className="app-navigation" aria-label={t('Navegación principal')}>
-              {PANTALLAS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={
-                    pantalla === item.id
-                      ? 'app-navigation__link is-active'
-                      : 'app-navigation__link'
-                  }
-                  aria-current={pantalla === item.id ? 'page' : undefined}
-                  onClick={() => setPantalla(item.id)}
-                >
-                  {t(item.etiqueta)}
-                </button>
-              ))}
-            </nav>
-            <SelectorIdioma />
-            <PanelAcceso />
-          </header>
-          <aside className="demo-notice" role="note">
-            {t(
-              'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.',
-            )}
-          </aside>
-          <AvisoSincronizacion />
-          <Suspense
-            fallback={
-              <main className="app-content" role="status">
-                {t('Cargando pantalla…')}
-              </main>
-            }
-          >
-            {pantalla === 'inicio' && (
-              <Inicio
-                onIrMercados={() => setPantalla('mercados')}
-                onOperar={(activo) => {
-                  setSimbolo(activo)
-                  setPantalla('operar')
-                }}
-              />
-            )}
-            {pantalla === 'mercados' && (
-              <PantallaMercado
-                onOperar={(activo) => {
-                  setSimbolo(activo)
-                  setPantalla('operar')
-                }}
-              />
-            )}
-            {pantalla === 'operar' && (
-              <Operar simbolo={simbolo} onSimbolo={setSimbolo} />
-            )}
-            {pantalla === 'historial' && <Historial />}
-            {pantalla === 'como-funciona' && <ComoFunciona />}
-          </Suspense>
-          <DialogoMigracion />
-          <nav className="mobile-navigation" aria-label={t('Navegación móvil')}>
-            {PANTALLAS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={
-                  pantalla === item.id
-                    ? 'mobile-navigation__item is-active'
-                    : 'mobile-navigation__item'
-                }
-                aria-current={pantalla === item.id ? 'page' : undefined}
-                onClick={() => setPantalla(item.id)}
+      <ContextoNavegacion.Provider value={{ ruta, navegar }}>
+        <ProveedorCartera>
+          <div className="app-shell">
+            <header className="app-topbar">
+              <Enlace className="app-brand" ruta={{ nombre: 'mercados' }}>
+                <span className="app-brand__mark">E</span>
+                <span className="app-brand__accent">EyesFX</span>
+              </Enlace>
+              <nav
+                className="app-navigation"
+                aria-label={t('Navegación principal')}
               >
-                <span
-                  className={`mobile-navigation__icon mobile-navigation__icon--${item.id}`}
-                  aria-hidden="true"
-                />
-                <span>{t(item.etiqueta)}</span>
-              </button>
-            ))}
-          </nav>
-        </div>
-      </ProveedorCartera>
+                {NAVEGACION.map((item) => {
+                  const activo = esDestinoActivo(item.id, ruta)
+                  return (
+                    <Enlace
+                      key={item.id}
+                      ruta={item.ruta}
+                      className={
+                        activo
+                          ? 'app-navigation__link is-active'
+                          : 'app-navigation__link'
+                      }
+                      aria-current={activo ? 'page' : undefined}
+                    >
+                      {t(item.etiqueta)}
+                    </Enlace>
+                  )
+                })}
+              </nav>
+              <SelectorIdioma />
+              <PanelAcceso />
+            </header>
+            <AvisoSincronizacion />
+            <Suspense
+              fallback={
+                <main className="app-content" role="status">
+                  {t('Cargando pantalla…')}
+                </main>
+              }
+            >
+              <ContenidoRuta ruta={ruta} />
+            </Suspense>
+            <footer className="app-footer">
+              <p className="app-footer__disclaimer">
+                {t(
+                  'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.',
+                )}
+              </p>
+              <nav
+                className="app-footer__nav"
+                aria-label={t('Navegación del pie de página')}
+              >
+                <Enlace ruta={{ nombre: 'informacion' }}>
+                  {t('Cómo funciona')}
+                </Enlace>
+                <Enlace ruta={{ nombre: 'privacidad' }}>
+                  {t('Política de privacidad')}
+                </Enlace>
+                <Enlace ruta={{ nombre: 'terminos' }}>
+                  {t('Términos de uso')}
+                </Enlace>
+              </nav>
+            </footer>
+            <DialogoMigracion />
+            <nav
+              className="mobile-navigation"
+              aria-label={t('Navegación móvil')}
+            >
+              {NAVEGACION.map((item) => {
+                const activo = esDestinoActivo(item.id, ruta)
+                return (
+                  <Enlace
+                    key={item.id}
+                    ruta={item.ruta}
+                    className={
+                      activo
+                        ? 'mobile-navigation__item is-active'
+                        : 'mobile-navigation__item'
+                    }
+                    aria-current={activo ? 'page' : undefined}
+                  >
+                    <span
+                      className={`mobile-navigation__icon mobile-navigation__icon--${item.id}`}
+                      aria-hidden="true"
+                    />
+                    <span>{t(item.etiqueta)}</span>
+                  </Enlace>
+                )
+              })}
+            </nav>
+          </div>
+        </ProveedorCartera>
+      </ContextoNavegacion.Provider>
     </ErrorBoundary>
   )
 }

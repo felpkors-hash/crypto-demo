@@ -1,38 +1,57 @@
+import { useState } from 'react'
 import { ACTIVOS, esSimboloActivo, obtenerActivo } from '../data/activos'
-import type { SimboloActivo } from '../data/activos'
-import { supabase } from '../data/supabase'
-import { calcularPnL } from '../engine'
 import { useCarteraApp } from '../data/contextoCartera'
+import { useAhora } from '../data/contextoReloj'
+import { useMercadoApp } from '../data/contextoMercado'
+import { calcularPnL } from '../engine'
 import {
   calcularDistribucionCartera,
   valorarCarteraUnificada,
 } from '../data/carteraUnificada'
+import type { OperacionLiquidacion } from '../data/carteraUnificada'
 import { obtenerPrecioVigente } from '../data/precios'
+import { traducirMensaje } from '../i18n'
 import {
   formatearCantidadActivo,
   formatearGanancia,
   formatearPorcentaje,
   formatearUsdt,
 } from './formato'
-import { claseValor } from './mensajes'
+import {
+  claseValor,
+  explicarLiquidacion,
+  mensajeErrorApalancado,
+} from './mensajes'
 import { useIdioma } from './contextoIdioma'
-import { usePortafolioSeguimiento } from '../data/usePortafolioSeguimiento'
-import { PanelCarteraSeguimiento } from './PanelCarteraSeguimiento'
-import { PanelEscenariosCfd } from './PanelEscenariosCfd'
+import { Enlace } from './navegacion'
 
-type Props = {
-  onIrMercados?: () => void
-  onOperar?: (simbolo: SimboloActivo) => void
+function claveLiquidacion(operacion: OperacionLiquidacion): string {
+  return `${operacion.posicion.id}:${operacion.timestamp}`
 }
 
-export function Inicio({ onIrMercados, onOperar }: Props) {
-  const contexto = useCarteraApp()
-  const { estado, spot, mark, ahora, auth } = contexto
-  const { t } = useIdioma()
-  const seguimiento = usePortafolioSeguimiento(
-    supabase,
-    auth.usuario?.id ?? null,
-    auth.cargando,
+export function ResumenCartera() {
+  const {
+    estado,
+    guardando,
+    cargandoCartera,
+    reiniciar,
+  } = useCarteraApp()
+  const { spot, mark } = useMercadoApp()
+  const ahora = useAhora()
+  const { idioma, t } = useIdioma()
+  const [confirmandoReinicio, setConfirmandoReinicio] = useState(false)
+  const [errorReinicio, setErrorReinicio] = useState<string | null>(null)
+  const [liquidacionesVistas, setLiquidacionesVistas] = useState<Set<string>>(
+    () =>
+      new Set(
+        estado.operacionesApalancadas
+          .filter(
+            (operacion): operacion is OperacionLiquidacion =>
+              operacion.tipo === 'liquidacion' &&
+              operacion.origen === 'automatica',
+          )
+          .map(claveLiquidacion),
+      ),
   )
   const precios = { spot, mark }
   const valoracion = valorarCarteraUnificada(estado, precios, ahora)
@@ -42,6 +61,24 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
     valoracion.pnlPosiciones !== null
       ? valoracion.gananciaSpotNoRealizada + valoracion.pnlPosiciones
       : null
+  const liquidacionesAutomaticas = estado.operacionesApalancadas.filter(
+    (operacion): operacion is OperacionLiquidacion =>
+      operacion.tipo === 'liquidacion' && operacion.origen === 'automatica',
+  )
+  const liquidaciones = liquidacionesAutomaticas.filter(
+    (operacion) => !liquidacionesVistas.has(claveLiquidacion(operacion)),
+  )
+
+  async function confirmarReinicio(): Promise<void> {
+    const resultado = await reiniciar()
+    if (!resultado.ok) {
+      setErrorReinicio(mensajeErrorApalancado(resultado.error))
+      return
+    }
+    setErrorReinicio(null)
+    setLiquidacionesVistas(new Set())
+    setConfirmandoReinicio(false)
+  }
 
   const segmentos = [
     {
@@ -71,42 +108,88 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
   )
 
   return (
-    <main className="app-content inicio">
-      <header className="screen-heading">
-        <p className="screen-kicker">{t('Resumen de la cartera')}</p>
-        <h1>{t('Inicio')}</h1>
-      </header>
+    <>
+      <div className="resumen-cartera__acciones">
+        <div className="cartera__reinicio">
+          {!confirmandoReinicio ? (
+            <button
+              type="button"
+              className="boton boton--peligro"
+              onClick={() => setConfirmandoReinicio(true)}
+            >
+              {t('Reiniciar cartera')}
+            </button>
+          ) : (
+            <div className="cartera__confirmacion" role="alert">
+              <p>
+                {t(
+                  '¿Reiniciar la cartera? Se restaurarán 10.000 USDT y se borrarán los activos Spot, las posiciones apalancadas y todos los historiales.',
+                )}
+              </p>
+              <div className="cartera__confirmacion-acciones">
+                <button
+                  type="button"
+                  className="boton boton--peligro"
+                  disabled={guardando || cargandoCartera}
+                  onClick={() => void confirmarReinicio()}
+                >
+                  {guardando ? t('Guardando…') : t('Sí, reiniciar')}
+                </button>
+                <button
+                  type="button"
+                  className="boton boton--secundario"
+                  onClick={() => {
+                    setConfirmandoReinicio(false)
+                    setErrorReinicio(null)
+                  }}
+                >
+                  {t('Cancelar')}
+                </button>
+              </div>
+              {errorReinicio !== null && (
+                <p className="operacion__error" role="alert">
+                  {traducirMensaje(errorReinicio, idioma)}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
 
-      <PanelCarteraSeguimiento
-        auth={auth}
-        spot={spot}
-        ahora={ahora}
-        seguimiento={seguimiento}
-      />
-
-      <PanelEscenariosCfd
-        auth={auth}
-        spot={spot}
-        ahora={ahora}
-        seguimiento={seguimiento}
-      />
-
-      <section
-        className="screen-card legacy-simulation"
-        aria-labelledby="simulacion-existente-titulo"
-      >
-        <header className="screen-card__heading">
-          <div>
-            <p className="screen-kicker">{t('Simulación existente')}</p>
-            <h2 id="simulacion-existente-titulo">{t('Simulación existente')}</h2>
+      {liquidaciones.length > 0 && (
+        <div className="cartera__liquidaciones" role="alert">
+          <div className="cartera__liquidaciones-texto">
+            <strong>{t('Liquidación automática')}</strong>
+            <ul>
+              {liquidaciones.map((liquidacion, indice) => (
+                <li
+                  key={`${liquidacion.posicion.id}-${liquidacion.timestamp}-${indice}`}
+                >
+                  {traducirMensaje(
+                    explicarLiquidacion(liquidacion),
+                    idioma,
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
-          <p>{t('Esta cartera conserva el saldo y las operaciones simuladas de la app.')}</p>
-        </header>
-      </section>
+          <button
+            type="button"
+            className="boton boton--secundario"
+            onClick={() =>
+              setLiquidacionesVistas(
+                new Set(liquidacionesAutomaticas.map(claveLiquidacion)),
+              )
+            }
+          >
+            {t('Entendido')}
+          </button>
+        </div>
+      )}
 
       <section
         className="home-total"
-        aria-label={t('Valor total de la cartera')}
+        aria-label={t('Resumen de la cartera')}
       >
         <div className="home-total__main">
           <div>
@@ -117,28 +200,20 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
                 : `${formatearUsdt(valoracion.valorTotal)} USDT`}
             </strong>
           </div>
-          {(onIrMercados || onOperar) && (
-            <div className="home-total__actions">
-              {onOperar && (
-                <button
-                  type="button"
-                  className="boton boton--primario"
-                  onClick={() => onOperar('BTCUSDT')}
-                >
-                  {t('Operar')}
-                </button>
-              )}
-              {onIrMercados && (
-                <button
-                  type="button"
-                  className="boton boton--secundario"
-                  onClick={onIrMercados}
-                >
-                  {t('Ver mercados')}
-                </button>
-              )}
-            </div>
-          )}
+          <div className="home-total__actions">
+            <Enlace
+              ruta={{ nombre: 'operar', simbolo: 'BTCUSDT' }}
+              className="boton boton--primario"
+            >
+              {t('Operar')}
+            </Enlace>
+            <Enlace
+              ruta={{ nombre: 'mercados' }}
+              className="boton boton--secundario"
+            >
+              {t('Ver mercados')}
+            </Enlace>
+          </div>
         </div>
 
         <dl className="home-metrics">
@@ -208,7 +283,9 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
 
         <ul className="allocation-list">
           <li>
-            <span className="asset-mark asset-mark--cash">＄</span>
+            <span className="asset-mark asset-mark--cash" aria-hidden="true">
+              ＄
+            </span>
             <span className="allocation-name">
               <strong>{t('Saldo')}</strong>
               <small>{t('USDT disponible')}</small>
@@ -230,6 +307,7 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
               <li key={activo.simbolo}>
                 <span
                   className={`asset-mark asset-mark--${activo.codigo.toLowerCase()}`}
+                  aria-hidden="true"
                 >
                   {activo.codigo.slice(0, 1)}
                 </span>
@@ -288,6 +366,7 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
                   <div className="position-summary__name">
                     <span
                       className={`asset-mark asset-mark--sm asset-mark--${(activo?.codigo ?? 'btc').toLowerCase()}`}
+                      aria-hidden="true"
                     >
                       {(activo?.codigo ?? posicion.simbolo).slice(0, 1)}
                     </span>
@@ -312,14 +391,13 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
                     )}{' '}
                     {activo?.codigo ?? ''}
                   </span>
-                  {onOperar && simboloActivo && (
-                    <button
-                      type="button"
+                  {simboloActivo && (
+                    <Enlace
+                      ruta={{ nombre: 'operar', simbolo: simboloActivo }}
                       className="market-row__action position-summary__action"
-                      onClick={() => onOperar(simboloActivo)}
                     >
                       {t('Gestionar')}
-                    </button>
+                    </Enlace>
                   )}
                 </li>
               )
@@ -327,6 +405,6 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
           </ul>
         )}
       </section>
-    </main>
+    </>
   )
 }

@@ -8,7 +8,7 @@ const ES = {
     'EyesFX · Simulación y análisis educativo',
   Inicio: 'Inicio',
   Mercados: 'Mercados',
-  Operar: 'Simular',
+  Operar: 'Operar',
   Historial: 'Historial',
   'Cómo funciona': 'Cómo funciona',
   'Información sobre EyesFX': 'Información sobre EyesFX',
@@ -501,6 +501,108 @@ const ES = {
   'Simulación existente': 'Simulación existente',
   'Esta cartera conserva el saldo y las operaciones simuladas de la app.':
     'Esta cartera conserva el saldo y las operaciones simuladas de la app.',
+  Herramientas: 'Herramientas',
+  Información: 'Información',
+  'Herramientas de análisis': 'Herramientas de análisis',
+  'Proyección de escenarios': 'Proyección de escenarios',
+  'Calcula un resultado hipotético con tus propios supuestos. No usa el saldo de la cartera ni ejecuta operaciones.':
+    'Calcula un resultado hipotético con tus propios supuestos. No usa el saldo de la cartera ni ejecuta operaciones.',
+  'Modo local de desarrollo: Supabase no está configurado; para guardar escenarios necesitas una cuenta.':
+    'Modo local de desarrollo: Supabase no está configurado; para guardar escenarios necesitas una cuenta.',
+  'Modo local de desarrollo: Supabase no está configurado; las operaciones se guardan solo en este navegador.':
+    'Modo local de desarrollo: Supabase no está configurado; las operaciones se guardan solo en este navegador.',
+  'Modo local de desarrollo: Supabase no está configurado, así que esta cartera se guarda solo en este navegador.':
+    'Modo local de desarrollo: Supabase no está configurado, así que esta cartera se guarda solo en este navegador.',
+  'Ver gráfico': 'Ver gráfico',
+  'Datos públicos de Binance Spot y futuros':
+    'Datos públicos de Binance Spot y futuros',
+  'Practica con {activo} en la simulación':
+    'Practica con {activo} en la simulación',
+  'Abre la pantalla de operar para consultar el gráfico y, si inicias sesión, practicar compras Spot o posiciones apalancadas.':
+    'Abre la pantalla de operar para consultar el gráfico y, si inicias sesión, practicar compras Spot o posiciones apalancadas.',
+  'Operar · simulación educativa': 'Operar · simulación educativa',
+  'Elige un activo, consulta su gráfico público y, con sesión, practica compras Spot o posiciones apalancadas simuladas.':
+    'Elige un activo, consulta su gráfico público y, con sesión, practica compras Spot o posiciones apalancadas simuladas.',
+  'Comprobando tu sesión…': 'Comprobando tu sesión…',
+  'Cartera privada de simulación': 'Cartera privada de simulación',
+  'Inicia sesión para ver tu cartera': 'Inicia sesión para ver tu cartera',
+  'Tu cartera, seguimiento y actividad son privados. Crea una cuenta gratuita o inicia sesión para practicar con saldo ficticio.':
+    'Tu cartera, seguimiento y actividad son privados. Crea una cuenta gratuita o inicia sesión para practicar con saldo ficticio.',
+  'Los precios y gráficos de mercado siguen disponibles sin cuenta.':
+    'Los precios y gráficos de mercado siguen disponibles sin cuenta.',
+  'Inicia sesión para operar': 'Inicia sesión para operar',
+  'Inicia sesión o crea una cuenta para practicar compras Spot y posiciones apalancadas simuladas. El gráfico y los precios siguen disponibles sin cuenta.':
+    'Inicia sesión o crea una cuenta para practicar compras Spot y posiciones apalancadas simuladas. El gráfico y los precios siguen disponibles sin cuenta.',
+  'Saldo ficticio, posiciones y actividad guardados en tu cuenta. Los precios de mercado son datos públicos en vivo.':
+    'Saldo ficticio, posiciones y actividad guardados en tu cuenta. Los precios de mercado son datos públicos en vivo.',
+  Resumen: 'Resumen',
+  Seguimiento: 'Seguimiento',
+  Actividad: 'Actividad',
+  'Página no encontrada': 'Página no encontrada',
+  'La dirección que buscas no existe o cambió de lugar.':
+    'La dirección que buscas no existe o cambió de lugar.',
+  'Volver a mercados': 'Volver a mercados',
+  'Navegación del pie de página': 'Navegación del pie de página',
+  'Política de privacidad': 'Política de privacidad',
+  'Términos de uso': 'Términos de uso',
+  'Al usar tu cuenta aceptas las condiciones de uso.':
+    'Al usar tu cuenta aceptas las condiciones de uso.',
+  'Cómo funciona EyesFX': 'Cómo funciona EyesFX',
+  'Revisa cómo se calculan las simulaciones, qué datos se guardan y los límites de esta herramienta educativa.':
+    'Revisa cómo se calculan las simulaciones, qué datos se guardan y los límites de esta herramienta educativa.',
+  'Información legal': 'Información legal',
+  'Más información': 'Más información',
+  'Consulta las condiciones de uso y el tratamiento de tus datos.':
+    'Consulta las condiciones de uso y el tratamiento de tus datos.',
+  'Volver a información': 'Volver a información',
+  'EyesFX es una aplicación educativa de simulación. Esta política describe qué datos guarda la app y con qué finalidad.':
+    'EyesFX es una aplicación educativa de simulación. Esta política describe qué datos guarda la app y con qué finalidad.',
+  'Datos de la cuenta': 'Datos de la cuenta',
+  'Al crear una cuenta se guardan el correo electrónico, el nombre, el apellido, el contacto declarado y la fecha de nacimiento. La autenticación la gestiona Supabase Auth; la contraseña no se almacena en esta aplicación.':
+    'Al crear una cuenta se guardan el correo electrónico, el nombre, el apellido, el contacto declarado y la fecha de nacimiento. La autenticación la gestiona Supabase Auth; la contraseña no se almacena en esta aplicación.',
+  'Datos de la simulación': 'Datos de la simulación',
+  'La cartera ficticia, las posiciones, el historial, la cartera de seguimiento y los escenarios guardados se asocian a tu cuenta para sincronizarlos entre dispositivos. Los precios y gráficos públicos no requieren cuenta.':
+    'La cartera ficticia, las posiciones, el historial, la cartera de seguimiento y los escenarios guardados se asocian a tu cuenta para sincronizarlos entre dispositivos. Los precios y gráficos públicos no requieren cuenta.',
+  'Datos en el navegador': 'Datos en el navegador',
+  'La preferencia de idioma y, cuando no hay sesión o no se ha migrado, la cartera local se guardan en el almacenamiento local del navegador.':
+    'La preferencia de idioma y, cuando no hay sesión o no se ha migrado, la cartera local se guardan en el almacenamiento local del navegador.',
+  'Finalidad y terceros': 'Finalidad y terceros',
+  'Estos datos se usan solo para prestar la simulación educativa y sincronizar tu cuenta. La app se aloja en Vercel y usa Supabase para autenticación y base de datos; no vende datos ni envía órdenes a exchanges.':
+    'Estos datos se usan solo para prestar la simulación educativa y sincronizar tu cuenta. La app se aloja en Vercel y usa Supabase para autenticación y base de datos; no vende datos ni envía órdenes a exchanges.',
+  'Tus opciones': 'Tus opciones',
+  'Puedes cerrar sesión en cualquier momento. Para ejercer derechos de acceso, corrección o eliminación sobre tus datos, contacta a la persona responsable de esta aplicación. Esta versión no ofrece recuperación de contraseña por correo.':
+    'Puedes cerrar sesión en cualquier momento. Para ejercer derechos de acceso, corrección o eliminación sobre tus datos, contacta a la persona responsable de esta aplicación. Esta versión no ofrece recuperación de contraseña por correo.',
+  'Edad mínima': 'Edad mínima',
+  'El registro está destinado a personas mayores de 18 años, conforme a la validación de la fecha de nacimiento.':
+    'El registro está destinado a personas mayores de 18 años, conforme a la validación de la fecha de nacimiento.',
+  'Última actualización: diciembre de 2026.':
+    'Última actualización: diciembre de 2026.',
+  'Al usar EyesFX aceptas estas condiciones. Si no estás de acuerdo, no uses la aplicación.':
+    'Al usar EyesFX aceptas estas condiciones. Si no estás de acuerdo, no uses la aplicación.',
+  'Naturaleza educativa': 'Naturaleza educativa',
+  'EyesFX permite practicar con precios de mercado y un saldo ficticio. No es un exchange, intermediario, servicio de custodia ni asesoría financiera, y no ejecuta órdenes reales.':
+    'EyesFX permite practicar con precios de mercado y un saldo ficticio. No es un exchange, intermediario, servicio de custodia ni asesoría financiera, y no ejecuta órdenes reales.',
+  'Sin dinero real': 'Sin dinero real',
+  'No se realizan depósitos, retiros ni transferencias de dinero real. El saldo y los resultados son simulados.':
+    'No se realizan depósitos, retiros ni transferencias de dinero real. El saldo y los resultados son simulados.',
+  'Riesgos y apalancamiento': 'Riesgos y apalancamiento',
+  'Los escenarios apalancados pueden mostrar la pérdida total del margen aislado en el modelo simplificado de la simulación. Los resultados pasados o hipotéticos no garantizan resultados futuros.':
+    'Los escenarios apalancados pueden mostrar la pérdida total del margen aislado en el modelo simplificado de la simulación. Los resultados pasados o hipotéticos no garantizan resultados futuros.',
+  'Datos de mercado': 'Datos de mercado',
+  'Los precios spot y mark price provienen de datos públicos de Binance y pueden retrasarse, interrumpirse o contener errores. Binance no patrocina ni respalda esta aplicación.':
+    'Los precios spot y mark price provienen de datos públicos de Binance y pueden retrasarse, interrumpirse o contener errores. Binance no patrocina ni respalda esta aplicación.',
+  'Cuenta y uso adecuado': 'Cuenta y uso adecuado',
+  'Debes tener al menos 18 años y proporcionar datos veraces. No intentes interferir con el servicio, acceder a cuentas ajenas ni usar la app con fines ilícitos.':
+    'Debes tener al menos 18 años y proporcionar datos veraces. No intentes interferir con el servicio, acceder a cuentas ajenas ni usar la app con fines ilícitos.',
+  'Disponibilidad y cambios': 'Disponibilidad y cambios',
+  'El servicio se ofrece tal cual y puede cambiar o interrumpirse. Podemos actualizar estas condiciones o la aplicación; el uso continuado después de un cambio implica aceptarlas.':
+    'El servicio se ofrece tal cual y puede cambiar o interrumpirse. Podemos actualizar estas condiciones o la aplicación; el uso continuado después de un cambio implica aceptarlas.',
+  'Tratamiento de datos': 'Tratamiento de datos',
+  'El tratamiento de tus datos personales se describe en la Política de privacidad.':
+    'El tratamiento de tus datos personales se describe en la Política de privacidad.',
+  'Encontramos una cartera guardada en este navegador. Elige si quieres subirla a tu cuenta o empezar con una cartera nueva en la nube.':
+    'Encontramos una cartera guardada en este navegador. Elige si quieres subirla a tu cuenta o empezar con una cartera nueva en la nube.',
+  'Operaciones registradas': 'Operaciones registradas',
 } as const
 
 const PT_BR: Record<keyof typeof ES, string> = {
@@ -511,7 +613,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'EyesFX · Simulação e análise educativa',
   Inicio: 'Início',
   Mercados: 'Mercados',
-  Operar: 'Simular',
+  Operar: 'Operar',
   Historial: 'Histórico',
   'Cómo funciona': 'Como funciona',
   'Información sobre EyesFX': 'Informações sobre a EyesFX',
@@ -1003,6 +1105,108 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Simulación existente': 'Simulação existente',
   'Esta cartera conserva el saldo y las operaciones simuladas de la app.':
     'Esta carteira mantém o saldo e as operações simuladas do app.',
+  Herramientas: 'Ferramentas',
+  Información: 'Informações',
+  'Herramientas de análisis': 'Ferramentas de análise',
+  'Proyección de escenarios': 'Projeção de cenários',
+  'Calcula un resultado hipotético con tus propios supuestos. No usa el saldo de la cartera ni ejecuta operaciones.':
+    'Calcula um resultado hipotético com suas próprias premissas. Não usa o saldo da carteira nem executa operações.',
+  'Modo local de desarrollo: Supabase no está configurado; para guardar escenarios necesitas una cuenta.':
+    'Modo local de desenvolvimento: o Supabase não está configurado; para salvar cenários você precisa de uma conta.',
+  'Modo local de desarrollo: Supabase no está configurado; las operaciones se guardan solo en este navegador.':
+    'Modo local de desenvolvimento: o Supabase não está configurado; as operações são salvas apenas neste navegador.',
+  'Modo local de desarrollo: Supabase no está configurado, así que esta cartera se guarda solo en este navegador.':
+    'Modo local de desenvolvimento: o Supabase não está configurado, então esta carteira é salva apenas neste navegador.',
+  'Ver gráfico': 'Ver gráfico',
+  'Datos públicos de Binance Spot y futuros':
+    'Dados públicos da Binance Spot e futuros',
+  'Practica con {activo} en la simulación':
+    'Pratique com {activo} na simulação',
+  'Abre la pantalla de operar para consultar el gráfico y, si inicias sesión, practicar compras Spot o posiciones apalancadas.':
+    'Abra a tela de simulação para consultar o gráfico e, se entrar na conta, praticar compras Spot ou posições alavancadas.',
+  'Operar · simulación educativa': 'Operar · simulação educativa',
+  'Elige un activo, consulta su gráfico público y, con sesión, practica compras Spot o posiciones apalancadas simuladas.':
+    'Escolha um ativo, consulte seu gráfico público e, com sessão, pratique compras Spot ou posições alavancadas simuladas.',
+  'Comprobando tu sesión…': 'Verificando sua sessão…',
+  'Cartera privada de simulación': 'Carteira privada de simulação',
+  'Inicia sesión para ver tu cartera': 'Entre para ver sua carteira',
+  'Tu cartera, seguimiento y actividad son privados. Crea una cuenta gratuita o inicia sesión para practicar con saldo ficticio.':
+    'Sua carteira, acompanhamento e atividade são privados. Crie uma conta gratuita ou entre para praticar com saldo fictício.',
+  'Los precios y gráficos de mercado siguen disponibles sin cuenta.':
+    'Os preços e gráficos de mercado continuam disponíveis sem conta.',
+  'Inicia sesión para operar': 'Entre para operar',
+  'Inicia sesión o crea una cuenta para practicar compras Spot y posiciones apalancadas simuladas. El gráfico y los precios siguen disponibles sin cuenta.':
+    'Entre ou crie uma conta para praticar compras Spot e posições alavancadas simuladas. O gráfico e os preços continuam disponíveis sem conta.',
+  'Saldo ficticio, posiciones y actividad guardados en tu cuenta. Los precios de mercado son datos públicos en vivo.':
+    'Saldo fictício, posições e atividade guardados na sua conta. Os preços de mercado são dados públicos em tempo real.',
+  Resumen: 'Resumo',
+  Seguimiento: 'Acompanhamento',
+  Actividad: 'Atividade',
+  'Página no encontrada': 'Página não encontrada',
+  'La dirección que buscas no existe o cambió de lugar.':
+    'O endereço que você procura não existe ou mudou de lugar.',
+  'Volver a mercados': 'Voltar para mercados',
+  'Navegación del pie de página': 'Navegação do rodapé',
+  'Política de privacidad': 'Política de privacidade',
+  'Términos de uso': 'Termos de uso',
+  'Al usar tu cuenta aceptas las condiciones de uso.':
+    'Ao usar sua conta, você aceita as condições de uso.',
+  'Cómo funciona EyesFX': 'Como funciona a EyesFX',
+  'Revisa cómo se calculan las simulaciones, qué datos se guardan y los límites de esta herramienta educativa.':
+    'Veja como as simulações são calculadas, quais dados são armazenados e os limites desta ferramenta educativa.',
+  'Información legal': 'Informações legais',
+  'Más información': 'Mais informações',
+  'Consulta las condiciones de uso y el tratamiento de tus datos.':
+    'Consulte as condições de uso e o tratamento dos seus dados.',
+  'Volver a información': 'Voltar para informações',
+  'EyesFX es una aplicación educativa de simulación. Esta política describe qué datos guarda la app y con qué finalidad.':
+    'EyesFX é um aplicativo educativo de simulação. Esta política descreve quais dados o app armazena e com qual finalidade.',
+  'Datos de la cuenta': 'Dados da conta',
+  'Al crear una cuenta se guardan el correo electrónico, el nombre, el apellido, el contacto declarado y la fecha de nacimiento. La autenticación la gestiona Supabase Auth; la contraseña no se almacena en esta aplicación.':
+    'Ao criar uma conta, são armazenados o e-mail, o nome, o sobrenome, o contato declarado e a data de nascimento. A autenticação é gerenciada pelo Supabase Auth; a senha não é armazenada neste aplicativo.',
+  'Datos de la simulación': 'Dados da simulação',
+  'La cartera ficticia, las posiciones, el historial, la cartera de seguimiento y los escenarios guardados se asocian a tu cuenta para sincronizarlos entre dispositivos. Los precios y gráficos públicos no requieren cuenta.':
+    'A carteira fictícia, as posições, o histórico, a carteira de acompanhamento e os cenários salvos são associados à sua conta para sincronizá-los entre dispositivos. Os preços e gráficos públicos não exigem conta.',
+  'Datos en el navegador': 'Dados no navegador',
+  'La preferencia de idioma y, cuando no hay sesión o no se ha migrado, la cartera local se guardan en el almacenamiento local del navegador.':
+    'A preferência de idioma e, quando não há sessão ou a carteira ainda não foi migrada, a carteira local são armazenadas no armazenamento local do navegador.',
+  'Finalidad y terceros': 'Finalidade e terceiros',
+  'Estos datos se usan solo para prestar la simulación educativa y sincronizar tu cuenta. La app se aloja en Vercel y usa Supabase para autenticación y base de datos; no vende datos ni envía órdenes a exchanges.':
+    'Esses dados são usados apenas para oferecer a simulação educativa e sincronizar sua conta. O app é hospedado na Vercel e usa o Supabase para autenticação e banco de dados; não vende dados nem envia ordens a exchanges.',
+  'Tus opciones': 'Suas opções',
+  'Puedes cerrar sesión en cualquier momento. Para ejercer derechos de acceso, corrección o eliminación sobre tus datos, contacta a la persona responsable de esta aplicación. Esta versión no ofrece recuperación de contraseña por correo.':
+    'Você pode sair da conta a qualquer momento. Para exercer direitos de acesso, correção ou eliminação sobre seus dados, contate a pessoa responsável por este aplicativo. Esta versão não oferece recuperação de senha por e-mail.',
+  'Edad mínima': 'Idade mínima',
+  'El registro está destinado a personas mayores de 18 años, conforme a la validación de la fecha de nacimiento.':
+    'O cadastro é destinado a pessoas maiores de 18 anos, conforme a validação da data de nascimento.',
+  'Última actualización: diciembre de 2026.':
+    'Última atualização: dezembro de 2026.',
+  'Al usar EyesFX aceptas estas condiciones. Si no estás de acuerdo, no uses la aplicación.':
+    'Ao usar o EyesFX, você aceita estas condições. Se não concordar, não use o aplicativo.',
+  'Naturaleza educativa': 'Natureza educativa',
+  'EyesFX permite practicar con precios de mercado y un saldo ficticio. No es un exchange, intermediario, servicio de custodia ni asesoría financiera, y no ejecuta órdenes reales.':
+    'O EyesFX permite praticar com preços de mercado e um saldo fictício. Não é uma exchange, intermediária, serviço de custódia nem consultoria financeira, e não executa ordens reais.',
+  'Sin dinero real': 'Sem dinheiro real',
+  'No se realizan depósitos, retiros ni transferencias de dinero real. El saldo y los resultados son simulados.':
+    'Não são realizados depósitos, saques nem transferências de dinheiro real. O saldo e os resultados são simulados.',
+  'Riesgos y apalancamiento': 'Riscos e alavancagem',
+  'Los escenarios apalancados pueden mostrar la pérdida total del margen aislado en el modelo simplificado de la simulación. Los resultados pasados o hipotéticos no garantizan resultados futuros.':
+    'Os cenários alavancados podem mostrar a perda total da margem isolada no modelo simplificado da simulação. Resultados passados ou hipotéticos não garantem resultados futuros.',
+  'Datos de mercado': 'Dados de mercado',
+  'Los precios spot y mark price provienen de datos públicos de Binance y pueden retrasarse, interrumpirse o contener errores. Binance no patrocina ni respalda esta aplicación.':
+    'Os preços spot e mark price vêm de dados públicos da Binance e podem atrasar, ser interrompidos ou conter erros. A Binance não patrocina nem endossa este aplicativo.',
+  'Cuenta y uso adecuado': 'Conta e uso adequado',
+  'Debes tener al menos 18 años y proporcionar datos veraces. No intentes interferir con el servicio, acceder a cuentas ajenas ni usar la app con fines ilícitos.':
+    'Você deve ter pelo menos 18 anos e fornecer dados verdadeiros. Não tente interferir no serviço, acessar contas de terceiros nem usar o app para fins ilícitos.',
+  'Disponibilidad y cambios': 'Disponibilidade e alterações',
+  'El servicio se ofrece tal cual y puede cambiar o interrumpirse. Podemos actualizar estas condiciones o la aplicación; el uso continuado después de un cambio implica aceptarlas.':
+    'O serviço é oferecido como está e pode mudar ou ser interrompido. Podemos atualizar estas condições ou o aplicativo; o uso continuado após uma alteração implica aceitá-las.',
+  'Tratamiento de datos': 'Tratamento de dados',
+  'El tratamiento de tus datos personales se describe en la Política de privacidad.':
+    'O tratamento dos seus dados pessoais está descrito na Política de privacidade.',
+  'Encontramos una cartera guardada en este navegador. Elige si quieres subirla a tu cuenta o empezar con una cartera nueva en la nube.':
+    'Encontramos uma carteira salva neste navegador. Escolha se quiser enviá-la para sua conta ou começar com uma carteira nova na nuvem.',
+  'Operaciones registradas': 'Operações registradas',
 }
 
 export type ClaveTraduccion = keyof typeof ES

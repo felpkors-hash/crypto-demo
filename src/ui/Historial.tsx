@@ -75,8 +75,8 @@ export function Historial() {
                   ? 'Long {leverage}x · margen {margin} USDT'
                   : 'Short {leverage}x · margen {margin} USDT',
                 {
-                leverage: op.posicion.leverage,
-                margin: formatearUsdt(op.posicion.margin),
+                  leverage: op.posicion.leverage,
+                  margin: formatearUsdt(op.posicion.margin),
                 },
               )
             : t(
@@ -84,12 +84,12 @@ export function Historial() {
                   ? 'Long {leverage}x · {price} USDT'
                   : 'Short {leverage}x · {price} USDT',
                 {
-                leverage: op.posicion.leverage,
-                price: formatearUsdt(
-                  op.tipo === 'liquidacion'
-                    ? op.precioMark
-                    : op.resultado.precio,
-                ),
+                  leverage: op.posicion.leverage,
+                  price: formatearUsdt(
+                    op.tipo === 'liquidacion'
+                      ? op.precioMark
+                      : op.resultado.precio,
+                  ),
                 },
               )
         return {
@@ -113,78 +113,78 @@ export function Historial() {
   )
 
   return (
-    <main className="app-content">
-      <header className="screen-heading">
-        <p className="screen-kicker">{t('Actividad de cartera')}</p>
-        <h1>{t('Historial')}</h1>
-      </header>
-      <section className="screen-card">
-        <div className="history-filters">
-          <label>
-            {t('Tipo')}
-            <select
-              value={tipo}
-              onChange={(event) => setTipo(event.target.value as FiltroTipo)}
-            >
-              <option value="todos">{t('Todos los movimientos')}</option>
-              <option value="spot">Spot</option>
-              <option value="apalancamiento">{t('Apalancamiento')}</option>
-            </select>
-          </label>
-          <label>
-            {t('Activo')}
-            <select
-              value={simbolo}
-              onChange={(event) => setSimbolo(event.target.value)}
-            >
-              <option value="todos">{t('Todos los activos')}</option>
-              {ACTIVOS.map((activo) => (
-                <option key={activo.simbolo} value={activo.simbolo}>
-                  {activo.codigo}
-                </option>
-              ))}
-            </select>
-          </label>
-          <span className="muted">
-            {formatearNumero(filtrados.length)}{' '}
-            {t(filtrados.length === 1 ? 'movimiento' : 'movimientos')}
-          </span>
+    <section className="screen-card" aria-labelledby="historial-titulo">
+      <div className="screen-card__heading">
+        <div>
+          <p className="screen-kicker">{t('Actividad de cartera')}</p>
+          <h2 id="historial-titulo">{t('Historial')}</h2>
         </div>
-        {filtrados.length === 0 ? (
-          <p className="empty-state">
-            {t('No hay movimientos que coincidan con estos filtros.')}
-          </p>
-        ) : (
-          <ol className="all-history">
-            {filtrados.map((movimiento) => {
-              const activo = obtenerActivo(movimiento.simbolo)
-              return (
-                <li key={movimiento.clave}>
-                  <span
-                    className={`history-dot history-dot--${movimiento.tono}`}
-                    aria-hidden="true"
-                  />
-                  <div className="all-history__body">
-                    <div className="all-history__heading">
-                      <strong>{movimiento.etiqueta}</strong>
-                      <span>{activo?.codigo ?? movimiento.simbolo}</span>
-                    </div>
-                    <p>{movimiento.detalle}</p>
-                    {movimiento.resultado !== undefined && (
-                      <small className={claseValor(movimiento.resultado)}>
-                        {t('Resultado:')} {formatearGanancia(movimiento.resultado)} USDT
-                      </small>
-                    )}
+      </div>
+      <div className="history-filters">
+        <label>
+          {t('Tipo')}
+          <select
+            value={tipo}
+            onChange={(event) => setTipo(event.target.value as FiltroTipo)}
+          >
+            <option value="todos">{t('Todos los movimientos')}</option>
+            <option value="spot">Spot</option>
+            <option value="apalancamiento">{t('Apalancamiento')}</option>
+          </select>
+        </label>
+        <label>
+          {t('Activo')}
+          <select
+            value={simbolo}
+            onChange={(event) => setSimbolo(event.target.value)}
+          >
+            <option value="todos">{t('Todos los activos')}</option>
+            {ACTIVOS.map((activo) => (
+              <option key={activo.simbolo} value={activo.simbolo}>
+                {activo.codigo}
+              </option>
+            ))}
+          </select>
+        </label>
+        <span className="muted">
+          {formatearNumero(filtrados.length)}{' '}
+          {t(filtrados.length === 1 ? 'movimiento' : 'movimientos')}
+        </span>
+      </div>
+      {filtrados.length === 0 ? (
+        <p className="empty-state">
+          {t('No hay movimientos que coincidan con estos filtros.')}
+        </p>
+      ) : (
+        <ol className="all-history">
+          {filtrados.map((movimiento) => {
+            const activo = obtenerActivo(movimiento.simbolo)
+            return (
+              <li key={movimiento.clave}>
+                <span
+                  className={`history-dot history-dot--${movimiento.tono}`}
+                  aria-hidden="true"
+                />
+                <div className="all-history__body">
+                  <div className="all-history__heading">
+                    <strong>{movimiento.etiqueta}</strong>
+                    <span>{activo?.codigo ?? movimiento.simbolo}</span>
                   </div>
-                  <time dateTime={new Date(movimiento.timestamp).toISOString()}>
-                    {formatearFechaHora(movimiento.timestamp)}
-                  </time>
-                </li>
-              )
-            })}
-          </ol>
-        )}
-      </section>
-    </main>
+                  <p>{movimiento.detalle}</p>
+                  {movimiento.resultado !== undefined && (
+                    <small className={claseValor(movimiento.resultado)}>
+                      {t('Resultado:')} {formatearGanancia(movimiento.resultado)} USDT
+                    </small>
+                  )}
+                </div>
+                <time dateTime={new Date(movimiento.timestamp).toISOString()}>
+                  {formatearFechaHora(movimiento.timestamp)}
+                </time>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+    </section>
   )
 }

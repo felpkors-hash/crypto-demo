@@ -1,22 +1,49 @@
+import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ACTIVOS } from '../data/activos'
+import { ContextoAuth } from '../data/contextoAuth'
 import { ContextoCartera } from '../data/contextoCartera'
 import type { CarteraApp } from '../data/contextoCartera'
+import { ContextoMercado } from '../data/contextoMercado'
+import { ContextoReloj } from '../data/contextoReloj'
 import { crearEstadoCarteraInicial } from '../data/carteraUnificada'
 import type { EstadoAuth } from '../data/useAuth'
-import { useCartera } from '../data/useCartera'
 import type { PreciosPorActivo } from '../data/tipos'
 import { Historial } from './Historial'
-import { Inicio } from './Inicio'
 import { Operar } from './Operar'
 import { PantallaMercado } from './PantallaMercado'
+import { ResumenCartera } from './ResumenCartera'
 
 const precios: PreciosPorActivo = {
-  BTCUSDT: { precio: 50_000, cambio24h: 2.4, actualizadoEn: 1000, estado: 'conectado', intentosReconexion: 0 },
-  ETHUSDT: { precio: 2500, cambio24h: -1.2, actualizadoEn: 1000, estado: 'conectado', intentosReconexion: 0 },
-  SOLUSDT: { precio: 150, cambio24h: 0.4, actualizadoEn: 1000, estado: 'conectado', intentosReconexion: 0 },
-  BNBUSDT: { precio: 600, cambio24h: 0, actualizadoEn: 1000, estado: 'conectado', intentosReconexion: 0 },
+  BTCUSDT: {
+    precio: 50_000,
+    cambio24h: 2.4,
+    actualizadoEn: 1000,
+    estado: 'conectado',
+    intentosReconexion: 0,
+  },
+  ETHUSDT: {
+    precio: 2500,
+    cambio24h: -1.2,
+    actualizadoEn: 1000,
+    estado: 'conectado',
+    intentosReconexion: 0,
+  },
+  SOLUSDT: {
+    precio: 150,
+    cambio24h: 0.4,
+    actualizadoEn: 1000,
+    estado: 'conectado',
+    intentosReconexion: 0,
+  },
+  BNBUSDT: {
+    precio: 600,
+    cambio24h: 0,
+    actualizadoEn: 1000,
+    estado: 'conectado',
+    intentosReconexion: 0,
+  },
 }
 
 const authLocal: EstadoAuth = {
@@ -28,7 +55,23 @@ const authLocal: EstadoAuth = {
   cerrarSesion: async () => ({ ok: true }),
 }
 
-function crearContextoBase(sobreescritura: Partial<CarteraApp> = {}): CarteraApp {
+function crearAuthConfigurado(
+  sobreescritura: Partial<EstadoAuth> = {},
+): EstadoAuth {
+  return {
+    configurado: true,
+    cargando: false,
+    usuario: null,
+    iniciarSesion: async () => ({ ok: true }),
+    registrarse: async () => ({ ok: true }),
+    cerrarSesion: async () => ({ ok: true }),
+    ...sobreescritura,
+  }
+}
+
+function crearContextoBase(
+  sobreescritura: Partial<CarteraApp> = {},
+): CarteraApp {
   return {
     estado: crearEstadoCarteraInicial(),
     modoSincronizacion: 'local',
@@ -49,29 +92,67 @@ function crearContextoBase(sobreescritura: Partial<CarteraApp> = {}): CarteraApp
     cerrarParcial: async () => ({ ok: false, error: 'POSICION_NO_ENCONTRADA' }),
     liquidarPorMark: async () => ({ estado: 'procesada', liquidadas: [] }),
     reiniciar: async () => ({ ok: true, valor: undefined }),
-    auth: authLocal,
-    spot: precios,
-    mark: precios,
-    ahora: 2000,
     ...sobreescritura,
   }
 }
 
-function ConCartera({ children }: { children: React.ReactNode }) {
-  const cartera = useCartera()
+function ConMercado({
+  children,
+  spot = precios,
+  mark = precios,
+  ahora = 2000,
+}: {
+  children: ReactNode
+  spot?: PreciosPorActivo
+  mark?: PreciosPorActivo
+  ahora?: number
+}) {
   return (
-    <ContextoCartera.Provider
-      value={{ ...cartera, auth: authLocal, spot: precios, mark: precios, ahora: 2000 }}
-    >
-      {children}
-    </ContextoCartera.Provider>
+    <ContextoMercado.Provider value={{ spot, mark }}>
+      <ContextoReloj.Provider value={ahora}>{children}</ContextoReloj.Provider>
+    </ContextoMercado.Provider>
+  )
+}
+
+function ConCartera({
+  children,
+  auth = authLocal,
+  cartera = crearContextoBase(),
+  spot = precios,
+  mark = precios,
+  ahora = 2000,
+}: {
+  children: ReactNode
+  auth?: EstadoAuth
+  cartera?: CarteraApp | null
+  spot?: PreciosPorActivo
+  mark?: PreciosPorActivo
+  ahora?: number
+}) {
+  const contenido =
+    cartera === null ? (
+      children
+    ) : (
+      <ContextoCartera.Provider value={cartera}>
+        {children}
+      </ContextoCartera.Provider>
+    )
+
+  return (
+    <ContextoAuth.Provider value={auth}>
+      <ConMercado spot={spot} mark={mark} ahora={ahora}>
+        {contenido}
+      </ConMercado>
+    </ContextoAuth.Provider>
   )
 }
 
 describe('pantallas multi-activo', () => {
-  it('muestra en Mercados los cuatro activos y el cambio porcentual de 24 horas', () => {
+  it('muestra Mercados sin sesión ni cartera con los cuatro activos y el cambio de 24 horas', () => {
     const html = renderToStaticMarkup(
-      <ConCartera><PantallaMercado onOperar={() => undefined} /></ConCartera>,
+      <ConMercado>
+        <PantallaMercado />
+      </ConMercado>,
     )
 
     for (const activo of ACTIVOS) expect(html).toContain(activo.codigo)
@@ -81,30 +162,77 @@ describe('pantallas multi-activo', () => {
     expect(html).not.toContain('Precios de demostración en vivo')
   })
 
-  it('muestra distribución completa y posiciones en Inicio', () => {
-    const html = renderToStaticMarkup(<ConCartera><Inicio /></ConCartera>)
+  it('muestra distribución completa, posiciones y reinicio en el resumen de Cartera', () => {
+    const html = renderToStaticMarkup(
+      <ConCartera>
+        <ResumenCartera />
+      </ConCartera>,
+    )
 
     expect(html).toContain('Valor total')
+    expect(html).toContain('10.000,00')
+    expect(html).toContain('Saldo disponible')
+    expect(html).toContain('PnL no realizado')
     expect(html).toContain('Distribución por activo')
     for (const activo of ACTIVOS) expect(html).toContain(activo.codigo)
     expect(html).toContain('Posiciones abiertas')
+    expect(html).toContain('Reiniciar cartera')
   })
 
   it('selecciona el activo del gráfico y de los formularios en Operar', () => {
     const html = renderToStaticMarkup(
-      <ConCartera><Operar simbolo="ETHUSDT" onSimbolo={() => undefined} /></ConCartera>,
+      <ConCartera>
+        <Operar simbolo="ETHUSDT" />
+      </ConCartera>,
     )
 
     expect(html).toContain('ETH/USDT')
-    expect(html).toContain('Gráfico de velas de ETHUSDT spot')
+    expect(html).toContain('id="operar-chart-title"')
+    expect(html).toContain('Precio spot:')
+    expect(html).toContain('Mark price:')
     expect(html).toContain('Simular compra de ETH')
     expect(html).toContain('Cantidad en ETH')
     expect(html).toContain('Spot')
     expect(html).toContain('Apalancamiento')
+    expect(html).toContain('Modo local de desarrollo')
+    expect(html).toContain('href="/operar/btcusdt"')
+  })
+
+  it('mantiene el gráfico público de Operar y pide sesión para los formularios', () => {
+    const html = renderToStaticMarkup(
+      <ConCartera auth={crearAuthConfigurado()} cartera={null}>
+        <Operar simbolo="ETHUSDT" />
+      </ConCartera>,
+    )
+
+    expect(html).toContain('ETH/USDT')
+    expect(html).toContain('Precio spot:')
+    expect(html).toContain('Inicia sesión para operar')
+    expect(html).not.toContain('Confirmar compra')
+    expect(html).not.toContain('Modo local de desarrollo')
+  })
+
+  it('muestra comprobación de sesión en Operar sin adelantar formularios privados', () => {
+    const html = renderToStaticMarkup(
+      <ConCartera
+        auth={crearAuthConfigurado({ cargando: true })}
+        cartera={null}
+      >
+        <Operar simbolo="ETHUSDT" />
+      </ConCartera>,
+    )
+
+    expect(html).toContain('Comprobando tu sesión…')
+    expect(html).toContain('Precio spot:')
+    expect(html).not.toContain('Confirmar compra')
   })
 
   it('ofrece filtros para el historial unificado', () => {
-    const html = renderToStaticMarkup(<ConCartera><Historial /></ConCartera>)
+    const html = renderToStaticMarkup(
+      <ConCartera>
+        <Historial />
+      </ConCartera>,
+    )
 
     expect(html).toContain('Todos los movimientos')
     expect(html).toContain('Todos los activos')
@@ -113,9 +241,9 @@ describe('pantallas multi-activo', () => {
 
   it('oculta el precio spot desactualizado en el subtítulo del gráfico en Operar', () => {
     const html = renderToStaticMarkup(
-      <ContextoCartera.Provider value={crearContextoBase({ ahora: 20_000 })}>
-        <Operar simbolo="ETHUSDT" onSimbolo={() => undefined} />
-      </ContextoCartera.Provider>,
+      <ConCartera auth={authLocal} ahora={20_000}>
+        <Operar simbolo="ETHUSDT" />
+      </ConCartera>,
     )
 
     expect(html).toContain('Precio spot: —')
@@ -123,8 +251,8 @@ describe('pantallas multi-activo', () => {
 
   it('formatea las cantidades de operaciones spot en Historial', () => {
     const html = renderToStaticMarkup(
-      <ContextoCartera.Provider
-        value={crearContextoBase({
+      <ConCartera
+        cartera={crearContextoBase({
           estado: {
             cartera: { saldo: 9000, activos: [] },
             posiciones: [],
@@ -145,7 +273,7 @@ describe('pantallas multi-activo', () => {
         })}
       >
         <Historial />
-      </ContextoCartera.Provider>,
+      </ConCartera>,
     )
 
     expect(html).not.toContain('0.012345678912345')

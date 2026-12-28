@@ -1,17 +1,14 @@
 import { ACTIVOS } from '../data/activos'
-import type { SimboloActivo } from '../data/activos'
-import { useCarteraApp } from '../data/contextoCartera'
+import { useAhora } from '../data/contextoReloj'
+import { useMercadoApp } from '../data/contextoMercado'
 import { obtenerPrecioVigente } from '../data/precios'
+import { Enlace } from './navegacion'
 import { formatearPorcentaje, formatearPrecio, etiquetaEstado } from './formato'
 import { useIdioma } from './contextoIdioma'
-import './PantallaMercado.css'
 
-export function PantallaMercado({
-  onOperar,
-}: {
-  onOperar: (simbolo: SimboloActivo) => void
-}) {
-  const { spot, mark, ahora } = useCarteraApp()
+export function PantallaMercado() {
+  const { spot, mark } = useMercadoApp()
+  const ahora = useAhora()
   const { idioma, t } = useIdioma()
 
   return (
@@ -43,9 +40,13 @@ export function PantallaMercado({
           const cambio = precioSpot.cambio24h
           return (
             <article className="market-row" key={activo.simbolo}>
-              <div className="market-row__asset">
+              <Enlace
+                ruta={{ nombre: 'mercado', simbolo: activo.simbolo }}
+                className="market-row__asset"
+              >
                 <span
                   className={`asset-mark asset-mark--${activo.codigo.toLowerCase()}`}
+                  aria-hidden="true"
                 >
                   {activo.codigo.slice(0, 1)}
                 </span>
@@ -53,9 +54,11 @@ export function PantallaMercado({
                   <strong>{activo.codigo}</strong>
                   <small>{activo.nombre} · USDT</small>
                 </span>
-              </div>
+              </Enlace>
               <strong className="market-row__price">
-                {vigenteSpot === null ? '—' : `${formatearPrecio(vigenteSpot)} USDT`}
+                {vigenteSpot === null
+                  ? '—'
+                  : `${formatearPrecio(vigenteSpot)} USDT`}
               </strong>
               <span
                 className={`market-change${
@@ -71,15 +74,24 @@ export function PantallaMercado({
                   : `${cambio >= 0 ? '+' : ''}${formatearPorcentaje(cambio)} %`}
               </span>
               <span className="market-row__mark">
-                {vigenteMark === null ? '—' : `${formatearPrecio(vigenteMark)} USDT`}
+                {vigenteMark === null
+                  ? '—'
+                  : `${formatearPrecio(vigenteMark)} USDT`}
               </span>
-              <button
-                type="button"
-                className="market-row__action"
-                onClick={() => onOperar(activo.simbolo)}
-              >
-                {t('Operar')}
-              </button>
+              <div className="market-row__actions">
+                <Enlace
+                  ruta={{ nombre: 'mercado', simbolo: activo.simbolo }}
+                  className="market-row__action market-row__action--ghost"
+                >
+                  {t('Ver gráfico')}
+                </Enlace>
+                <Enlace
+                  ruta={{ nombre: 'operar', simbolo: activo.simbolo }}
+                  className="market-row__action"
+                >
+                  {t('Operar')}
+                </Enlace>
+              </div>
               <small className="market-row__status">
                 <span
                   className={`status-dot status-dot--${precioSpot.estado}`}

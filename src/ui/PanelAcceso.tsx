@@ -1,18 +1,19 @@
 import { useEffect, useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { useCarteraApp } from '../data/contextoCartera'
+import { useAuthApp } from '../data/contextoAuth'
 import './Acceso.css'
+import { Enlace } from './navegacion'
 import { MiPerfil } from './MiPerfil'
 import { validarDatosRegistro } from '../data/validacionRegistro'
 import { traducirMensaje } from '../i18n'
 import { useIdioma } from './contextoIdioma'
-
-type ModoAcceso = 'entrar' | 'registro'
+import { EVENTO_SOLICITAR_ACCESO } from './solicitarAcceso'
+import type { ModoAcceso } from './solicitarAcceso'
 
 export function PanelAcceso() {
   const idBase = useId()
-  const { auth } = useCarteraApp()
+  const auth = useAuthApp()
   const { idioma, t } = useIdioma()
   const [abierto, setAbierto] = useState(false)
   const [modo, setModo] = useState<ModoAcceso>('entrar')
@@ -43,6 +44,22 @@ export function PanelAcceso() {
       document.body.style.overflow = overflowAnterior
     }
   }, [abierto])
+
+  useEffect(() => {
+    function alSolicitarAcceso(evento: Event): void {
+      const detalle = (evento as CustomEvent<{ modo?: ModoAcceso }>).detail
+      setModo(detalle?.modo === 'registro' ? 'registro' : 'entrar')
+      setError(null)
+      setMensaje(null)
+      setErrorCerrarSesion(null)
+      setAbierto(true)
+    }
+
+    window.addEventListener(EVENTO_SOLICITAR_ACCESO, alSolicitarAcceso)
+    return () => {
+      window.removeEventListener(EVENTO_SOLICITAR_ACCESO, alSolicitarAcceso)
+    }
+  }, [])
 
   if (!auth.configurado) {
     return null
@@ -405,6 +422,22 @@ export function PanelAcceso() {
                         ? t('Entrar a mi cartera')
                         : t('Crear cuenta')}
                   </button>
+                  <p className="auth-legal">
+                    {t('Al usar tu cuenta aceptas las condiciones de uso.')}{' '}
+                    <Enlace
+                      ruta={{ nombre: 'privacidad' }}
+                      onClick={cerrarModal}
+                    >
+                      {t('Política de privacidad')}
+                    </Enlace>{' '}
+                    ·{' '}
+                    <Enlace
+                      ruta={{ nombre: 'terminos' }}
+                      onClick={cerrarModal}
+                    >
+                      {t('Términos de uso')}
+                    </Enlace>
+                  </p>
                 </form>
               </div>
             </div>

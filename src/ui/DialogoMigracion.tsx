@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { useCarteraApp } from '../data/contextoCartera'
+import { useCarteraOpcional } from '../data/contextoCartera'
 import { formatearUsdt } from './formato'
 import { useIdioma } from './contextoIdioma'
 import './Acceso.css'
@@ -7,16 +7,18 @@ import './Acceso.css'
 export function DialogoMigracion() {
   const idBase = useId()
   const { t } = useIdioma()
+  const cartera = useCarteraOpcional()
+
+  if (cartera === null || cartera.migracionPendiente === null) {
+    return null
+  }
+
   const {
     migracionPendiente,
     guardando,
     confirmarSubirLocal,
     confirmarEmpezarNueva,
-  } = useCarteraApp()
-
-  if (!migracionPendiente) {
-    return null
-  }
+  } = cartera
 
   const totalOperaciones =
     migracionPendiente.operaciones.length +
@@ -39,25 +41,17 @@ export function DialogoMigracion() {
 
         <p className="auth-modal__text">
           {t(
-            'Todavía no tienes una cartera guardada en la nube, pero encontramos datos locales en este dispositivo. Elige qué quieres hacer antes de continuar:',
+            'Encontramos una cartera guardada en este navegador. Elige si quieres subirla a tu cuenta o empezar con una cartera nueva en la nube.',
           )}
         </p>
 
         <dl className="migration-summary">
           <div>
-            <dt>{t('Saldo disponible')}</dt>
+            <dt>{t('Saldo')}</dt>
             <dd>{formatearUsdt(migracionPendiente.cartera.saldo)} USDT</dd>
           </div>
           <div>
-            <dt>{t('Activos Spot')}</dt>
-            <dd>{migracionPendiente.cartera.activos.length}</dd>
-          </div>
-          <div>
-            <dt>{t('Posiciones abiertas')}</dt>
-            <dd>{migracionPendiente.posiciones.length}</dd>
-          </div>
-          <div>
-            <dt>{t('Movimientos')}</dt>
+            <dt>{t('Operaciones registradas')}</dt>
             <dd>{totalOperaciones}</dd>
           </div>
         </dl>

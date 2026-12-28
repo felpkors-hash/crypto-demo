@@ -1,265 +1,10 @@
-:root {
-  --fondo: #070b10;
-  --fondo-elevado: rgba(13, 22, 32, 0.88);
-  --fondo-control: rgba(20, 32, 46, 0.9);
-  --borde: rgba(125, 153, 179, 0.18);
-  --borde-fuerte: rgba(125, 153, 179, 0.32);
-  --texto: #dbe7f3;
-  --texto-suave: #8fa6bc;
-  --texto-tenue: #6d849a;
-  --acento: #38bdf8;
-  --verde: #22c55e;
-  --rojo: #ef4444;
-  --ambar: #f59e0b;
-  --radio: 18px;
-  --sombra: 0 18px 46px rgba(0, 0, 0, 0.36);
-
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    'Segoe UI', sans-serif;
-  color: var(--texto);
-  background: var(--fondo);
-  color-scheme: dark;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  min-width: 320px;
-  background: var(--fondo);
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  background:
-    radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.13), transparent 38%),
-    radial-gradient(circle at 100% 0%, rgba(34, 197, 94, 0.07), transparent 30%),
-    var(--fondo);
-}
-
-#root {
-  min-height: 100vh;
-}
-
-button {
-  font: inherit;
-}
-
-h1,
-h2,
-p {
-  margin: 0;
-}
-
-.mercado {
-  width: min(1120px, 100%);
-  margin: 0 auto;
-  padding: clamp(18px, 3vw, 34px);
-  display: flex;
-  flex-direction: column;
-  gap: clamp(16px, 2.4vw, 24px);
-}
-
-.mercado__cabecera {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 24px;
-  flex-wrap: wrap;
-}
-
-.mercado__titulo {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.mercado__etiqueta {
-  color: var(--acento);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
-.mercado__cabecera h1 {
-  font-size: clamp(1.8rem, 4vw, 2.7rem);
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-  color: #f8fafc;
-}
-
-.mercado__subtitulo {
-  max-width: 62ch;
-  color: var(--texto-suave);
-  font-size: clamp(0.88rem, 1.6vw, 1rem);
-  line-height: 1.5;
-}
-
-.mercado__reloj {
-  padding: 10px 14px;
-  border: 1px solid var(--borde);
-  border-radius: 999px;
-  background: rgba(13, 22, 32, 0.72);
-  color: var(--texto-suave);
-  font-size: 0.82rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.mercado__reloj strong {
-  color: var(--texto);
-  font-weight: 600;
-}
-
-.precios {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 16px;
-}
-
-.tarjeta,
 .grafico {
+  min-width: 0;
+  padding: clamp(14px, 2.2vw, 20px);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
   background: linear-gradient(180deg, rgba(17, 28, 40, 0.92), var(--fondo-elevado));
   box-shadow: var(--sombra);
-}
-
-.tarjeta {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: clamp(16px, 2.4vw, 22px);
-  min-width: 0;
-  transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.tarjeta--desactualizada {
-  border-color: rgba(245, 158, 11, 0.7);
-  box-shadow:
-    0 0 0 1px rgba(245, 158, 11, 0.15),
-    var(--sombra);
-}
-
-.tarjeta__cabecera {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.tarjeta__titulo {
-  font-size: 0.98rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  color: #f1f5f9;
-}
-
-.tarjeta__descripcion {
-  margin-top: 4px;
-  color: var(--texto-tenue);
-  font-size: 0.76rem;
-  line-height: 1.35;
-}
-
-.tarjeta__precio {
-  color: #f8fafc;
-  font-size: clamp(1.85rem, 4vw, 2.5rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.tarjeta__unidad {
-  color: var(--texto-tenue);
-  font-size: 0.44em;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.tarjeta__meta {
-  color: var(--texto-suave);
-  font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.estado {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 9px;
-  border: 1px solid var(--borde);
-  border-radius: 999px;
-  background: rgba(7, 11, 16, 0.45);
-  color: var(--texto-suave);
-  font-size: 0.7rem;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.estado__punto {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--texto-tenue);
-  flex: 0 0 auto;
-}
-
-.estado--conectado {
-  color: #86efac;
-}
-
-.estado--conectado .estado__punto {
-  background: var(--verde);
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
-}
-
-.estado--conectando,
-.estado--reconectando {
-  color: #fcd34d;
-}
-
-.estado--conectando .estado__punto,
-.estado--reconectando .estado__punto {
-  background: var(--ambar);
-  animation: pulso 1.2s ease-in-out infinite;
-}
-
-.estado--desconectado {
-  color: #fca5a5;
-}
-
-.estado--desconectado .estado__punto {
-  background: var(--rojo);
-}
-
-.aviso-precio {
-  padding: 9px 11px;
-  border: 1px solid rgba(245, 158, 11, 0.38);
-  border-radius: 10px;
-  background: rgba(245, 158, 11, 0.1);
-  color: #fcd34d;
-  font-size: 0.78rem;
-  line-height: 1.4;
-}
-
-.grafico {
-  padding: clamp(14px, 2.2vw, 20px);
-  min-width: 0;
 }
 
 .grafico__cabecera {
@@ -282,6 +27,7 @@ p {
   margin-top: 4px;
   color: var(--texto-tenue);
   font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .grafico__controles {
@@ -387,39 +133,7 @@ p {
   background: rgba(56, 189, 248, 0.24);
 }
 
-.mercado__pie {
-  color: var(--texto-tenue);
-  font-size: 0.75rem;
-  line-height: 1.5;
-  text-align: center;
-}
-
-@keyframes pulso {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.45;
-    transform: scale(0.82);
-  }
-}
-
 @media (max-width: 640px) {
-  .mercado {
-    padding: 14px;
-    gap: 14px;
-  }
-
-  .mercado__cabecera {
-    align-items: flex-start;
-  }
-
-  .mercado__reloj {
-    font-size: 0.76rem;
-  }
-
   .grafico__cabecera {
     flex-direction: column;
     align-items: stretch;
@@ -443,12 +157,6 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .estado--conectando .estado__punto,
-  .estado--reconectando .estado__punto {
-    animation: none;
-  }
-
-  .tarjeta,
   .intervalos__boton {
     transition: none;
   }

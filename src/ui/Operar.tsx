@@ -1,71 +1,59 @@
 import { useState } from 'react'
 import { ACTIVOS } from '../data/activos'
 import type { SimboloActivo } from '../data/activos'
-import { useCarteraApp } from '../data/contextoCartera'
-import { INTERVALOS_VELA } from '../data/binance'
+import { useAuthApp } from '../data/contextoAuth'
+import { useCarteraOpcional } from '../data/contextoCartera'
+import { useAhora } from '../data/contextoReloj'
+import { useMercadoApp } from '../data/contextoMercado'
 import { obtenerPrecioVigente } from '../data/precios'
-import type { IntervaloVela } from '../data/tipos'
-import { useVelas } from '../data/useVelas'
-import { GraficoVelas } from './GraficoVelas'
+import { GraficoActivo } from './GraficoActivo'
+import { Enlace } from './navegacion'
 import { PanelApalancamiento } from './PanelApalancamiento'
 import { PanelSpot } from './PanelSpot'
+import { solicitarAcceso } from './solicitarAcceso'
 import { formatearPorcentaje, formatearPrecio } from './formato'
 import { useIdioma } from './contextoIdioma'
-import { traducirMensaje } from '../i18n'
+import './PanelCartera.css'
 
-export function Operar({
-  simbolo,
-  onSimbolo,
-}: {
-  simbolo: SimboloActivo
-  onSimbolo: (simbolo: SimboloActivo) => void
-}) {
-  const {
-    estado,
-    spot,
-    mark,
-    ahora,
-    guardando,
-    cargandoCartera,
-    comprar,
-    vender,
-    abrir,
-    cerrar,
-    cerrarParcial,
-  } = useCarteraApp()
-  const [intervalo, setIntervalo] = useState<IntervaloVela>('1m')
+export function Operar({ simbolo }: { simbolo: SimboloActivo }) {
+  const cartera = useCarteraOpcional()
+  const auth = useAuthApp()
+  const { spot, mark } = useMercadoApp()
+  const ahora = useAhora()
   const [modo, setModo] = useState<'spot' | 'apalancamiento'>('spot')
-  const { idioma, t } = useIdioma()
-  const activo = ACTIVOS.find((item) => item.simbolo === simbolo) ?? ACTIVOS[0]
-  const precioSpotVigente = obtenerPrecioVigente(spot[simbolo], ahora)
-  const precioMarkVigente = obtenerPrecioVigente(mark[simbolo], ahora)
-  const velas = useVelas(intervalo, simbolo)
+  const { t } = useIdioma()
 
   return (
     <main className="app-content operating-screen">
       <header className="screen-heading">
         <p className="screen-kicker">{t('Precios de mercado en vivo')}</p>
         <h1>{t('Operar')}</h1>
+        <p className="screen-description">
+          {t(
+            'Elige un activo, consulta su gráfico público y, con sesión, practica compras Spot o posiciones apalancadas simuladas.',
+          )}
+        </p>
       </header>
       <div className="asset-picker" role="group" aria-label={t('Seleccionar activo')}>
         {ACTIVOS.map((opcion) => {
           const precioOpcion = obtenerPrecioVigente(spot[opcion.simbolo], ahora)
           const cambioOpcion = spot[opcion.simbolo].cambio24h
+          const activo = simbolo === opcion.simbolo
           return (
-            <button
+            <Enlace
               key={opcion.simbolo}
-              type="button"
+              ruta={{ nombre: 'operar', simbolo: opcion.simbolo }}
               className={
-                simbolo === opcion.simbolo
+                activo
                   ? 'asset-picker__button is-active'
                   : 'asset-picker__button'
               }
-              aria-pressed={simbolo === opcion.simbolo}
-              onClick={() => onSimbolo(opcion.simbolo)}
+              aria-current={activo ? 'page' : undefined}
             >
               <span className="asset-picker__top">
                 <span
                   className={`asset-mark asset-mark--sm asset-mark--${opcion.codigo.toLowerCase()}`}
+                  aria-hidden="true"
                 >
                   {opcion.codigo.slice(0, 1)}
                 </span>
@@ -89,133 +77,117 @@ export function Operar({
                   </small>
                 )}
               </span>
-            </button>
+            </Enlace>
           )
         })}
       </div>
-      <section className="grafico screen-chart" aria-labelledby="operar-chart-title">
-        <header className="grafico__cabecera">
-          <div>
-            <h2 id="operar-chart-title">{activo.par}</h2>
-            <p className="grafico__subtitulo">
-              {t('Precio spot:')}{' '}
-              {precioSpotVigente === null
-                ? '—'
-                : `${formatearPrecio(precioSpotVigente)} USDT`}
-              <span className="chart-sub-sep" aria-hidden="true">
-                ·
-              </span>
-              {t('Mark price:')}{' '}
-              {precioMarkVigente === null
-                ? '—'
-                : `${formatearPrecio(precioMarkVigente)} USDT`}
+      <GraficoActivo simbolo={simbolo} idTitulo="operar-chart-title" />
+      {cartera === null ? (
+        auth.cargando ? (
+          <p className="screen-status" role="status">
+            {t('Comprobando tu sesión…')}
+          </p>
+        ) : (
+          <section
+            className="screen-card acceso-requerido__card"
+            aria-labelledby="operar-acceso-titulo"
+          >
+            <p className="screen-kicker">{t('Operar · simulación educativa')}</p>
+            <h2 id="operar-acceso-titulo">{t('Inicia sesión para operar')}</h2>
+            <p>
+              {t(
+                'Inicia sesión o crea una cuenta para practicar compras Spot y posiciones apalancadas simuladas. El gráfico y los precios siguen disponibles sin cuenta.',
+              )}
             </p>
-          </div>
-          <div className="grafico__controles">
-            <div
-              className="intervalos"
-              role="group"
-              aria-label={t('Intervalo de velas')}
-            >
-              {INTERVALOS_VELA.map((valor) => (
-                <button
-                  key={valor}
-                  type="button"
-                  className={`intervalos__boton${
-                    valor === intervalo ? ' intervalos__boton--activo' : ''
-                  }`}
-                  aria-pressed={valor === intervalo}
-                  onClick={() => setIntervalo(valor)}
-                >
-                  {valor}
-                </button>
-              ))}
-            </div>
-          </div>
-        </header>
-        <div className="grafico__cuerpo">
-          <GraficoVelas
-            velas={velas.velas}
-            intervalo={intervalo}
-            simbolo={simbolo}
-            locale={idioma === 'pt-BR' ? 'pt-BR' : 'es-ES'}
-            idioma={idioma}
-          />
-          {velas.estadoCarga === 'cargando' && (
-            <div className="grafico__overlay" role="status">
-              {t('Cargando velas de {codigo}…', { codigo: activo.codigo })}
-            </div>
-          )}
-          {velas.estadoCarga === 'error' && (
-            <div className="grafico__overlay" role="alert">
-              <p>{traducirMensaje(velas.error ?? '', idioma)}</p>
+            <div className="acceso-requerido__actions">
               <button
                 type="button"
-                className="grafico__reintentar"
-                onClick={velas.reintentar}
+                className="boton boton--primario"
+                onClick={() => solicitarAcceso('entrar')}
               >
-                {t('Reintentar')}
+                {t('Iniciar sesión')}
+              </button>
+              <button
+                type="button"
+                className="boton boton--secundario"
+                onClick={() => solicitarAcceso('registro')}
+              >
+                {t('Crear cuenta')}
               </button>
             </div>
+          </section>
+        )
+      ) : (
+        <>
+          {!auth.configurado && (
+            <p className="dev-mode-banner" role="note">
+              {t(
+                'Modo local de desarrollo: Supabase no está configurado; las operaciones se guardan solo en este navegador.',
+              )}
+            </p>
           )}
-        </div>
-      </section>
-      <div className="trade-mode" role="tablist" aria-label={t('Tipo de operación')}>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={modo === 'spot'}
-          className={
-            modo === 'spot' ? 'trade-mode__tab is-active' : 'trade-mode__tab'
-          }
-          onClick={() => setModo('spot')}
-        >
-          Spot
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={modo === 'apalancamiento'}
-          className={
-            modo === 'apalancamiento'
-              ? 'trade-mode__tab is-active'
-              : 'trade-mode__tab'
-          }
-          onClick={() => setModo('apalancamiento')}
-        >
-          {t('Apalancamiento')}
-        </button>
-      </div>
-      <section className="screen-card trade-card" role="tabpanel">
-        {modo === 'spot' ? (
-          <PanelSpot
-            key={simbolo}
-            simbolo={simbolo}
-            mostrarHistorial={false}
-            guardando={guardando}
-            cargandoCartera={cargandoCartera}
-            estado={estado}
-            spot={spot[simbolo]}
-            ahora={ahora}
-            comprar={comprar}
-            vender={vender}
-          />
-        ) : (
-          <PanelApalancamiento
-            key={simbolo}
-            simbolo={simbolo}
-            mostrarHistorial={false}
-            guardando={guardando}
-            cargandoCartera={cargandoCartera}
-            estado={estado}
-            mark={mark[simbolo]}
-            ahora={ahora}
-            abrir={abrir}
-            cerrar={cerrar}
-            cerrarParcial={cerrarParcial}
-          />
-        )}
-      </section>
+          <div
+            className="trade-mode"
+            role="tablist"
+            aria-label={t('Tipo de operación')}
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={modo === 'spot'}
+              className={
+                modo === 'spot' ? 'trade-mode__tab is-active' : 'trade-mode__tab'
+              }
+              onClick={() => setModo('spot')}
+            >
+              Spot
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={modo === 'apalancamiento'}
+              className={
+                modo === 'apalancamiento'
+                  ? 'trade-mode__tab is-active'
+                  : 'trade-mode__tab'
+              }
+              onClick={() => setModo('apalancamiento')}
+            >
+              {t('Apalancamiento')}
+            </button>
+          </div>
+          <section className="screen-card trade-card" role="tabpanel">
+            {modo === 'spot' ? (
+              <PanelSpot
+                key={simbolo}
+                simbolo={simbolo}
+                mostrarHistorial={false}
+                guardando={cartera.guardando}
+                cargandoCartera={cartera.cargandoCartera}
+                estado={cartera.estado}
+                spot={spot[simbolo]}
+                ahora={ahora}
+                comprar={cartera.comprar}
+                vender={cartera.vender}
+              />
+            ) : (
+              <PanelApalancamiento
+                key={simbolo}
+                simbolo={simbolo}
+                mostrarHistorial={false}
+                guardando={cartera.guardando}
+                cargandoCartera={cartera.cargandoCartera}
+                estado={cartera.estado}
+                mark={mark[simbolo]}
+                ahora={ahora}
+                abrir={cartera.abrir}
+                cerrar={cartera.cerrar}
+                cerrarParcial={cartera.cerrarParcial}
+              />
+            )}
+          </section>
+        </>
+      )}
     </main>
   )
 }

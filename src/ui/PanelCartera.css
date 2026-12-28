@@ -117,14 +117,6 @@
   letter-spacing: 0.02em;
 }
 
-.valor--positiva {
-  color: #86efac !important;
-}
-
-.valor--negativa {
-  color: #fca5a5 !important;
-}
-
 .cartera__aviso {
   padding: 10px 12px;
   border: 1px solid rgba(245, 158, 11, 0.38);
@@ -374,62 +366,6 @@
   font-size: 0.77rem;
   line-height: 1.45;
   text-align: center;
-}
-
-.boton {
-  min-height: 40px;
-  padding: 8px 14px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 650;
-  line-height: 1.2;
-  cursor: pointer;
-  transition:
-    background 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease;
-}
-
-.boton:focus-visible {
-  outline: 2px solid var(--acento);
-  outline-offset: 2px;
-}
-
-.boton:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-}
-
-.boton--primario {
-  color: #04121c;
-  background: var(--acento);
-  border-color: rgba(255, 255, 255, 0.18);
-}
-
-.boton--primario:hover:not(:disabled) {
-  background: #7dd3fc;
-}
-
-.boton--secundario {
-  color: var(--texto);
-  background: rgba(125, 153, 179, 0.1);
-  border-color: var(--borde-fuerte);
-}
-
-.boton--secundario:hover:not(:disabled) {
-  background: rgba(125, 153, 179, 0.18);
-}
-
-.boton--peligro {
-  color: #fecaca;
-  background: rgba(239, 68, 68, 0.11);
-  border-color: rgba(239, 68, 68, 0.42);
-}
-
-.boton--peligro:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.2);
 }
 
 .operacion__atajo {

@@ -1,14 +1,7 @@
 import { createContext, useContext } from 'react'
-import type { EstadoAuth } from './useAuth'
-import type { PreciosPorActivo } from './tipos'
 import type { UseCarteraResultado } from './useCartera'
 
-export type CarteraApp = UseCarteraResultado & {
-  auth: EstadoAuth
-  spot: PreciosPorActivo
-  mark: PreciosPorActivo
-  ahora: number
-}
+export type CarteraApp = UseCarteraResultado
 
 export const ContextoCartera = createContext<CarteraApp | null>(null)
 
@@ -17,9 +10,13 @@ export function useCarteraApp(): CarteraApp {
 
   if (valor === null) {
     throw new Error(
-      'useCarteraApp debe usarse dentro de ProveedorCartera',
+      'useCarteraApp debe usarse dentro de ProveedorCartera con una sesión activa o modo local de desarrollo',
     )
   }
 
   return valor
+}
+
+export function useCarteraOpcional(): CarteraApp | null {
+  return useContext(ContextoCartera)
 }

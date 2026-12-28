@@ -246,6 +246,22 @@
   min-height: 44px;
 }
 
+.auth-legal {
+  color: var(--texto-tenue);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.auth-legal a {
+  color: var(--texto-suave);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.auth-legal a:hover {
+  color: #f8fafc;
+}
+
 .migration-summary {
   margin: 0;
   padding: 14px 16px;

@@ -1,3 +1,4 @@
+import { Enlace } from './navegacion'
 import { useIdioma } from './contextoIdioma'
 
 const SECCIONES = [
@@ -42,7 +43,12 @@ export function ComoFunciona() {
         <p className="screen-kicker">
           {t('EyesFX · Simulación y análisis educativo')}
         </p>
-        <h1>{t('Cómo funciona')}</h1>
+        <h1>{t('Cómo funciona EyesFX')}</h1>
+        <p className="screen-description">
+          {t(
+            'Revisa cómo se calculan las simulaciones, qué datos se guardan y los límites de esta herramienta educativa.',
+          )}
+        </p>
       </header>
       <section
         className="how-it-works__grid"
@@ -54,6 +60,46 @@ export function ComoFunciona() {
             <p>{t(texto)}</p>
           </article>
         ))}
+      </section>
+      <section
+        className="info-legal"
+        aria-labelledby="informacion-legal-titulo"
+      >
+        <div className="screen-card__heading">
+          <div>
+            <p className="screen-kicker">{t('Información legal')}</p>
+            <h2 id="informacion-legal-titulo">{t('Más información')}</h2>
+            <p className="screen-description">
+              {t(
+                'Consulta las condiciones de uso y el tratamiento de tus datos.',
+              )}
+            </p>
+          </div>
+        </div>
+        <div className="info-legal__links">
+          <Enlace
+            ruta={{ nombre: 'privacidad' }}
+            className="info-legal__card"
+          >
+            <strong>{t('Política de privacidad')}</strong>
+            <span>
+              {t(
+                'El tratamiento de tus datos personales se describe en la Política de privacidad.',
+              )}
+            </span>
+          </Enlace>
+          <Enlace
+            ruta={{ nombre: 'terminos' }}
+            className="info-legal__card"
+          >
+            <strong>{t('Términos de uso')}</strong>
+            <span>
+              {t(
+                'Al usar EyesFX aceptas estas condiciones. Si no estás de acuerdo, no uses la aplicación.',
+              )}
+            </span>
+          </Enlace>
+        </div>
       </section>
     </main>
   )
