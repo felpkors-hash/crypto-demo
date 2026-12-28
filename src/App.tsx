@@ -5,6 +5,9 @@ import { DialogoMigracion } from './ui/DialogoMigracion'
 import { PanelAcceso } from './ui/PanelAcceso'
 import { ProveedorCartera } from './ui/ProveedorCartera'
 import { ErrorBoundary } from './ui/ErrorBoundary'
+import { useIdioma } from './ui/contextoIdioma'
+import { SelectorIdioma } from './ui/SelectorIdioma'
+import type { ClaveTraduccion } from './i18n'
 import './ui/PanelCartera.css'
 import './ui/Aplicacion.css'
 
@@ -25,7 +28,7 @@ const PantallaMercado = lazy(() =>
 
 type Pantalla = 'inicio' | 'mercados' | 'operar' | 'historial'
 
-const PANTALLAS: readonly { id: Pantalla; etiqueta: string }[] = [
+const PANTALLAS: readonly { id: Pantalla; etiqueta: ClaveTraduccion }[] = [
   { id: 'inicio', etiqueta: 'Inicio' },
   { id: 'mercados', etiqueta: 'Mercados' },
   { id: 'operar', etiqueta: 'Operar' },
@@ -35,6 +38,7 @@ const PANTALLAS: readonly { id: Pantalla; etiqueta: string }[] = [
 function App() {
   const [pantalla, setPantalla] = useState<Pantalla>('inicio')
   const [simbolo, setSimbolo] = useState<SimboloActivo>('BTCUSDT')
+  const { t } = useIdioma()
 
   return (
     <ErrorBoundary>
@@ -52,7 +56,7 @@ function App() {
               <span className="app-brand__mark">E</span>
               <span className="app-brand__accent">EyesFX</span>
             </a>
-            <nav className="app-navigation" aria-label="Navegación principal">
+            <nav className="app-navigation" aria-label={t('Navegación principal')}>
               {PANTALLAS.map((item) => (
                 <button
                   key={item.id}
@@ -65,18 +69,19 @@ function App() {
                   aria-current={pantalla === item.id ? 'page' : undefined}
                   onClick={() => setPantalla(item.id)}
                 >
-                  {item.etiqueta}
+                  {t(item.etiqueta)}
                 </button>
               ))}
             </nav>
-            <span className="demo-badge">Simulación · Paper trading</span>
+            <SelectorIdioma />
+            <span className="demo-badge">{t('Simulación · Paper trading')}</span>
             <PanelAcceso />
           </header>
           <AvisoSincronizacion />
           <Suspense
             fallback={
               <main className="app-content" role="status">
-                Cargando pantalla…
+                {t('Cargando pantalla…')}
               </main>
             }
           >
@@ -103,7 +108,7 @@ function App() {
             {pantalla === 'historial' && <Historial />}
           </Suspense>
           <DialogoMigracion />
-          <nav className="mobile-navigation" aria-label="Navegación móvil">
+          <nav className="mobile-navigation" aria-label={t('Navegación móvil')}>
             {PANTALLAS.map((item) => (
               <button
                 key={item.id}
@@ -120,7 +125,7 @@ function App() {
                   className={`mobile-navigation__icon mobile-navigation__icon--${item.id}`}
                   aria-hidden="true"
                 />
-                <span>{item.etiqueta}</span>
+                <span>{t(item.etiqueta)}</span>
               </button>
             ))}
           </nav>

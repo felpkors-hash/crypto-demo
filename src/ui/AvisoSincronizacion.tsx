@@ -1,7 +1,10 @@
 import { useCarteraApp } from '../data/contextoCartera'
+import { traducirMensaje } from '../i18n'
 import './Acceso.css'
+import { useIdioma } from './contextoIdioma'
 
 export function AvisoSincronizacion() {
+  const { idioma, t } = useIdioma()
   const {
     auth,
     cargandoCartera,
@@ -14,7 +17,7 @@ export function AvisoSincronizacion() {
   if (avisoSincronizacion !== null) {
     return (
       <div className="sync-banner sync-banner--alert" role="alert">
-        <p>{avisoSincronizacion}</p>
+        <p>{traducirMensaje(avisoSincronizacion, idioma)}</p>
         <div className="sync-banner__actions">
           {auth.usuario && (
             <button
@@ -22,7 +25,7 @@ export function AvisoSincronizacion() {
               className="auth-button auth-button--ghost"
               onClick={() => void recargarCartera()}
             >
-              Reintentar
+              {t('Reintentar')}
             </button>
           )}
           {!resultadoIncierto && (
@@ -31,7 +34,7 @@ export function AvisoSincronizacion() {
               className="auth-button auth-button--ghost"
               onClick={limpiarAvisoSincronizacion}
             >
-              Cerrar
+              {t('Cerrar')}
             </button>
           )}
         </div>
@@ -42,7 +45,7 @@ export function AvisoSincronizacion() {
   if (auth.configurado && auth.usuario && cargandoCartera) {
     return (
       <div className="sync-banner" role="status">
-        <p>Cargando tu cartera desde la nube…</p>
+        <p>{t('Cargando tu cartera desde la nube…')}</p>
       </div>
     )
   }
@@ -51,8 +54,9 @@ export function AvisoSincronizacion() {
     return (
       <div className="sync-banner" role="status">
         <p>
-          Inicia sesión para guardar y sincronizar tu cartera ficticia entre
-          dispositivos.
+          {t(
+            'Inicia sesión para guardar y sincronizar tu cartera ficticia entre dispositivos.',
+          )}
         </p>
       </div>
     )

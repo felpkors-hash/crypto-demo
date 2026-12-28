@@ -9,7 +9,9 @@ import { useVelas } from '../data/useVelas'
 import { GraficoVelas } from './GraficoVelas'
 import { PanelApalancamiento } from './PanelApalancamiento'
 import { PanelSpot } from './PanelSpot'
-import { formatearPrecio } from './formato'
+import { formatearPorcentaje, formatearPrecio } from './formato'
+import { useIdioma } from './contextoIdioma'
+import { traducirMensaje } from '../i18n'
 
 export function Operar({
   simbolo,
@@ -33,6 +35,7 @@ export function Operar({
   } = useCarteraApp()
   const [intervalo, setIntervalo] = useState<IntervaloVela>('1m')
   const [modo, setModo] = useState<'spot' | 'apalancamiento'>('spot')
+  const { idioma, t } = useIdioma()
   const activo = ACTIVOS.find((item) => item.simbolo === simbolo) ?? ACTIVOS[0]
   const precioSpotVigente = obtenerPrecioVigente(spot[simbolo], ahora)
   const precioMarkVigente = obtenerPrecioVigente(mark[simbolo], ahora)
@@ -41,10 +44,10 @@ export function Operar({
   return (
     <main className="app-content operating-screen">
       <header className="screen-heading">
-        <p className="screen-kicker">Precios en vivo · cartera ficticia</p>
-        <h1>Operar</h1>
+        <p className="screen-kicker">{t('Precios en vivo · cartera ficticia')}</p>
+        <h1>{t('Operar')}</h1>
       </header>
-      <div className="asset-picker" role="group" aria-label="Seleccionar activo">
+      <div className="asset-picker" role="group" aria-label={t('Seleccionar activo')}>
         {ACTIVOS.map((opcion) => {
           const precioOpcion = obtenerPrecioVigente(spot[opcion.simbolo], ahora)
           const cambioOpcion = spot[opcion.simbolo].cambio24h
@@ -82,7 +85,7 @@ export function Operar({
                     }
                   >
                     {cambioOpcion >= 0 ? '+' : ''}
-                    {cambioOpcion.toFixed(2)} %
+                    {formatearPorcentaje(cambioOpcion)} %
                   </small>
                 )}
               </span>
@@ -95,14 +98,14 @@ export function Operar({
           <div>
             <h2 id="operar-chart-title">{activo.par}</h2>
             <p className="grafico__subtitulo">
-              Precio spot:{' '}
+              {t('Precio spot:')}{' '}
               {precioSpotVigente === null
                 ? '—'
                 : `${formatearPrecio(precioSpotVigente)} USDT`}
               <span className="chart-sub-sep" aria-hidden="true">
                 ·
               </span>
-              Mark:{' '}
+              {t('Mark price:')}{' '}
               {precioMarkVigente === null
                 ? '—'
                 : `${formatearPrecio(precioMarkVigente)} USDT`}
@@ -112,7 +115,7 @@ export function Operar({
             <div
               className="intervalos"
               role="group"
-              aria-label="Intervalo de velas"
+              aria-label={t('Intervalo de velas')}
             >
               {INTERVALOS_VELA.map((valor) => (
                 <button
@@ -131,27 +134,33 @@ export function Operar({
           </div>
         </header>
         <div className="grafico__cuerpo">
-          <GraficoVelas velas={velas.velas} intervalo={intervalo} simbolo={simbolo} />
+          <GraficoVelas
+            velas={velas.velas}
+            intervalo={intervalo}
+            simbolo={simbolo}
+            locale={idioma === 'pt-BR' ? 'pt-BR' : 'es-ES'}
+            idioma={idioma}
+          />
           {velas.estadoCarga === 'cargando' && (
             <div className="grafico__overlay" role="status">
-              Cargando velas de {activo.codigo}…
+              {t('Cargando velas de {codigo}…', { codigo: activo.codigo })}
             </div>
           )}
           {velas.estadoCarga === 'error' && (
             <div className="grafico__overlay" role="alert">
-              <p>{velas.error}</p>
+              <p>{traducirMensaje(velas.error ?? '', idioma)}</p>
               <button
                 type="button"
                 className="grafico__reintentar"
                 onClick={velas.reintentar}
               >
-                Reintentar
+                {t('Reintentar')}
               </button>
             </div>
           )}
         </div>
       </section>
-      <div className="trade-mode" role="tablist" aria-label="Tipo de operación">
+      <div className="trade-mode" role="tablist" aria-label={t('Tipo de operación')}>
         <button
           type="button"
           role="tab"
@@ -174,7 +183,7 @@ export function Operar({
           }
           onClick={() => setModo('apalancamiento')}
         >
-          Apalancamiento
+          {t('Apalancamiento')}
         </button>
       </div>
       <section className="screen-card trade-card" role="tabpanel">

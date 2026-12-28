@@ -36,6 +36,8 @@ import {
   mensajeErrorPersistencia,
   textoBloqueo,
 } from './mensajes'
+import { useIdioma } from './contextoIdioma'
+import { traducir, traducirMensaje } from '../i18n'
 
 type Props = {
   simbolo?: SimboloActivo
@@ -84,21 +86,33 @@ function mensajeErrorCartera(
 
   switch (codigo) {
     case 'SALDO_INSUFICIENTE':
-      return 'Saldo insuficiente para pagar el importe y la comisión.'
+      return traducir('Saldo insuficiente para pagar el importe y la comisión.')
     case 'MONTO_INVALIDO':
       return unidad !== 'USDT'
-        ? `La cantidad en ${activo} debe ser mayor que 0.`
-        : 'El monto en USDT debe ser mayor que 0.'
+        ? traducir('La cantidad en {activo} debe ser mayor que 0.', 'es', {
+            activo,
+          })
+        : traducir('El monto en USDT debe ser mayor que 0.')
     case 'PRECIO_INVALIDO':
-      return 'El precio spot no es válido.'
+      return traducir('El precio spot no es válido.')
     case 'CANTIDAD_INVALIDA':
       return unidad === 'USDT'
-        ? 'El importe en USDT debe ser mayor que 0.'
-        : `La cantidad en ${activo} debe ser mayor que 0.`
+        ? traducir('El importe en USDT debe ser mayor que 0.')
+        : traducir('La cantidad en {activo} debe ser mayor que 0.', 'es', {
+            activo,
+          })
     case 'ACTIVO_INSUFICIENTE':
       return unidad === 'USDT'
-        ? `El importe supera el valor de ${activo} disponible.`
-        : `No tienes suficiente ${activo} para vender esa cantidad.`
+        ? traducir(
+            'El importe supera el valor de {activo} disponible.',
+            'es',
+            { activo },
+          )
+        : traducir(
+            'No tienes suficiente {activo} para vender esa cantidad.',
+            'es',
+            { activo },
+          )
   }
 }
 
@@ -143,6 +157,7 @@ function SelectorUnidad({
 }
 
 function DetalleOperacion({ operacion }: { operacion: Operacion }) {
+  const { t } = useIdioma()
   const esCompra = operacion.tipo === 'compra'
   const importe = esCompra ? operacion.totalPagado : operacion.importeNeto
   const activo = obtenerActivo(operacion.simbolo)
@@ -153,7 +168,7 @@ function DetalleOperacion({ operacion }: { operacion: Operacion }) {
     <li className="historial__item">
       <div className="historial__cabecera">
         <span className={`historial__tipo historial__tipo--${operacion.tipo}`}>
-          {esCompra ? 'Compra' : 'Venta'}
+          {t(esCompra ? 'Compra' : 'Venta')}
         </span>
         <time
           className="historial__fecha"
@@ -165,24 +180,24 @@ function DetalleOperacion({ operacion }: { operacion: Operacion }) {
 
       <dl className="historial__detalles">
         <div>
-          <dt>Cantidad</dt>
+          <dt>{t('Cantidad')}</dt>
           <dd>{formatearCantidadActivo(operacion.cantidad, decimales)} {codigo}</dd>
         </div>
         <div>
-          <dt>Precio</dt>
+          <dt>{t('Precio')}</dt>
           <dd>{formatearUsdt(operacion.precio)} USDT</dd>
         </div>
         <div>
-          <dt>Comisión</dt>
+          <dt>{t('Comisión')}</dt>
           <dd>{formatearUsdt(operacion.comision)} USDT</dd>
         </div>
         <div>
-          <dt>{esCompra ? 'Total pagado' : 'Recibido'}</dt>
+          <dt>{t(esCompra ? 'Total pagado' : 'Recibido')}</dt>
           <dd>{formatearUsdt(importe)} USDT</dd>
         </div>
         {operacion.tipo === 'venta' && (
           <div>
-            <dt>Ganancia / pérdida realizada</dt>
+            <dt>{t('Ganancia / pérdida realizada')}</dt>
             <dd className={claseValor(operacion.gananciaRealizada)}>
               {formatearGanancia(operacion.gananciaRealizada)} USDT
             </dd>
@@ -205,6 +220,7 @@ export function PanelSpot({
   vender,
 }: Props) {
   const idBase = useId()
+  const { idioma, t } = useIdioma()
   const { cartera, operaciones } = estado
   const catalogo = obtenerActivo(simbolo)
   const codigo = catalogo?.codigo ?? 'BTC'
@@ -300,30 +316,36 @@ export function PanelSpot({
 
   const textoVacioCompra = compraMaxima
     ? spot.precio === null
-      ? 'Esperando el precio spot para calcular la vista previa.'
+      ? t('Esperando el precio spot para calcular la vista previa.')
       : valorCompra === null
-        ? 'No hay saldo disponible para comprar.'
-        : 'Revisa el importe para ver la vista previa.'
+        ? t('No hay saldo disponible para comprar.')
+        : t('Revisa el importe para ver la vista previa.')
     : analisisCompra.vacio
       ? unidadCompra === 'USDT'
-        ? 'Introduce un monto en USDT para ver la vista previa.'
-        : `Introduce una cantidad en ${codigo} para ver la vista previa.`
+        ? t('Introduce un monto en USDT para ver la vista previa.')
+        : t('Introduce una cantidad en {activo} para ver la vista previa.', {
+            activo: codigo,
+          })
       : spot.precio === null
-        ? 'Esperando el precio spot para calcular la vista previa.'
-        : 'Revisa el importe para ver la vista previa.'
+        ? t('Esperando el precio spot para calcular la vista previa.')
+        : t('Revisa el importe para ver la vista previa.')
 
   const textoVacioVenta =
     !venderTodo && analisisVenta.vacio
       ? activoBtc
         ? unidadVenta === 'USDT'
-          ? 'Introduce un importe en USDT para ver la vista previa.'
-          : `Introduce una cantidad en ${codigo} para ver la vista previa.`
-        : `No tienes ${codigo} para vender.`
+          ? t('Introduce un importe en USDT para ver la vista previa.')
+          : t('Introduce una cantidad en {activo} para ver la vista previa.', {
+              activo: codigo,
+            })
+        : t('No tienes {activo} para vender.', { activo: codigo })
       : spot.precio === null
-        ? 'Esperando el precio spot para calcular la vista previa.'
+        ? t('Esperando el precio spot para calcular la vista previa.')
         : venderTodo && activoBtc
-          ? `Revisa la vista previa para vender todo tu ${codigo}.`
-          : 'Revisa el importe para ver la vista previa.'
+          ? t('Revisa la vista previa para vender todo tu {activo}.', {
+              activo: codigo,
+            })
+          : t('Revisa el importe para ver la vista previa.')
 
   const operacionesRecientes = [...operaciones].reverse()
 
@@ -424,7 +446,9 @@ export function PanelSpot({
     )
 
     if (!previewActual.ok) {
-      setErrorCompra(mensajeErrorCartera(previewActual.error, unidadCompra, codigo))
+      setErrorCompra(
+        mensajeErrorCartera(previewActual.error, unidadCompra, codigo),
+      )
       return
     }
 
@@ -436,7 +460,9 @@ export function PanelSpot({
     )
 
     if (!resultado.ok) {
-      setErrorCompra(mensajeErrorCartera(resultado.error, unidadCompra, codigo))
+      setErrorCompra(
+        mensajeErrorCartera(resultado.error, unidadCompra, codigo),
+      )
       return
     }
 
@@ -467,7 +493,9 @@ export function PanelSpot({
     }
 
     const valor =
-      venderTodo && activoBtc ? null : analizarEntrada(cantidadVenta).valor
+      venderTodo && activoBtc
+        ? null
+        : analizarEntrada(cantidadVenta).valor
     const previewActual =
       venderTodo && activoBtc
         ? previsualizarVentaTodo(cartera, precio, timestamp, simbolo)
@@ -487,7 +515,9 @@ export function PanelSpot({
     }
 
     if (!previewActual.ok) {
-      setErrorVenta(mensajeErrorCartera(previewActual.error, unidadVenta, codigo))
+      setErrorVenta(
+        mensajeErrorCartera(previewActual.error, unidadVenta, codigo),
+      )
       return
     }
 
@@ -499,7 +529,9 @@ export function PanelSpot({
     )
 
     if (!resultado.ok) {
-      setErrorVenta(mensajeErrorCartera(resultado.error, unidadVenta, codigo))
+      setErrorVenta(
+        mensajeErrorCartera(resultado.error, unidadVenta, codigo),
+      )
       return
     }
 
@@ -512,7 +544,7 @@ export function PanelSpot({
     <div className="panel-pestana">
       {bloqueo !== null && (
         <p className="cartera__aviso" role="status">
-          {textoBloqueo(bloqueo, 'spot')}
+          {traducirMensaje(textoBloqueo(bloqueo, 'spot'), idioma)}
         </p>
       )}
 
@@ -522,9 +554,13 @@ export function PanelSpot({
           aria-labelledby={`${idBase}-compra-titulo`}
         >
           <header className="operacion__cabecera">
-            <h3 id={`${idBase}-compra-titulo`}>Comprar {codigo}</h3>
+            <h3 id={`${idBase}-compra-titulo`}>
+              {t('Comprar {activo}', { activo: codigo })}
+            </h3>
             <p>
-              Escribe en USDT o {codigo} y revisa la conversión al precio spot.
+              {t('Escribe en USDT o {activo} y revisa la conversión al precio spot.', {
+                activo: codigo,
+              })}
             </p>
           </header>
 
@@ -533,11 +569,11 @@ export function PanelSpot({
               <div className="operacion__campo-cabecera">
                 <label htmlFor={`${idBase}-monto`}>
                   {unidadCompra === 'USDT'
-                    ? 'Monto en USDT'
-                    : `Cantidad en ${codigo}`}
+                    ? t('Monto en USDT')
+                    : t('Cantidad en {activo}', { activo: codigo })}
                 </label>
                 <SelectorUnidad
-                  etiqueta="Unidad para comprar"
+                  etiqueta={t('Unidad para comprar')}
                   unidad={unidadCompra}
                   onCambiar={cambiarUnidadCompra}
                   opciones={unidades}
@@ -581,21 +617,22 @@ export function PanelSpot({
                     setErrorCompra(null)
                   }}
                 >
-                  Máximo
+                  {t('Máximo')}
                 </button>
               </div>
               <p
                 className="operacion__ayuda"
                 id={`${idBase}-monto-ayuda`}
               >
-                Acepta coma o punto decimal: 0,01 o 0.01. Sin separadores de
-                miles.
+                {t(
+                  'Acepta coma o punto decimal: 0,01 o 0.01. Sin separadores de miles.',
+                )}
               </p>
             </div>
 
             {mensajeErrorCompra !== null && (
               <p className="operacion__error" role="alert">
-                {mensajeErrorCompra}
+                {traducirMensaje(mensajeErrorCompra, idioma)}
               </p>
             )}
 
@@ -603,25 +640,25 @@ export function PanelSpot({
               {previewCompra?.ok === true ? (
                 <dl className="vista-previa__lista">
                   <div>
-                    <dt>Precio spot</dt>
+                    <dt>{t('Precio spot')}</dt>
                     <dd>{formatearUsdt(previewCompra.valor.precio)} USDT</dd>
                   </div>
                   <div>
-                    <dt>Valor de compra</dt>
+                    <dt>{t('Valor de compra')}</dt>
                     <dd>{formatearUsdt(previewCompra.valor.monto)} USDT</dd>
                   </div>
                   <div>
-                    <dt>Recibes</dt>
+                    <dt>{t('Recibes')}</dt>
                     <dd>
                       {formatearCantidadActivo(previewCompra.valor.cantidad, decimales)} {codigo}
                     </dd>
                   </div>
                   <div>
-                    <dt>Comisión</dt>
+                    <dt>{t('Comisión')}</dt>
                     <dd>{formatearUsdt(previewCompra.valor.comision)} USDT</dd>
                   </div>
                   <div className="vista-previa__destacado">
-                    <dt>Total a pagar</dt>
+                    <dt>{t('Total a pagar')}</dt>
                     <dd>
                       {formatearUsdt(previewCompra.valor.totalPagado)} USDT
                     </dd>
@@ -637,7 +674,7 @@ export function PanelSpot({
               className="boton boton--primario"
               disabled={!puedeConfirmarCompra}
             >
-              {guardando ? 'Guardando…' : 'Confirmar compra'}
+              {guardando ? t('Guardando…') : t('Confirmar compra')}
             </button>
           </form>
         </section>
@@ -647,9 +684,13 @@ export function PanelSpot({
           aria-labelledby={`${idBase}-venta-titulo`}
         >
           <header className="operacion__cabecera">
-            <h3 id={`${idBase}-venta-titulo`}>Vender {codigo}</h3>
+            <h3 id={`${idBase}-venta-titulo`}>
+              {t('Vender {activo}', { activo: codigo })}
+            </h3>
             <p>
-              Escribe en {codigo} o USDT y revisa la conversión al precio spot.
+              {t('Escribe en {activo} o USDT y revisa la conversión al precio spot.', {
+                activo: codigo,
+              })}
             </p>
           </header>
 
@@ -658,11 +699,11 @@ export function PanelSpot({
               <div className="operacion__campo-cabecera">
                 <label htmlFor={`${idBase}-cantidad`}>
                   {unidadVenta !== 'USDT'
-                    ? `Cantidad en ${codigo}`
-                    : 'Importe en USDT'}
+                    ? t('Cantidad en {activo}', { activo: codigo })
+                    : t('Importe en USDT')}
                 </label>
                 <SelectorUnidad
-                  etiqueta="Unidad para vender"
+                  etiqueta={t('Unidad para vender')}
                   unidad={unidadVenta}
                   onCambiar={cambiarUnidadVenta}
                   opciones={unidades}
@@ -706,21 +747,22 @@ export function PanelSpot({
                     setErrorVenta(null)
                   }}
                 >
-                  Vender todo
+                  {t('Vender todo')}
                 </button>
               </div>
               <p
                 className="operacion__ayuda"
                 id={`${idBase}-cantidad-ayuda`}
               >
-                Acepta coma o punto decimal: 0,01 o 0.01. Sin separadores de
-                miles.
+                {t(
+                  'Acepta coma o punto decimal: 0,01 o 0.01. Sin separadores de miles.',
+                )}
               </p>
             </div>
 
             {mensajeErrorVenta !== null && (
               <p className="operacion__error" role="alert">
-                {mensajeErrorVenta}
+                {traducirMensaje(mensajeErrorVenta, idioma)}
               </p>
             )}
 
@@ -728,33 +770,33 @@ export function PanelSpot({
               {previewVenta?.ok === true ? (
                 <dl className="vista-previa__lista">
                   <div>
-                    <dt>Precio spot</dt>
+                    <dt>{t('Precio spot')}</dt>
                     <dd>{formatearUsdt(previewVenta.valor.precio)} USDT</dd>
                   </div>
                   <div>
-                    <dt>{codigo} vendidos</dt>
+                    <dt>{t('{activo} vendidos', { activo: codigo })}</dt>
                     <dd>
                       {formatearCantidadActivo(previewVenta.valor.cantidad, decimales)} {codigo}
                     </dd>
                   </div>
                   <div>
-                    <dt>Valor de venta</dt>
+                    <dt>{t('Valor de venta')}</dt>
                     <dd>
                       {formatearUsdt(previewVenta.valor.importeBruto)} USDT
                     </dd>
                   </div>
                   <div>
-                    <dt>Comisión</dt>
+                    <dt>{t('Comisión')}</dt>
                     <dd>{formatearUsdt(previewVenta.valor.comision)} USDT</dd>
                   </div>
                   <div className="vista-previa__destacado">
-                    <dt>Recibes</dt>
+                    <dt>{t('Recibes')}</dt>
                     <dd>
                       {formatearUsdt(previewVenta.valor.importeNeto)} USDT
                     </dd>
                   </div>
                   <div>
-                    <dt>Ganancia / pérdida realizada</dt>
+                    <dt>{t('Ganancia / pérdida realizada')}</dt>
                     <dd
                       className={claseValor(
                         previewVenta.valor.gananciaRealizada,
@@ -777,7 +819,7 @@ export function PanelSpot({
               className="boton boton--primario"
               disabled={!puedeConfirmarVenta}
             >
-              {guardando ? 'Guardando…' : 'Confirmar venta'}
+              {guardando ? t('Guardando…') : t('Confirmar venta')}
             </button>
           </form>
         </section>
@@ -789,16 +831,16 @@ export function PanelSpot({
       >
         <header className="historial__cabecera-seccion">
           <h3 id={`${idBase}-historial-titulo`}>
-            Historial de operaciones Spot
+            {t('Historial de operaciones Spot')}
           </h3>
           <span className="historial__contador">
             {operaciones.length}{' '}
-            {operaciones.length === 1 ? 'operación' : 'operaciones'}
+            {t(operaciones.length === 1 ? 'operación' : 'operaciones')}
           </span>
         </header>
 
         {operacionesRecientes.length === 0 ? (
-          <p className="historial__vacio">Aún no hay operaciones spot.</p>
+          <p className="historial__vacio">{t('Aún no hay operaciones spot.')}</p>
         ) : (
           <ol className="historial__lista">
             {operacionesRecientes.map((operacion, indice) => (

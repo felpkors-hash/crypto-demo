@@ -1,4 +1,6 @@
 export type CodigoErrorEntrada = 'VACIO' | 'AMBIGUO' | 'FORMATO_INVALIDO'
+import { traducir } from '../i18n'
+import type { Idioma } from '../i18n'
 
 export type ResultadoEntrada =
   | { ok: true; valor: number }
@@ -49,13 +51,22 @@ export function parsearNumeroDecimal(texto: string): ResultadoEntrada {
     : { ok: false, error: 'FORMATO_INVALIDO' }
 }
 
-export function mensajeErrorEntrada(codigo: CodigoErrorEntrada): string {
+export function mensajeErrorEntrada(
+  codigo: CodigoErrorEntrada,
+  idioma: Idioma = 'es',
+): string {
   switch (codigo) {
     case 'VACIO':
-      return 'Introduce un número.'
+      return traducir('Introduce un número.', idioma)
     case 'AMBIGUO':
-      return 'Formato ambiguo: no uses separadores de miles. Escribe la coma o el punto solo para decimales (por ejemplo, 1000,50 o 1000.50, no 1.000,50).'
+      return traducir(
+        'Formato ambiguo: no uses separadores de miles. Escribe la coma o el punto solo para decimales (por ejemplo, 1000,50 o 1000.50, no 1.000,50).',
+        idioma,
+      )
     case 'FORMATO_INVALIDO':
-      return 'Número no válido. Escribe solo dígitos y, si hay decimales, coma o punto (por ejemplo, 0,01 o 0.01).'
+      return traducir(
+        'Número no válido. Escribe solo dígitos y, si hay decimales, coma o punto (por ejemplo, 0,01 o 0.01).',
+        idioma,
+      )
   }
 }

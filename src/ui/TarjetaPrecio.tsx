@@ -2,8 +2,11 @@ import type { EstadoConexion } from '../data/tipos'
 import {
   etiquetaEstado,
   formatearHora,
+  formatearNumero,
   formatearPrecio,
 } from './formato'
+import { useIdioma } from './contextoIdioma'
+import { traducirMensaje } from '../i18n'
 
 type Props = {
   titulo: string
@@ -26,6 +29,7 @@ export function TarjetaPrecio({
   desactualizado,
   ahora,
 }: Props) {
+  const { idioma, t } = useIdioma()
   const segundosSinActualizar =
     actualizadoEn !== null
       ? Math.max(0, Math.floor((ahora - actualizadoEn) / 1000))
@@ -34,16 +38,20 @@ export function TarjetaPrecio({
   return (
     <article
       className={`tarjeta${desactualizado ? ' tarjeta--desactualizada' : ''}`}
-      aria-label={titulo}
+      aria-label={traducirMensaje(titulo, idioma)}
     >
       <header className="tarjeta__cabecera">
         <div>
-          <h2 className="tarjeta__titulo">{titulo}</h2>
-          <p className="tarjeta__descripcion">{descripcion}</p>
+          <h2 className="tarjeta__titulo">
+            {traducirMensaje(titulo, idioma)}
+          </h2>
+          <p className="tarjeta__descripcion">
+            {traducirMensaje(descripcion, idioma)}
+          </p>
         </div>
         <span className={`estado estado--${estado}`}>
           <span className="estado__punto" aria-hidden="true" />
-          {etiquetaEstado(estado, intentosReconexion)}
+          {etiquetaEstado(estado, intentosReconexion, idioma)}
         </span>
       </header>
 
@@ -54,14 +62,17 @@ export function TarjetaPrecio({
 
       <p className="tarjeta__meta">
         {actualizadoEn !== null
-          ? `Última actualización: ${formatearHora(actualizadoEn)} (hora local)`
-          : 'Esperando el primer dato…'}
+          ? t('Última actualización: {hora} (hora local)', {
+              hora: formatearHora(actualizadoEn),
+            })
+          : t('Esperando el primer dato…')}
       </p>
 
       {desactualizado && segundosSinActualizar !== null && (
         <p className="aviso-precio" role="status">
-          Precio desactualizado: {segundosSinActualizar} s sin actualizar
-          (más de 10 s).
+          {t('Precio desactualizado: {segundos} s sin actualizar (más de 10 s).', {
+            segundos: formatearNumero(segundosSinActualizar),
+          })}
         </p>
       )}
     </article>

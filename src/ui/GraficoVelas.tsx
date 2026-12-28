@@ -14,11 +14,15 @@ import type {
 } from 'lightweight-charts'
 import type { IntervaloVela, Vela } from '../data/tipos'
 import type { SimboloActivo } from '../data/activos'
+import { traducir } from '../i18n'
+import type { Idioma } from '../i18n'
 
 type Props = {
   velas: Vela[]
   intervalo: IntervaloVela
   simbolo?: SimboloActivo
+  locale: string
+  idioma: Idioma
 }
 
 function fechaLocalDeTime(time: Time): Date | null {
@@ -125,14 +129,14 @@ function esActualizacionDeLaUltimaVela(
   return true
 }
 
-function formatearCruceLocal(time: Time): string {
+function formatearCruceLocal(time: Time, locale: string): string {
   const fecha = fechaLocalDeTime(time)
 
   if (!fecha) {
     return ''
   }
 
-  return new Intl.DateTimeFormat('es-ES', {
+  return new Intl.DateTimeFormat(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -143,7 +147,13 @@ function formatearCruceLocal(time: Time): string {
   }).format(fecha)
 }
 
-export function GraficoVelas({ velas, intervalo, simbolo = 'BTCUSDT' }: Props) {
+export function GraficoVelas({
+  velas,
+  intervalo,
+  simbolo = 'BTCUSDT',
+  locale,
+  idioma,
+}: Props) {
   const contenedorRef = useRef<HTMLDivElement | null>(null)
   const chartRef = useRef<IChartApi | null>(null)
   const serieRef = useRef<ISeriesApi<'Candlestick'> | null>(null)
@@ -177,11 +187,16 @@ export function GraficoVelas({ velas, intervalo, simbolo = 'BTCUSDT' }: Props) {
         borderColor: 'rgba(125, 153, 179, 0.22)',
         timeVisible: true,
         secondsVisible: false,
-        tickMarkFormatter: formatearTickLocal,
+        tickMarkFormatter: (
+          time: Time,
+          tipo: TickMarkType,
+          _locale: string,
+        ) =>
+          formatearTickLocal(time, tipo, locale),
       },
       localization: {
-        locale: 'es-ES',
-        timeFormatter: formatearCruceLocal,
+        locale,
+        timeFormatter: (time: Time) => formatearCruceLocal(time, locale),
       },
       crosshair: {
         mode: CrosshairMode.Normal,
@@ -211,7 +226,7 @@ export function GraficoVelas({ velas, intervalo, simbolo = 'BTCUSDT' }: Props) {
       velasAnterioresRef.current = []
       intervaloAnteriorRef.current = null
     }
-  }, [simbolo])
+  }, [locale, simbolo])
 
   useEffect(() => {
     const chart = chartRef.current
@@ -263,7 +278,9 @@ export function GraficoVelas({ velas, intervalo, simbolo = 'BTCUSDT' }: Props) {
     <div
       ref={contenedorRef}
       className="grafico__lienzo"
-      aria-label={`Gráfico de velas de ${simbolo} spot`}
+      aria-label={traducir('Gráfico de velas de {simbolo} spot', idioma, {
+        simbolo,
+      })}
     />
   )
 }

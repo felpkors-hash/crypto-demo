@@ -9,6 +9,8 @@ import type {
   ErrorPersistenciaCartera,
 } from '../data/useCartera'
 import { formatearUsdt } from './formato'
+import { traducir } from '../i18n'
+import type { Idioma } from '../i18n'
 
 export type MercadoBloqueo = 'spot' | 'mark'
 
@@ -31,16 +33,30 @@ export function etiquetaLado(lado: Lado): string {
 export function textoBloqueo(
   bloqueo: BloqueoOperacion,
   mercado: MercadoBloqueo,
+  idioma: Idioma = 'es',
 ): string {
-  const nombre = mercado === 'spot' ? 'precio spot' : 'mark price'
-
   switch (bloqueo) {
     case 'sin-conexion':
-      return `Sin conexión con el ${nombre}. Las operaciones están desactivadas.`
+      return traducir(
+        mercado === 'spot'
+          ? 'Sin conexión con el precio spot. Las operaciones están desactivadas.'
+          : 'Sin conexión con el mark price. Las operaciones están desactivadas.',
+        idioma,
+      )
     case 'sin-precio':
-      return `Esperando el ${nombre} para permitir operaciones.`
+      return traducir(
+        mercado === 'spot'
+          ? 'Esperando el precio spot para permitir operaciones.'
+          : 'Esperando el mark price para permitir operaciones.',
+        idioma,
+      )
     case 'precio-desactualizado':
-      return `El ${nombre} lleva más de 10 segundos sin actualizarse. Las operaciones están desactivadas.`
+      return traducir(
+        mercado === 'spot'
+          ? 'El precio spot lleva más de 10 segundos sin actualizarse. Las operaciones están desactivadas.'
+          : 'El mark price lleva más de 10 segundos sin actualizarse. Las operaciones están desactivadas.',
+        idioma,
+      )
   }
 }
 
@@ -58,50 +74,65 @@ export function esErrorPersistencia(
 
 export function mensajeErrorPersistencia(
   codigo: ErrorPersistenciaCartera,
+  idioma: Idioma = 'es',
 ): string {
   switch (codigo) {
     case 'CONFLICTO_VERSION':
-      return 'Tu cartera cambió en otro dispositivo. Ya la actualizamos; revisa antes de repetir la operación.'
+      return traducir(
+        'Tu cartera cambió en otro dispositivo. Ya la actualizamos; revisa antes de repetir la operación.',
+        idioma,
+      )
     case 'ERROR_GUARDADO':
-      return 'No se pudo guardar la operación. Revisa tu conexión e inténtalo de nuevo.'
+      return traducir(
+        'No se pudo guardar la operación. Revisa tu conexión e inténtalo de nuevo.',
+        idioma,
+      )
     case 'SIN_SESION':
-      return 'Inicia sesión para operar.'
+      return traducir('Inicia sesión para operar.', idioma)
     case 'CARGANDO_CARTERA':
-      return 'Espera un momento mientras se carga tu cartera.'
+      return traducir('Espera un momento mientras se carga tu cartera.', idioma)
     case 'RESULTADO_INCIERTO':
-      return 'El resultado es incierto. Recarga la cartera antes de volver a operar.'
+      return traducir(
+        'El resultado es incierto. Recarga la cartera antes de volver a operar.',
+        idioma,
+      )
   }
 }
 
 export function mensajeErrorApalancado(
   codigo: CodigoErrorAccion<CodigoErrorUnificada>,
+  idioma: Idioma = 'es',
 ): string {
   if (esErrorPersistencia(codigo)) {
-    return mensajeErrorPersistencia(codigo)
+    return mensajeErrorPersistencia(codigo, idioma)
   }
 
   switch (codigo) {
     case 'SALDO_INSUFICIENTE':
-      return 'Saldo insuficiente para cubrir el margen y la comisión de apertura.'
+      return traducir(
+        'Saldo insuficiente para cubrir el margen y la comisión de apertura.',
+        idioma,
+      )
     case 'MARGEN_INVALIDO':
-      return 'El margen debe ser mayor que 0 USDT.'
+      return traducir('El margen debe ser mayor que 0 USDT.', idioma)
     case 'PRECIO_INVALIDO':
-      return 'El precio de mercado no es válido.'
+      return traducir('El precio de mercado no es válido.', idioma)
     case 'LEVERAGE_INVALIDO':
-      return 'El apalancamiento debe estar entre 1 y 100.'
+      return traducir('El apalancamiento debe estar entre 1 y 100.', idioma)
     case 'FRACCION_INVALIDA':
-      return 'El porcentaje de cierre parcial no es válido.'
+      return traducir('El porcentaje de cierre parcial no es válido.', idioma)
     case 'POSICION_DEBE_LIQUIDARSE':
-      return 'La posición debe liquidarse.'
+      return traducir('La posición debe liquidarse.', idioma)
     case 'POSICION_NO_ENCONTRADA':
-      return 'La posición ya no está abierta.'
+      return traducir('La posición ya no está abierta.', idioma)
     case 'POSICION_DUPLICADA':
-      return 'Ya existe una posición con ese identificador.'
+      return traducir('Ya existe una posición con ese identificador.', idioma)
   }
 }
 
 export function explicarLiquidacion(
   operacion: OperacionLiquidacion,
+  idioma: Idioma = 'es',
 ): string {
   const lado = etiquetaLado(operacion.posicion.lado)
   const margen = formatearUsdt(operacion.posicion.margin)
@@ -110,8 +141,28 @@ export function explicarLiquidacion(
   const liquidacion = formatearUsdt(operacion.precioLiquidacion)
 
   if (operacion.origen === 'automatica') {
-    return `Liquidación automática de la posición ${lado} ${operacion.posicion.leverage}x: el mark price (${mark} USDT) alcanzó el precio de liquidación (${liquidacion} USDT). Se perdió el margen aislado de ${margen} USDT y la comisión de apertura de ${comision} USDT.`
+    return traducir(
+      'Liquidación automática de la posición {lado}: el mark price ({mark} USDT) alcanzó el precio de liquidación ({liquidacion} USDT). Se perdió el margen aislado de {margen} USDT y la comisión de apertura de {comision} USDT.',
+      idioma,
+      {
+        lado: `${lado} ${operacion.posicion.leverage}x`,
+        mark,
+        liquidacion,
+        margen,
+        comision,
+      },
+    )
   }
 
-  return `Liquidación al intentar cerrar la posición ${lado} ${operacion.posicion.leverage}x: el mark price (${mark} USDT) ya estaba en zona de liquidación (precio de liquidación: ${liquidacion} USDT). Se perdió el margen aislado de ${margen} USDT y la comisión de apertura de ${comision} USDT.`
+  return traducir(
+    'Liquidación al intentar cerrar la posición {lado}: el mark price ({mark} USDT) ya estaba en zona de liquidación (precio de liquidación: {liquidacion} USDT). Se perdió el margen aislado de {margen} USDT y la comisión de apertura de {comision} USDT.',
+    idioma,
+    {
+      lado: `${lado} ${operacion.posicion.leverage}x`,
+      mark,
+      liquidacion,
+      margen,
+      comision,
+    },
+  )
 }

@@ -2,6 +2,9 @@ import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { cargarPerfil, guardarPerfil } from '../data/perfil'
+import { traducirMensaje } from '../i18n'
+import { useIdioma } from './contextoIdioma'
+import { formatearFecha } from './formato'
 
 type Props = {
   usuario: User
@@ -9,6 +12,7 @@ type Props = {
 
 export function MiPerfil({ usuario }: Props) {
   const idBase = useId()
+  const { idioma, t } = useIdioma()
   const [abierto, setAbierto] = useState(false)
   const [cargando, setCargando] = useState(false)
   const [guardando, setGuardando] = useState(false)
@@ -27,7 +31,7 @@ export function MiPerfil({ usuario }: Props) {
     try {
       const resultado = await cargarPerfil(usuario.id)
       if (!resultado.ok) {
-        setError(resultado.error)
+        setError(traducirMensaje(resultado.error, idioma))
         return
       }
       setNombre(resultado.valor?.nombre ?? '')
@@ -53,7 +57,7 @@ export function MiPerfil({ usuario }: Props) {
     try {
       const resultado = await guardarPerfil(usuario, { nombre, apellido, contacto })
       if (!resultado.ok) {
-        setError(resultado.error)
+        setError(traducirMensaje(resultado.error, idioma))
         return
       }
       setGuardado(true)
@@ -71,7 +75,7 @@ export function MiPerfil({ usuario }: Props) {
         className="auth-button auth-button--ghost"
         onClick={() => void abrirPerfil()}
       >
-        Mi perfil
+        {t('Mi perfil')}
       </button>
       {abierto && (
         <div
@@ -88,28 +92,32 @@ export function MiPerfil({ usuario }: Props) {
           >
             <header className="auth-modal__header">
               <div>
-                <p className="screen-kicker">Cuenta</p>
-                <h2 id={`${idBase}-titulo`}>Mi perfil</h2>
+                <p className="screen-kicker">{t('Cuenta')}</p>
+                <h2 id={`${idBase}-titulo`}>{t('Mi perfil')}</h2>
               </div>
               <button
                 type="button"
                 className="auth-modal__close"
-                aria-label="Cerrar ventana"
+                aria-label={t('Cerrar ventana')}
                 onClick={() => setAbierto(false)}
               >
                 ×
               </button>
             </header>
             <p className="auth-modal__text">
-              Código de usuario: <strong>{usuario.id.slice(0, 8)}</strong>
+              {t('Código de usuario:')} <strong>{usuario.id.slice(0, 8)}</strong>
             </p>
             <p className="auth-modal__text">
-              Fecha de nacimiento:{' '}
-              <strong>{fechaNacimiento || 'No registrada'}</strong>
+              {t('Fecha de nacimiento:')}{' '}
+              <strong>
+                {fechaNacimiento
+                  ? formatearFecha(fechaNacimiento)
+                  : t('No registrada')}
+              </strong>
             </p>
             <form className="auth-form" onSubmit={(evento) => void guardar(evento)}>
               <label htmlFor={`${idBase}-nombre`}>
-                Nombre
+                {t('Nombre')}
                 <input
                   id={`${idBase}-nombre`}
                   autoComplete="given-name"
@@ -120,7 +128,7 @@ export function MiPerfil({ usuario }: Props) {
                 />
               </label>
               <label htmlFor={`${idBase}-apellido`}>
-                Apellido
+                {t('Apellido')}
                 <input
                   id={`${idBase}-apellido`}
                   autoComplete="family-name"
@@ -131,7 +139,7 @@ export function MiPerfil({ usuario }: Props) {
                 />
               </label>
               <label htmlFor={`${idBase}-contacto`}>
-                Contacto (teléfono o WhatsApp)
+                {t('Contacto (teléfono o WhatsApp)')}
                 <input
                   id={`${idBase}-contacto`}
                   type="tel"
@@ -144,12 +152,12 @@ export function MiPerfil({ usuario }: Props) {
               </label>
               {error !== null && (
                 <p className="auth-feedback auth-feedback--error" role="alert">
-                  {error}
+                  {traducirMensaje(error, idioma)}
                 </p>
               )}
               {guardado && (
                 <p className="auth-feedback auth-feedback--info" role="status">
-                  Perfil guardado.
+                  {t('Perfil guardado.')}
                 </p>
               )}
               <button
@@ -157,7 +165,11 @@ export function MiPerfil({ usuario }: Props) {
                 className="boton boton--primario auth-form__submit"
                 disabled={cargando || guardando}
               >
-                {cargando ? 'Cargando…' : guardando ? 'Guardando…' : 'Guardar perfil'}
+                {cargando
+                  ? t('Cargando…')
+                  : guardando
+                    ? t('Guardando…')
+                    : t('Guardar perfil')}
               </button>
             </form>
           </section>

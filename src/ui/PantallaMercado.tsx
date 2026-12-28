@@ -2,7 +2,8 @@ import { ACTIVOS } from '../data/activos'
 import type { SimboloActivo } from '../data/activos'
 import { useCarteraApp } from '../data/contextoCartera'
 import { obtenerPrecioVigente } from '../data/precios'
-import { formatearPrecio, etiquetaEstado } from './formato'
+import { formatearPorcentaje, formatearPrecio, etiquetaEstado } from './formato'
+import { useIdioma } from './contextoIdioma'
 import './PantallaMercado.css'
 
 export function PantallaMercado({
@@ -11,23 +12,27 @@ export function PantallaMercado({
   onOperar: (simbolo: SimboloActivo) => void
 }) {
   const { spot, mark, ahora } = useCarteraApp()
+  const { idioma, t } = useIdioma()
 
   return (
     <main className="app-content markets-screen">
       <header className="screen-heading">
-        <p className="screen-kicker">Mercado cripto · datos públicos de Binance</p>
-        <h1>Mercados</h1>
+        <p className="screen-kicker">
+          {t('Mercado cripto · datos públicos de Binance')}
+        </p>
+        <h1>{t('Mercados')}</h1>
         <p className="screen-description">
-          Precios spot en vivo, cambio de las últimas 24 horas y mark price para
-          las operaciones apalancadas.
+          {t(
+            'Precios spot en vivo, cambio de las últimas 24 horas y mark price para las operaciones apalancadas.',
+          )}
         </p>
       </header>
-      <section className="markets-list" aria-label="Precios de activos">
+      <section className="markets-list" aria-label={t('Precios de activos')}>
         <div className="markets-list__head">
-          <span>Activo</span>
-          <span>Precio spot</span>
-          <span>Cambio 24 h</span>
-          <span>Mark price</span>
+          <span>{t('Activo')}</span>
+          <span>{t('Precio spot')}</span>
+          <span>{t('Cambio 24 h')}</span>
+          <span>{t('Mark price')}</span>
           <span />
         </div>
         {ACTIVOS.map((activo) => {
@@ -63,7 +68,7 @@ export function PantallaMercado({
               >
                 {cambio === undefined || cambio === null
                   ? '—'
-                  : `${cambio >= 0 ? '+' : ''}${cambio.toFixed(2)} %`}
+                  : `${cambio >= 0 ? '+' : ''}${formatearPorcentaje(cambio)} %`}
               </span>
               <span className="market-row__mark">
                 {vigenteMark === null ? '—' : `${formatearPrecio(vigenteMark)} USDT`}
@@ -73,16 +78,20 @@ export function PantallaMercado({
                 className="market-row__action"
                 onClick={() => onOperar(activo.simbolo)}
               >
-                Operar
+                {t('Operar')}
               </button>
               <small className="market-row__status">
                 <span
                   className={`status-dot status-dot--${precioSpot.estado}`}
                   aria-hidden="true"
                 />
-                {etiquetaEstado(precioSpot.estado, precioSpot.intentosReconexion)}
+                {etiquetaEstado(
+                  precioSpot.estado,
+                  precioSpot.intentosReconexion,
+                  idioma,
+                )}
                 {vigenteMark !== null
-                  ? ` · Mark ${formatearPrecio(vigenteMark)}`
+                  ? ` · ${t('Mark price')} ${formatearPrecio(vigenteMark)}`
                   : ''}
               </small>
             </article>
@@ -90,7 +99,9 @@ export function PantallaMercado({
         })}
       </section>
       <p className="market-disclaimer">
-        Precios de demostración en vivo. Sin dinero real ni órdenes en exchanges.
+        {t(
+          'Precios de demostración en vivo. Sin dinero real ni órdenes en exchanges.',
+        )}
       </p>
     </main>
   )

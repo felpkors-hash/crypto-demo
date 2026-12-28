@@ -12,6 +12,8 @@ import { claseValor, explicarLiquidacion, mensajeErrorApalancado } from './mensa
 import { PanelApalancamiento } from './PanelApalancamiento'
 import { PanelSpot } from './PanelSpot'
 import './PanelCartera.css'
+import { traducirMensaje } from '../i18n'
+import { useIdioma } from './contextoIdioma'
 
 type Pestana = 'spot' | 'apalancamiento'
 
@@ -21,6 +23,7 @@ function claveLiquidacion(operacion: OperacionLiquidacion): string {
 
 export function PanelCartera() {
   const idBase = useId()
+  const { idioma, t } = useIdioma()
   const {
     estado,
     spot: preciosSpot,
@@ -91,12 +94,13 @@ export function PanelCartera() {
       <header className="cartera__cabecera">
         <div className="cartera__titulo">
           <p className="cartera__etiqueta">
-            Spot sin apalancamiento y futuros con margen aislado
+            {t('Spot sin apalancamiento y futuros con margen aislado')}
           </p>
-          <h2 id={`${idBase}-titulo`}>Mi cartera BTC</h2>
+          <h2 id={`${idBase}-titulo`}>{t('Mi cartera BTC')}</h2>
           <p className="cartera__subtitulo">
-            Cartera demostrativa con saldo ficticio compartido en USDT. Las
-            operaciones Spot y apalancadas se guardan en este navegador.
+            {t(
+              'Cartera demostrativa con saldo ficticio compartido en USDT. Las operaciones Spot y apalancadas se guardan en este navegador.',
+            )}
           </p>
         </div>
 
@@ -107,14 +111,14 @@ export function PanelCartera() {
               className="boton boton--peligro"
               onClick={() => setConfirmandoReinicio(true)}
             >
-              Reiniciar cartera
+              {t('Reiniciar cartera')}
             </button>
           ) : (
             <div className="cartera__confirmacion" role="alert">
               <p>
-                ¿Reiniciar la cartera? Se restaurarán 10.000 USDT y se borrarán
-                los activos Spot, las posiciones apalancadas y todos los
-                historiales.
+                {t(
+                  '¿Reiniciar la cartera? Se restaurarán 10.000 USDT y se borrarán los activos Spot, las posiciones apalancadas y todos los historiales.',
+                )}
               </p>
               <div className="cartera__confirmacion-acciones">
                 <button
@@ -123,7 +127,7 @@ export function PanelCartera() {
                   disabled={guardando || cargandoCartera}
                   onClick={() => void confirmarReinicio()}
                 >
-                  {guardando ? 'Guardando…' : 'Sí, reiniciar'}
+                  {guardando ? t('Guardando…') : t('Sí, reiniciar')}
                 </button>
                 <button
                   type="button"
@@ -133,12 +137,12 @@ export function PanelCartera() {
                     setErrorReinicio(null)
                   }}
                 >
-                  Cancelar
+                  {t('Cancelar')}
                 </button>
               </div>
               {errorReinicio !== null && (
                 <p className="operacion__error" role="alert">
-                  {errorReinicio}
+                  {traducirMensaje(errorReinicio, idioma)}
                 </p>
               )}
             </div>
@@ -146,23 +150,23 @@ export function PanelCartera() {
         </div>
       </header>
 
-      <dl className="cartera__resumen" aria-label="Resumen de la cartera">
+      <dl className="cartera__resumen" aria-label={t('Resumen de la cartera')}>
         <div className="cartera__metrica">
-          <dt>Saldo disponible</dt>
+          <dt>{t('Saldo disponible')}</dt>
           <dd>
             {formatearUsdt(cartera.saldo)}{' '}
             <span className="cartera__unidad">USDT</span>
           </dd>
         </div>
         <div className="cartera__metrica">
-          <dt>BTC en cartera</dt>
+          <dt>{t('BTC en cartera')}</dt>
           <dd>
             {formatearCantidadBtc(cantidadBtc)}{' '}
             <span className="cartera__unidad">BTC</span>
           </dd>
         </div>
         <div className="cartera__metrica">
-          <dt>Valor de los BTC</dt>
+          <dt>{t('Valor de los BTC')}</dt>
           <dd>
             {valoracion.valorSpot !== null ? (
               <>
@@ -175,7 +179,7 @@ export function PanelCartera() {
           </dd>
         </div>
         <div className="cartera__metrica">
-          <dt>PnL Spot</dt>
+          <dt>{t('PnL Spot')}</dt>
           <dd
             className={
               valoracion.gananciaSpotNoRealizada !== null
@@ -189,7 +193,7 @@ export function PanelCartera() {
           </dd>
         </div>
         <div className="cartera__metrica">
-          <dt>Valor de las posiciones</dt>
+          <dt>{t('Valor de las posiciones')}</dt>
           <dd>
             {valoracion.valorPosiciones !== null ? (
               <>
@@ -202,7 +206,7 @@ export function PanelCartera() {
           </dd>
         </div>
         <div className="cartera__metrica">
-          <dt>PnL apalancado</dt>
+          <dt>{t('PnL apalancado')}</dt>
           <dd
             className={
               valoracion.pnlPosiciones !== null
@@ -216,7 +220,7 @@ export function PanelCartera() {
           </dd>
         </div>
         <div className="cartera__metrica">
-          <dt>Valor total</dt>
+          <dt>{t('Valor total')}</dt>
           <dd>
             {valoracion.valorTotal !== null ? (
               <>
@@ -233,13 +237,16 @@ export function PanelCartera() {
       {liquidaciones.length > 0 && (
         <div className="cartera__liquidaciones" role="alert">
           <div className="cartera__liquidaciones-texto">
-            <strong>Liquidación automática</strong>
+            <strong>{t('Liquidación automática')}</strong>
             <ul>
               {liquidaciones.map((liquidacion, indice) => (
                 <li
                   key={`${liquidacion.posicion.id}-${liquidacion.timestamp}-${indice}`}
                 >
-                  {explicarLiquidacion(liquidacion)}
+                  {traducirMensaje(
+                    explicarLiquidacion(liquidacion),
+                    idioma,
+                  )}
                 </li>
               ))}
             </ul>
@@ -253,7 +260,7 @@ export function PanelCartera() {
               )
             }
           >
-            Entendido
+            {t('Entendido')}
           </button>
         </div>
       )}
@@ -261,7 +268,7 @@ export function PanelCartera() {
       <div
         className="cartera__pestanas"
         role="tablist"
-        aria-label="Secciones de la cartera"
+        aria-label={t('Secciones de la cartera')}
       >
         <button
           type="button"
@@ -274,7 +281,7 @@ export function PanelCartera() {
           aria-controls={`${idBase}-panel-spot`}
           onClick={() => setPestana('spot')}
         >
-          Spot
+          {t('Spot')}
         </button>
         <button
           type="button"
@@ -287,7 +294,7 @@ export function PanelCartera() {
           aria-controls={`${idBase}-panel-apalancamiento`}
           onClick={() => setPestana('apalancamiento')}
         >
-          Apalancamiento
+          {t('Apalancamiento')}
         </button>
       </div>
 

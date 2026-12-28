@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  establecerIdiomaFormato,
   formatearBtcEntrada,
   formatearCantidadActivo,
   formatearCantidadBtc,
+  formatearFechaHora,
   formatearGanancia,
   formatearUsdt,
   formatearUsdtEntrada,
@@ -34,6 +36,30 @@ describe('formato de importes', () => {
       expect(crearFormateador).toHaveBeenCalledTimes(1)
     } finally {
       crearFormateador.mockRestore()
+    }
+  })
+
+  it('usa la configuración regional seleccionada para números y fechas', () => {
+    const crearNumero = vi.spyOn(Intl, 'NumberFormat')
+    const crearFecha = vi.spyOn(Intl, 'DateTimeFormat')
+
+    establecerIdiomaFormato('pt-BR')
+
+    try {
+      expect(formatearUsdt(1234.5)).toBe('1.234,50')
+      formatearFechaHora(Date.UTC(2026, 11, 27, 12, 0))
+      expect(crearNumero).toHaveBeenCalledWith(
+        'pt-BR',
+        expect.objectContaining({ minimumFractionDigits: 2 }),
+      )
+      expect(crearFecha).toHaveBeenCalledWith(
+        'pt-BR',
+        expect.objectContaining({ hour: '2-digit', minute: '2-digit' }),
+      )
+    } finally {
+      crearNumero.mockRestore()
+      crearFecha.mockRestore()
+      establecerIdiomaFormato('es')
     }
   })
 

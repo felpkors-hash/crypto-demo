@@ -20,6 +20,7 @@ import {
   formatearCantidadActivo,
   formatearFechaHora,
   formatearGanancia,
+  formatearPorcentaje as formatearNumeroPorcentaje,
   formatearUsdt,
 } from './formato'
 import {
@@ -33,6 +34,8 @@ import {
   mensajeErrorApalancado,
   textoBloqueo,
 } from './mensajes'
+import { traducirMensaje } from '../i18n'
+import { useIdioma } from './contextoIdioma'
 
 type Props = {
   simbolo?: SimboloActivo
@@ -53,7 +56,10 @@ type Props = {
 }
 
 const LADOS: readonly Lado[] = ['long', 'short']
-const FRACCIONES: readonly { valor: number; etiqueta: string }[] = [
+const FRACCIONES: readonly {
+  valor: number
+  etiqueta: 'Cerrar 25 %' | 'Cerrar 50 %' | 'Cerrar 75 %'
+}[] = [
   { valor: 0.25, etiqueta: 'Cerrar 25 %' },
   { valor: 0.5, etiqueta: 'Cerrar 50 %' },
   { valor: 0.75, etiqueta: 'Cerrar 75 %' },
@@ -70,7 +76,10 @@ function etiquetaPosicion(posicion: Posicion): string {
 
 function formatearPorcentaje(fraccion: number): string {
   const porcentaje = fraccion * 100
-  return `${Number.isInteger(porcentaje) ? porcentaje : porcentaje.toFixed(2)} %`
+  return `${formatearNumeroPorcentaje(
+    porcentaje,
+    Number.isInteger(porcentaje) ? 0 : 2,
+  )} %`
 }
 
 function DetalleOperacionApalancada({
@@ -78,6 +87,7 @@ function DetalleOperacionApalancada({
 }: {
   operacion: OperacionApalancada
 }) {
+  const { idioma, t } = useIdioma()
   const { posicion } = operacion
   const activo = obtenerActivo(posicion.simbolo)
   const codigo = activo?.codigo ?? posicion.simbolo
@@ -99,37 +109,39 @@ function DetalleOperacionApalancada({
       <li className="historial__item">
         <div className="historial__cabecera">
           <span className="historial__tipo historial__tipo--apertura">
-            Apertura
+            {t('Apertura')}
           </span>
           {fecha}
         </div>
         <p className="historial__explicacion">
-          Se abrió una posición {etiquetaPosicion(posicion)} con margen
-          aislado de {formatearUsdt(posicion.margin)} USDT.
+          {t('Se abrió una posición {posicion} con margen aislado de {margen} USDT.', {
+            posicion: etiquetaPosicion(posicion),
+            margen: formatearUsdt(posicion.margin),
+          })}
         </p>
         <dl className="historial__detalles">
           <div>
-            <dt>Precio de entrada</dt>
+            <dt>{t('Precio de entrada')}</dt>
             <dd>{formatearUsdt(posicion.entryPrice)} USDT</dd>
           </div>
           <div>
-            <dt>Tamaño de la posición</dt>
+            <dt>{t('Tamaño de la posición')}</dt>
             <dd>{formatearUsdt(notional)} USDT</dd>
           </div>
           <div>
-            <dt>Cantidad</dt>
+            <dt>{t('Cantidad')}</dt>
             <dd>{formatearCantidadActivo(posicion.quantity, decimales)} {codigo}</dd>
           </div>
           <div>
-            <dt>Margen</dt>
+            <dt>{t('Margen')}</dt>
             <dd>{formatearUsdt(posicion.margin)} USDT</dd>
           </div>
           <div>
-            <dt>Comisión de apertura</dt>
+            <dt>{t('Comisión de apertura')}</dt>
             <dd>{formatearUsdt(posicion.openFee)} USDT</dd>
           </div>
           <div>
-            <dt>Precio de liquidación</dt>
+            <dt>{t('Precio de liquidación')}</dt>
             <dd>{formatearUsdt(liquidacion)} USDT</dd>
           </div>
         </dl>
@@ -144,39 +156,41 @@ function DetalleOperacionApalancada({
       <li className="historial__item">
         <div className="historial__cabecera">
           <span className="historial__tipo historial__tipo--cierre">
-            Cierre total
+            {t('Cierre total')}
           </span>
           {fecha}
         </div>
         <p className="historial__explicacion">
-          Se cerró la posición {etiquetaPosicion(posicion)} a{' '}
-          {formatearUsdt(resultado.precio)} USDT.
+          {t('Se cerró la posición {posicion} a {precio} USDT.', {
+            posicion: etiquetaPosicion(posicion),
+            precio: formatearUsdt(resultado.precio),
+          })}
         </p>
         <dl className="historial__detalles">
           <div>
-            <dt>Precio de entrada</dt>
+            <dt>{t('Precio de entrada')}</dt>
             <dd>{formatearUsdt(posicion.entryPrice)} USDT</dd>
           </div>
           <div>
-            <dt>Precio de cierre</dt>
+            <dt>{t('Precio de cierre')}</dt>
             <dd>{formatearUsdt(resultado.precio)} USDT</dd>
           </div>
           <div>
-            <dt>PnL bruto</dt>
+            <dt>{t('PnL bruto')}</dt>
             <dd className={claseValor(resultado.pnlBruto)}>
               {formatearGanancia(resultado.pnlBruto)} USDT
             </dd>
           </div>
           <div>
-            <dt>Comisión de cierre</dt>
+            <dt>{t('Comisión de cierre')}</dt>
             <dd>{formatearUsdt(resultado.closeFee)} USDT</dd>
           </div>
           <div>
-            <dt>Monto devuelto al saldo</dt>
+            <dt>{t('Monto devuelto al saldo')}</dt>
             <dd>{formatearUsdt(resultado.montoDevuelto)} USDT</dd>
           </div>
           <div>
-            <dt>Resultado neto</dt>
+            <dt>{t('Resultado neto')}</dt>
             <dd className={claseValor(resultado.pnlNeto)}>
               {formatearGanancia(resultado.pnlNeto)} USDT
             </dd>
@@ -193,50 +207,55 @@ function DetalleOperacionApalancada({
       <li className="historial__item">
         <div className="historial__cabecera">
           <span className="historial__tipo historial__tipo--parcial">
-            Cierre parcial
+            {t('Cierre parcial')}
           </span>
           {fecha}
         </div>
         <p className="historial__explicacion">
-          Se cerró el {formatearPorcentaje(operacion.fraccion)} de la posición{' '}
-          {etiquetaPosicion(posicion)} a {formatearUsdt(resultado.precio)}{' '}
-          USDT.
+          {t(
+            'Se cerró el {fraccion} de la posición {posicion} a {precio} USDT.',
+            {
+              fraccion: formatearPorcentaje(operacion.fraccion),
+              posicion: etiquetaPosicion(posicion),
+              precio: formatearUsdt(resultado.precio),
+            },
+          )}
         </p>
         <dl className="historial__detalles">
           <div>
-            <dt>Fracción cerrada</dt>
+            <dt>{t('Fracción cerrada')}</dt>
             <dd>{formatearPorcentaje(operacion.fraccion)}</dd>
           </div>
           <div>
-            <dt>Precio de cierre</dt>
+            <dt>{t('Precio de cierre')}</dt>
             <dd>{formatearUsdt(resultado.precio)} USDT</dd>
           </div>
           <div>
-            <dt>PnL bruto</dt>
+            <dt>{t('PnL bruto')}</dt>
             <dd className={claseValor(resultado.pnlBruto)}>
               {formatearGanancia(resultado.pnlBruto)} USDT
             </dd>
           </div>
           <div>
-            <dt>Comisión de cierre</dt>
+            <dt>{t('Comisión de cierre')}</dt>
             <dd>{formatearUsdt(resultado.closeFee)} USDT</dd>
           </div>
           <div>
-            <dt>Monto devuelto al saldo</dt>
+            <dt>{t('Monto devuelto al saldo')}</dt>
             <dd>{formatearUsdt(resultado.montoDevuelto)} USDT</dd>
           </div>
           <div>
-            <dt>Resultado neto</dt>
+            <dt>{t('Resultado neto')}</dt>
             <dd className={claseValor(resultado.pnlNeto)}>
               {formatearGanancia(resultado.pnlNeto)} USDT
             </dd>
           </div>
           <div>
-            <dt>Margen restante</dt>
+            <dt>{t('Margen restante')}</dt>
             <dd>{formatearUsdt(posicionRestante.margin)} USDT</dd>
           </div>
           <div>
-            <dt>Cantidad restante</dt>
+            <dt>{t('Cantidad restante')}</dt>
             <dd>{formatearCantidadActivo(posicionRestante.quantity, decimales)} {codigo}</dd>
           </div>
         </dl>
@@ -251,48 +270,50 @@ function DetalleOperacionApalancada({
       <div className="historial__cabecera">
         <span className="historial__tipo historial__tipo--liquidacion">
           {esAutomatica
-            ? 'Liquidación automática'
-            : 'Liquidación al intentar cerrar'}
+            ? t('Liquidación automática')
+            : t('Liquidación al intentar cerrar')}
         </span>
         {fecha}
       </div>
       <p className="historial__explicacion">
-        {explicarLiquidacion(operacion)}
+        {traducirMensaje(explicarLiquidacion(operacion), idioma)}
       </p>
       <dl className="historial__detalles">
         <div>
-          <dt>Posición</dt>
+          <dt>{t('Posición')}</dt>
           <dd>{etiquetaPosicion(posicion)}</dd>
         </div>
         <div>
-          <dt>Precio de entrada</dt>
+          <dt>{t('Precio de entrada')}</dt>
           <dd>{formatearUsdt(posicion.entryPrice)} USDT</dd>
         </div>
         <div>
-          <dt>Mark price</dt>
+          <dt>{t('Mark price')}</dt>
           <dd>{formatearUsdt(operacion.precioMark)} USDT</dd>
         </div>
         <div>
-          <dt>Precio de liquidación</dt>
+          <dt>{t('Precio de liquidación')}</dt>
           <dd>{formatearUsdt(operacion.precioLiquidacion)} USDT</dd>
         </div>
         <div>
-          <dt>Margen perdido</dt>
+          <dt>{t('Margen perdido')}</dt>
           <dd>{formatearUsdt(posicion.margin)} USDT</dd>
         </div>
         <div>
-          <dt>Comisión de apertura perdida</dt>
+          <dt>{t('Comisión de apertura perdida')}</dt>
           <dd>{formatearUsdt(posicion.openFee)} USDT</dd>
         </div>
         <div>
-          <dt>Resultado neto</dt>
+          <dt>{t('Resultado neto')}</dt>
           <dd className={claseValor(operacion.resultado.pnlNeto)}>
             {formatearGanancia(operacion.resultado.pnlNeto)} USDT
           </dd>
         </div>
         <div>
-          <dt>Origen</dt>
-          <dd>{esAutomatica ? 'Automática' : 'Intento de cierre'}</dd>
+          <dt>{t('Origen')}</dt>
+          <dd>
+            {esAutomatica ? t('Automática') : t('Intento de cierre')}
+          </dd>
         </div>
       </dl>
     </li>
@@ -313,6 +334,7 @@ export function PanelApalancamiento({
   inicial,
 }: Props) {
   const idBase = useId()
+  const { idioma, t } = useIdioma()
   const { cartera, operacionesApalancadas } = estado
   const activo = obtenerActivo(simbolo)
   const codigo = activo?.codigo ?? simbolo
@@ -384,10 +406,10 @@ export function PanelApalancamiento({
 
   const textoVacioPreview =
     mark.precio === null
-      ? 'Esperando el mark price para calcular la vista previa.'
+      ? t('Esperando el mark price para calcular la vista previa.')
       : margenTexto.trim() === '' || apalancamientoTexto.trim() === ''
-        ? 'Introduce margen en USDT y apalancamiento para ver la vista previa.'
-        : 'Revisa el margen y el apalancamiento para ver la vista previa.'
+        ? t('Introduce margen en USDT y apalancamiento para ver la vista previa.')
+        : t('Revisa el margen y el apalancamiento para ver la vista previa.')
 
   const operacionesRecientes = [...operacionesApalancadas].reverse()
 
@@ -419,7 +441,7 @@ export function PanelApalancamiento({
     const apalancamientoActual = parsearNumeroDecimal(apalancamientoTexto)
 
     if (!margenActual.ok || !apalancamientoActual.ok) {
-      setErrorApertura('Revisa el margen y el apalancamiento.')
+      setErrorApertura(t('Revisa el margen y el apalancamiento.'))
       return
     }
 
@@ -529,7 +551,7 @@ export function PanelApalancamiento({
     <div className="panel-pestana">
       <div className="apalancamiento__estado">
         <span>
-          Mark price actual:{' '}
+          {t('Mark price actual:')}{' '}
           <strong>
             {mark.precio !== null
               ? `${formatearUsdt(mark.precio)} USDT`
@@ -537,13 +559,14 @@ export function PanelApalancamiento({
           </strong>
         </span>
         <span className="apalancamiento__saldo">
-          Saldo disponible: <strong>{formatearUsdt(cartera.saldo)} USDT</strong>
+          {t('Saldo disponible')}:{' '}
+          <strong>{formatearUsdt(cartera.saldo)} USDT</strong>
         </span>
       </div>
 
       {bloqueo !== null && (
         <p className="cartera__aviso" role="status">
-          {textoBloqueo(bloqueo, 'mark')}
+          {traducirMensaje(textoBloqueo(bloqueo, 'mark'), idioma)}
         </p>
       )}
 
@@ -552,13 +575,13 @@ export function PanelApalancamiento({
           className={`apalancamiento__aviso apalancamiento__aviso--${aviso.tono}`}
           role={aviso.tono === 'error' ? 'alert' : 'status'}
         >
-          <p>{aviso.texto}</p>
+          <p>{traducirMensaje(aviso.texto, idioma)}</p>
           <button
             type="button"
             className="boton boton--secundario apalancamiento__aviso-cerrar"
             onClick={() => setAviso(null)}
           >
-            Entendido
+            {t('Entendido')}
           </button>
         </div>
       )}
@@ -568,20 +591,26 @@ export function PanelApalancamiento({
         aria-labelledby={`${idBase}-apertura-titulo`}
       >
         <header className="operacion__cabecera">
-          <h3 id={`${idBase}-apertura-titulo`}>Abrir posición apalancada</h3>
+          <h3 id={`${idBase}-apertura-titulo`}>
+            {t('Abrir posición apalancada')}
+          </h3>
           <p>
-            Opera {simbolo} con margen aislado. La posición se abre con orden
-            de mercado y comisión taker.
+            {t(
+              'Opera {simbolo} con margen aislado. La posición se abre con orden de mercado y comisión taker.',
+              { simbolo },
+            )}
           </p>
         </header>
 
         <form className="operacion__formulario" onSubmit={(evento) => void confirmarApertura(evento)}>
           <div className="operacion__campo">
-            <span className="operacion__etiqueta">Lado de la posición</span>
+            <span className="operacion__etiqueta">
+              {t('Lado de la posición')}
+            </span>
             <div
               className="selector-unidad selector-lado"
               role="group"
-              aria-label="Lado de la posición"
+              aria-label={t('Lado de la posición')}
             >
               {LADOS.map((opcion) => (
                 <button
@@ -604,7 +633,7 @@ export function PanelApalancamiento({
 
           <div className="apalancamiento__campos">
             <div className="operacion__campo">
-              <label htmlFor={`${idBase}-margen`}>Margen en USDT</label>
+              <label htmlFor={`${idBase}-margen`}>{t('Margen en USDT')}</label>
               <div
                 className="operacion__control"
                 data-invalido={
@@ -632,14 +661,15 @@ export function PanelApalancamiento({
                 <span className="operacion__sufijo">USDT</span>
               </div>
               <p className="operacion__ayuda">
-                Margen aislado que se descuenta del saldo junto con la comisión
-                de apertura. Acepta coma o punto decimal.
+                {t(
+                  'Margen aislado que se descuenta del saldo junto con la comisión de apertura. Acepta coma o punto decimal.',
+                )}
               </p>
             </div>
 
             <div className="operacion__campo">
               <label htmlFor={`${idBase}-apalancamiento`}>
-                Apalancamiento (1x a 100x)
+                {t('Apalancamiento (1x a 100x)')}
               </label>
               <div
                 className="operacion__control"
@@ -669,21 +699,21 @@ export function PanelApalancamiento({
                 <span className="operacion__sufijo">x</span>
               </div>
               <p className="operacion__ayuda">
-                Multiplica el tamaño de la posición y el riesgo del margen.
+                {t('Multiplica el tamaño de la posición y el riesgo del margen.')}
               </p>
             </div>
           </div>
 
           <p className="apalancamiento__riesgo" role="note">
-            <strong>Aviso de riesgo:</strong> con apalancamiento puedes perder
-            todo el margen aislado y la comisión de apertura si el mark price
-            alcanza el precio de liquidación. La liquidación es automática y
-            nunca perderás más que ese margen y esa comisión.
+            <strong>{t('Aviso de riesgo:')}</strong>{' '}
+            {t(
+              'Con apalancamiento puedes perder todo el margen aislado y la comisión de apertura si el mark price alcanza el precio de liquidación. La liquidación es automática y nunca perderás más que ese margen y esa comisión.',
+            )}
           </p>
 
           {mensajeError !== null && (
             <p className="operacion__error" role="alert">
-              {mensajeError}
+              {traducirMensaje(mensajeError, idioma)}
             </p>
           )}
 
@@ -692,36 +722,36 @@ export function PanelApalancamiento({
               <>
                 <dl className="vista-previa__lista">
                   <div>
-                    <dt>Lado</dt>
+                    <dt>{t('Lado')}</dt>
                     <dd>
                       {etiquetaLado(lado)} · {preview.valor.posicion.leverage}x
                     </dd>
                   </div>
                   <div>
-                    <dt>Precio mark</dt>
+                    <dt>{t('Precio mark')}</dt>
                     <dd>{formatearUsdt(mark.precio ?? 0)} USDT</dd>
                   </div>
                   <div>
-                    <dt>Tamaño de la posición</dt>
+                    <dt>{t('Tamaño de la posición')}</dt>
                     <dd>{formatearUsdt(preview.valor.notional)} USDT</dd>
                   </div>
                   <div>
-                    <dt>Cantidad</dt>
+                    <dt>{t('Cantidad')}</dt>
                     <dd>
                       {formatearCantidadActivo(preview.valor.posicion.quantity, decimales)}{' '}
                       {codigo}
                     </dd>
                   </div>
                   <div>
-                    <dt>Comisión de apertura</dt>
+                    <dt>{t('Comisión de apertura')}</dt>
                     <dd>{formatearUsdt(preview.valor.comision)} USDT</dd>
                   </div>
                   <div>
-                    <dt>Saldo restante</dt>
+                    <dt>{t('Saldo restante')}</dt>
                     <dd>{formatearUsdt(preview.valor.saldoRestante)} USDT</dd>
                   </div>
                   <div className="vista-previa__destacado">
-                    <dt>Precio de liquidación</dt>
+                    <dt>{t('Precio de liquidación')}</dt>
                     <dd className="valor--negativa">
                       {formatearUsdt(preview.valor.precioLiquidacion)} USDT
                     </dd>
@@ -729,8 +759,22 @@ export function PanelApalancamiento({
                 </dl>
                 <p className="vista-previa__riesgo">
                   {lado === 'long'
-                    ? `Se liquidará automáticamente si el mark price baja hasta ${formatearUsdt(preview.valor.precioLiquidacion)} USDT o menos.`
-                    : `Se liquidará automáticamente si el mark price sube hasta ${formatearUsdt(preview.valor.precioLiquidacion)} USDT o más.`}
+                    ? t(
+                        'Se liquidará automáticamente si el mark price baja hasta {precio} USDT o menos.',
+                        {
+                          precio: formatearUsdt(
+                            preview.valor.precioLiquidacion,
+                          ),
+                        },
+                      )
+                    : t(
+                        'Se liquidará automáticamente si el mark price sube hasta {precio} USDT o más.',
+                        {
+                          precio: formatearUsdt(
+                            preview.valor.precioLiquidacion,
+                          ),
+                        },
+                      )}
                 </p>
               </>
             ) : (
@@ -743,7 +787,7 @@ export function PanelApalancamiento({
             className="boton boton--primario"
             disabled={!puedeConfirmar}
           >
-            {guardando ? 'Guardando…' : 'Confirmar apertura'}
+            {guardando ? t('Guardando…') : t('Confirmar apertura')}
           </button>
         </form>
       </section>
@@ -753,15 +797,15 @@ export function PanelApalancamiento({
         aria-labelledby={`${idBase}-posiciones-titulo`}
       >
         <header className="historial__cabecera-seccion">
-          <h3 id={`${idBase}-posiciones-titulo`}>Posiciones abiertas</h3>
+          <h3 id={`${idBase}-posiciones-titulo`}>{t('Posiciones abiertas')}</h3>
           <span className="historial__contador">
             {posiciones.length}{' '}
-            {posiciones.length === 1 ? 'posición' : 'posiciones'}
+            {t(posiciones.length === 1 ? 'posición' : 'posiciones')}
           </span>
         </header>
 
         {posiciones.length === 0 ? (
-          <p className="historial__vacio">No hay posiciones abiertas.</p>
+          <p className="historial__vacio">{t('No hay posiciones abiertas.')}</p>
         ) : (
           <ul className="posiciones__lista">
             {posiciones.map((posicion) => {
@@ -799,11 +843,11 @@ export function PanelApalancamiento({
 
                   <dl className="historial__detalles">
                     <div>
-                      <dt>Precio de entrada</dt>
+                      <dt>{t('Precio de entrada')}</dt>
                       <dd>{formatearUsdt(posicion.entryPrice)} USDT</dd>
                     </div>
                     <div>
-                      <dt>Mark price</dt>
+                      <dt>{t('Mark price')}</dt>
                       <dd>
                         {mark.precio !== null
                           ? `${formatearUsdt(mark.precio)} USDT`
@@ -811,19 +855,19 @@ export function PanelApalancamiento({
                       </dd>
                     </div>
                     <div>
-                      <dt>Margen aislado</dt>
+                      <dt>{t('Margen aislado')}</dt>
                       <dd>{formatearUsdt(posicion.margin)} USDT</dd>
                     </div>
                     <div>
-                      <dt>Tamaño de la posición</dt>
+                      <dt>{t('Tamaño de la posición')}</dt>
                       <dd>{formatearUsdt(notional)} USDT</dd>
                     </div>
                     <div>
-                      <dt>Cantidad</dt>
+                      <dt>{t('Cantidad')}</dt>
                       <dd>{formatearCantidadActivo(posicion.quantity, decimales)} {codigo}</dd>
                     </div>
                     <div>
-                      <dt>PnL no realizado</dt>
+                      <dt>{t('PnL no realizado')}</dt>
                       <dd
                         className={pnl !== null ? claseValor(pnl) : undefined}
                       >
@@ -833,7 +877,7 @@ export function PanelApalancamiento({
                       </dd>
                     </div>
                     <div>
-                      <dt>Precio de liquidación</dt>
+                      <dt>{t('Precio de liquidación')}</dt>
                       <dd className="valor--negativa">
                         {formatearUsdt(liquidacion)} USDT
                       </dd>
@@ -842,14 +886,22 @@ export function PanelApalancamiento({
 
                   <p className="posicion__riesgo">
                     {posicion.lado === 'long'
-                      ? `Se liquidará si el mark price alcanza ${formatearUsdt(liquidacion)} USDT o menos.`
-                      : `Se liquidará si el mark price alcanza ${formatearUsdt(liquidacion)} USDT o más.`}
+                      ? t(
+                          'Se liquidará si el mark price alcanza {precio} USDT o menos.',
+                          { precio: formatearUsdt(liquidacion) },
+                        )
+                      : t(
+                          'Se liquidará si el mark price alcanza {precio} USDT o más.',
+                          { precio: formatearUsdt(liquidacion) },
+                        )}
                   </p>
 
                   <div
                     className="posicion__acciones"
                     role="group"
-                    aria-label={`Cerrar posición ${etiquetaPosicion(posicion)}`}
+                    aria-label={t('Cerrar posición {posicion}', {
+                      posicion: etiquetaPosicion(posicion),
+                    })}
                   >
                     <button
                       type="button"
@@ -857,7 +909,7 @@ export function PanelApalancamiento({
                       disabled={!puedeOperarMark}
                       onClick={() => cerrarTotal(posicion)}
                     >
-                      Cerrar total
+                      {t('Cerrar total')}
                     </button>
                     {FRACCIONES.map((fraccion) => (
                       <button
@@ -869,7 +921,7 @@ export function PanelApalancamiento({
                           cerrarFraccion(posicion, fraccion.valor)
                         }
                       >
-                        {fraccion.etiqueta}
+                        {t(fraccion.etiqueta)}
                       </button>
                     ))}
                   </div>
@@ -886,19 +938,19 @@ export function PanelApalancamiento({
       >
         <header className="historial__cabecera-seccion">
           <h3 id={`${idBase}-historial-titulo`}>
-            Historial de operaciones apalancadas
+            {t('Historial de operaciones apalancadas')}
           </h3>
           <span className="historial__contador">
             {operacionesApalancadas.length}{' '}
             {operacionesApalancadas.length === 1
-              ? 'operación'
-              : 'operaciones'}
+              ? t('operación')
+              : t('operaciones')}
           </span>
         </header>
 
         {operacionesRecientes.length === 0 ? (
           <p className="historial__vacio">
-            Aún no hay operaciones apalancadas.
+            {t('Aún no hay operaciones apalancadas.')}
           </p>
         ) : (
           <ol className="historial__lista">

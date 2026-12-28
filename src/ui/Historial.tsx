@@ -5,9 +5,11 @@ import {
   formatearCantidadActivo,
   formatearFechaHora,
   formatearGanancia,
+  formatearNumero,
   formatearUsdt,
 } from './formato'
 import { claseValor } from './mensajes'
+import { useIdioma } from './contextoIdioma'
 
 type FiltroTipo = 'todos' | 'spot' | 'apalancamiento'
 type TonoMovimiento = 'compra' | 'venta' | 'apertura' | 'cierre' | 'liquidacion'
@@ -25,6 +27,7 @@ type Movimiento = {
 
 export function Historial() {
   const { estado } = useCarteraApp()
+  const { t } = useIdioma()
   const [tipo, setTipo] = useState<FiltroTipo>('todos')
   const [simbolo, setSimbolo] = useState('todos')
   const movimientos = useMemo(() => {
@@ -39,7 +42,7 @@ export function Historial() {
         simbolo: op.simbolo,
         tipo: 'spot',
         tono: op.tipo,
-        etiqueta: op.tipo === 'compra' ? 'Compra Spot' : 'Venta Spot',
+        etiqueta: t(op.tipo === 'compra' ? 'Compra Spot' : 'Venta Spot'),
         detalle: `${cantidad} ${activo?.codigo ?? op.simbolo} · ${formatearUsdt(op.precio)} USDT`,
         valor: op.tipo === 'compra' ? -op.totalPagado : op.importeNeto,
         resultado: op.tipo === 'venta' ? op.gananciaRealizada : undefined,
@@ -58,16 +61,37 @@ export function Historial() {
               : 'cierre'
         const etiqueta =
           op.tipo === 'apertura'
-            ? 'Apertura apalancada'
+            ? t('Apertura apalancada')
             : op.tipo === 'cierre'
-              ? 'Cierre total'
+              ? t('Cierre total')
               : op.tipo === 'cierre-parcial'
-                ? 'Cierre parcial'
-                : 'Liquidación'
+                ? t('Cierre parcial')
+                : t('Liquidación')
+        const lado = op.posicion.lado === 'long' ? 'Long' : 'Short'
         const detalle =
           op.tipo === 'apertura'
-            ? `${op.posicion.lado === 'long' ? 'Long' : 'Short'} ${op.posicion.leverage}x · margen ${formatearUsdt(op.posicion.margin)} USDT`
-            : `${op.posicion.lado === 'long' ? 'Long' : 'Short'} ${op.posicion.leverage}x · ${formatearUsdt(op.tipo === 'liquidacion' ? op.precioMark : op.resultado.precio)} USDT`
+            ? t(
+                lado === 'Long'
+                  ? 'Long {leverage}x · margen {margin} USDT'
+                  : 'Short {leverage}x · margen {margin} USDT',
+                {
+                leverage: op.posicion.leverage,
+                margin: formatearUsdt(op.posicion.margin),
+                },
+              )
+            : t(
+                lado === 'Long'
+                  ? 'Long {leverage}x · {price} USDT'
+                  : 'Short {leverage}x · {price} USDT',
+                {
+                leverage: op.posicion.leverage,
+                price: formatearUsdt(
+                  op.tipo === 'liquidacion'
+                    ? op.precioMark
+                    : op.resultado.precio,
+                ),
+                },
+              )
         return {
           timestamp: op.timestamp,
           simbolo: op.posicion.simbolo,
@@ -81,7 +105,7 @@ export function Historial() {
       },
     )
     return [...spot, ...apalancadas].sort((a, b) => b.timestamp - a.timestamp)
-  }, [estado.operaciones, estado.operacionesApalancadas])
+  }, [estado.operaciones, estado.operacionesApalancadas, t])
   const filtrados = movimientos.filter(
     (m) =>
       (tipo === 'todos' || m.tipo === tipo) &&
@@ -91,29 +115,29 @@ export function Historial() {
   return (
     <main className="app-content">
       <header className="screen-heading">
-        <p className="screen-kicker">Actividad de cartera</p>
-        <h1>Historial</h1>
+        <p className="screen-kicker">{t('Actividad de cartera')}</p>
+        <h1>{t('Historial')}</h1>
       </header>
       <section className="screen-card">
         <div className="history-filters">
           <label>
-            Tipo
+            {t('Tipo')}
             <select
               value={tipo}
               onChange={(event) => setTipo(event.target.value as FiltroTipo)}
             >
-              <option value="todos">Todos los movimientos</option>
+              <option value="todos">{t('Todos los movimientos')}</option>
               <option value="spot">Spot</option>
-              <option value="apalancamiento">Apalancamiento</option>
+              <option value="apalancamiento">{t('Apalancamiento')}</option>
             </select>
           </label>
           <label>
-            Activo
+            {t('Activo')}
             <select
               value={simbolo}
               onChange={(event) => setSimbolo(event.target.value)}
             >
-              <option value="todos">Todos los activos</option>
+              <option value="todos">{t('Todos los activos')}</option>
               {ACTIVOS.map((activo) => (
                 <option key={activo.simbolo} value={activo.simbolo}>
                   {activo.codigo}
@@ -122,13 +146,13 @@ export function Historial() {
             </select>
           </label>
           <span className="muted">
-            {filtrados.length}{' '}
-            {filtrados.length === 1 ? 'movimiento' : 'movimientos'}
+            {formatearNumero(filtrados.length)}{' '}
+            {t(filtrados.length === 1 ? 'movimiento' : 'movimientos')}
           </span>
         </div>
         {filtrados.length === 0 ? (
           <p className="empty-state">
-            No hay movimientos que coincidan con estos filtros.
+            {t('No hay movimientos que coincidan con estos filtros.')}
           </p>
         ) : (
           <ol className="all-history">
@@ -148,7 +172,7 @@ export function Historial() {
                     <p>{movimiento.detalle}</p>
                     {movimiento.resultado !== undefined && (
                       <small className={claseValor(movimiento.resultado)}>
-                        Resultado: {formatearGanancia(movimiento.resultado)} USDT
+                        {t('Resultado:')} {formatearGanancia(movimiento.resultado)} USDT
                       </small>
                     )}
                   </div>

@@ -1,5 +1,6 @@
 import { Component } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
+import { useIdioma } from './contextoIdioma'
 
 type Props = {
   children: ReactNode
@@ -7,6 +8,23 @@ type Props = {
 
 type State = {
   hasError: boolean
+}
+
+function MensajeError() {
+  const { t } = useIdioma()
+  return (
+    <main className="app-content error-boundary" role="alert">
+      <h1>{t('Algo salió mal')}</h1>
+      <p>{t('No se pudo mostrar esta pantalla.')}</p>
+      <button
+        type="button"
+        className="boton boton--primario"
+        onClick={() => window.location.reload()}
+      >
+        {t('Recargar')}
+      </button>
+    </main>
+  )
 }
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -24,21 +42,9 @@ export class ErrorBoundary extends Component<Props, State> {
     console.error('Error no controlado en la interfaz:', error, errorInfo)
   }
 
-  private recargar = (): void => {
-    window.location.reload()
-  }
-
   render(): ReactNode {
     if (this.state.hasError) {
-      return (
-        <main className="app-content error-boundary" role="alert">
-          <h1>Algo salió mal</h1>
-          <p>No se pudo mostrar esta pantalla.</p>
-          <button type="button" className="boton boton--primario" onClick={this.recargar}>
-            Recargar
-          </button>
-        </main>
-      )
+      return <MensajeError />
     }
 
     return this.props.children

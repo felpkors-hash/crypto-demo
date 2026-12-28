@@ -4,12 +4,15 @@ import { useCarteraApp } from '../data/contextoCartera'
 import './Acceso.css'
 import { MiPerfil } from './MiPerfil'
 import { validarDatosRegistro } from '../data/validacionRegistro'
+import { traducirMensaje } from '../i18n'
+import { useIdioma } from './contextoIdioma'
 
 type ModoAcceso = 'entrar' | 'registro'
 
 export function PanelAcceso() {
   const idBase = useId()
   const { auth } = useCarteraApp()
+  const { idioma, t } = useIdioma()
   const [abierto, setAbierto] = useState(false)
   const [modo, setModo] = useState<ModoAcceso>('entrar')
   const [correo, setCorreo] = useState('')
@@ -32,19 +35,19 @@ export function PanelAcceso() {
   }
 
   if (auth.cargando) {
-    return <span className="auth-status">Verificando…</span>
+    return <span className="auth-status">{t('Verificando…')}</span>
   }
 
   if (auth.usuario) {
     return (
       <div className="auth-user">
         <span className="auth-user__email" title={auth.usuario.email ?? ''}>
-          {auth.usuario.email ?? 'Cuenta activa'}
+          {auth.usuario.email ?? t('Cuenta activa')}
         </span>
         <MiPerfil usuario={auth.usuario} />
         {errorCerrarSesion !== null && (
           <span className="auth-feedback auth-feedback--error" role="alert">
-            {errorCerrarSesion}
+            {traducirMensaje(errorCerrarSesion, idioma)}
           </span>
         )}
         <button
@@ -60,7 +63,9 @@ export function PanelAcceso() {
             })
           }}
         >
-          {auth.cerrandoSesion ? 'Cerrando sesión…' : 'Cerrar sesión'}
+          {auth.cerrandoSesion
+            ? t('Cerrando sesión…')
+            : t('Cerrar sesión')}
         </button>
       </div>
     )
@@ -162,7 +167,7 @@ export function PanelAcceso() {
           setAbierto(true)
         }}
       >
-        Iniciar sesión
+        {t('Iniciar sesión')}
       </button>
 
       {abierto && (
@@ -180,22 +185,22 @@ export function PanelAcceso() {
           >
             <header className="auth-modal__header">
               <div>
-                <p className="screen-kicker">Sincronización en la nube</p>
+                <p className="screen-kicker">{t('Sincronización en la nube')}</p>
                 <h2 id={`${idBase}-titulo`}>
-                  {modo === 'entrar' ? 'Iniciar sesión' : 'Crear cuenta'}
+                  {modo === 'entrar' ? t('Iniciar sesión') : t('Crear cuenta')}
                 </h2>
               </div>
               <button
                 type="button"
                 className="auth-modal__close"
-                aria-label="Cerrar ventana"
+                aria-label={t('Cerrar ventana')}
                 onClick={cerrarModal}
               >
                 ×
               </button>
             </header>
 
-            <div className="auth-tabs" role="tablist" aria-label="Modo de acceso">
+            <div className="auth-tabs" role="tablist" aria-label={t('Modo de acceso')}>
               <button
                 type="button"
                 role="tab"
@@ -209,7 +214,7 @@ export function PanelAcceso() {
                   setMensaje(null)
                 }}
               >
-                Entrar
+                {t('Entrar')}
               </button>
               <button
                 type="button"
@@ -226,7 +231,7 @@ export function PanelAcceso() {
                   setMensaje(null)
                 }}
               >
-                Registrarse
+                {t('Registrarse')}
               </button>
             </div>
 
@@ -235,7 +240,7 @@ export function PanelAcceso() {
               onSubmit={(evento) => void manejarEnvio(evento)}
             >
               <label htmlFor={`${idBase}-correo`}>
-                Correo electrónico
+                {t('Correo electrónico')}
                 <input
                   id={`${idBase}-correo`}
                   type="email"
@@ -243,13 +248,13 @@ export function PanelAcceso() {
                   required
                   value={correo}
                   onChange={(evento) => setCorreo(evento.target.value)}
-                  placeholder="tu@correo.com"
+                  placeholder={t('tu@correo.com')}
                 />
               </label>
               {modo === 'registro' && (
                 <>
                   <label htmlFor={`${idBase}-nombre`}>
-                    Nombre
+                    {t('Nombre')}
                     <input
                       id={`${idBase}-nombre`}
                       autoComplete="given-name"
@@ -259,7 +264,7 @@ export function PanelAcceso() {
                     />
                   </label>
                   <label htmlFor={`${idBase}-apellido`}>
-                    Apellido
+                    {t('Apellido')}
                     <input
                       id={`${idBase}-apellido`}
                       autoComplete="family-name"
@@ -269,7 +274,7 @@ export function PanelAcceso() {
                     />
                   </label>
                   <label htmlFor={`${idBase}-contacto`}>
-                    Contacto (teléfono o WhatsApp)
+                    {t('Contacto (teléfono o WhatsApp)')}
                     <input
                       id={`${idBase}-contacto`}
                       type="tel"
@@ -280,7 +285,7 @@ export function PanelAcceso() {
                     />
                   </label>
                   <label htmlFor={`${idBase}-fecha-nacimiento`}>
-                    Fecha de nacimiento
+                    {t('Fecha de nacimiento')}
                     <input
                       id={`${idBase}-fecha-nacimiento`}
                       type="date"
@@ -295,7 +300,7 @@ export function PanelAcceso() {
                 </>
               )}
               <label htmlFor={`${idBase}-contrasena`}>
-                Contraseña
+                {t('Contraseña')}
                 <input
                   id={`${idBase}-contrasena`}
                   type="password"
@@ -307,7 +312,7 @@ export function PanelAcceso() {
                   onChange={(evento) => setContrasena(evento.target.value)}
                   placeholder={
                     modo === 'registro'
-                      ? 'Mínimo 8 caracteres'
+                      ? t('Mínimo 8 caracteres')
                       : undefined
                   }
                   minLength={modo === 'registro' ? 8 : undefined}
@@ -315,7 +320,7 @@ export function PanelAcceso() {
               </label>
               {modo === 'registro' && (
                 <label htmlFor={`${idBase}-confirmar-contrasena`}>
-                  Confirmar contraseña
+                  {t('Confirmar contraseña')}
                   <input
                     id={`${idBase}-confirmar-contrasena`}
                     type="password"
@@ -326,7 +331,7 @@ export function PanelAcceso() {
                     onChange={(evento) =>
                       setConfirmarContrasena(evento.target.value)
                     }
-                    placeholder="Repite tu contraseña"
+                    placeholder={t('Repite tu contraseña')}
                   />
                 </label>
               )}
@@ -339,21 +344,22 @@ export function PanelAcceso() {
                     onChange={(evento) => setAceptaAviso(evento.target.checked)}
                   />
                   <span>
-                    Acepto que se guarden mi nombre, apellido, correo y contacto. La
-                    app es una simulación: no maneja dinero ni órdenes reales.
+                    {t(
+                      'Acepto que se guarden mi nombre, apellido, correo y contacto. La app es una simulación: no maneja dinero ni órdenes reales.',
+                    )}
                   </span>
                 </label>
               )}
 
               {error !== null && (
                 <p className="auth-feedback auth-feedback--error" role="alert">
-                  {error}
+                  {traducirMensaje(error, idioma)}
                 </p>
               )}
 
               {mensaje !== null && (
                 <p className="auth-feedback auth-feedback--info" role="status">
-                  {mensaje}
+                  {traducirMensaje(mensaje, idioma)}
                 </p>
               )}
 
@@ -363,10 +369,10 @@ export function PanelAcceso() {
                 disabled={enviando}
               >
                 {enviando
-                  ? 'Procesando…'
+                  ? t('Procesando…')
                   : modo === 'entrar'
-                    ? 'Entrar a mi cartera'
-                    : 'Crear cuenta'}
+                    ? t('Entrar a mi cartera')
+                    : t('Crear cuenta')}
               </button>
             </form>
           </div>

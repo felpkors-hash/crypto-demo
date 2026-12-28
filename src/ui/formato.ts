@@ -1,119 +1,145 @@
 import type { EstadoConexion } from '../data/tipos'
+import { traducir } from '../i18n'
+import type { Idioma } from '../i18n'
 
-const formateadorPrecio = new Intl.NumberFormat('es-ES', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
+let localeActual = 'es-ES'
+const formateadoresCantidadActivo = new Map<string, Intl.NumberFormat>()
 
-const formateadorUsdt = new Intl.NumberFormat('es-ES', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
-
-const formateadorCantidadBtc = new Intl.NumberFormat('es-ES', {
-  minimumFractionDigits: 8,
-  maximumFractionDigits: 8,
-})
-
-const formateadorGanancia = new Intl.NumberFormat('es-ES', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-  signDisplay: 'exceptZero',
-})
-
-const formateadorUsdtEntrada = new Intl.NumberFormat('es-ES', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-  useGrouping: false,
-})
-
-const formateadorBtcEntrada = new Intl.NumberFormat('es-ES', {
-  minimumFractionDigits: 8,
-  maximumFractionDigits: 8,
-  useGrouping: false,
-})
-
-const formateadorHora = new Intl.DateTimeFormat('es-ES', {
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-  hour12: false,
-})
-
-const formateadorFechaHora = new Intl.DateTimeFormat('es-ES', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-})
-
-const formateadoresCantidadActivo = new Map<number, Intl.NumberFormat>()
+export function establecerIdiomaFormato(idioma: Idioma): void {
+  localeActual = idioma === 'pt-BR' ? 'pt-BR' : 'es-ES'
+}
 
 export function formatearPrecio(precio: number): string {
-  return formateadorPrecio.format(precio)
+  return new Intl.NumberFormat(localeActual, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(precio)
 }
 
 export function formatearUsdt(valor: number): string {
-  return formateadorUsdt.format(valor)
+  return new Intl.NumberFormat(localeActual, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(valor)
 }
 
 export function formatearCantidadBtc(cantidad: number): string {
-  return formateadorCantidadBtc.format(cantidad)
+  return new Intl.NumberFormat(localeActual, {
+    minimumFractionDigits: 8,
+    maximumFractionDigits: 8,
+  }).format(cantidad)
 }
 
 export function formatearCantidadActivo(
   cantidad: number,
   decimales: number,
 ): string {
-  let formateador = formateadoresCantidadActivo.get(decimales)
+  const clave = `${localeActual}:${decimales}`
+  let formateador = formateadoresCantidadActivo.get(clave)
 
   if (!formateador) {
-    formateador = new Intl.NumberFormat('es-ES', {
+    formateador = new Intl.NumberFormat(localeActual, {
       minimumFractionDigits: decimales,
       maximumFractionDigits: decimales,
     })
-    formateadoresCantidadActivo.set(decimales, formateador)
+    formateadoresCantidadActivo.set(clave, formateador)
   }
 
   return formateador.format(cantidad)
 }
 
 export function formatearGanancia(valor: number): string {
-  return formateadorGanancia.format(valor)
+  return new Intl.NumberFormat(localeActual, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    signDisplay: 'exceptZero',
+  }).format(valor)
+}
+
+export function formatearPorcentaje(
+  valor: number,
+  decimales = 2,
+): string {
+  return formatearNumero(valor, decimales)
+}
+
+export function formatearNumero(
+  valor: number,
+  decimales = 0,
+): string {
+  return new Intl.NumberFormat(localeActual, {
+    minimumFractionDigits: decimales,
+    maximumFractionDigits: decimales,
+  }).format(valor)
 }
 
 export function formatearUsdtEntrada(valor: number): string {
-  return formateadorUsdtEntrada.format(valor)
+  return new Intl.NumberFormat(localeActual, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    useGrouping: false,
+  }).format(valor)
 }
 
 export function formatearBtcEntrada(valor: number): string {
-  return formateadorBtcEntrada.format(valor)
+  return new Intl.NumberFormat(localeActual, {
+    minimumFractionDigits: 8,
+    maximumFractionDigits: 8,
+    useGrouping: false,
+  }).format(valor)
 }
 
 export function formatearHora(timestamp: number): string {
-  return formateadorHora.format(new Date(timestamp))
+  return new Intl.DateTimeFormat(localeActual, {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).format(new Date(timestamp))
 }
 
 export function formatearFechaHora(timestamp: number): string {
-  return formateadorFechaHora.format(new Date(timestamp))
+  return new Intl.DateTimeFormat(localeActual, {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date(timestamp))
+}
+
+export function formatearFecha(fecha: string): string {
+  const date = new Date(`${fecha}T00:00:00.000Z`)
+  if (Number.isNaN(date.getTime())) {
+    return fecha
+  }
+
+  return new Intl.DateTimeFormat(localeActual, {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date)
 }
 
 export function etiquetaEstado(
   estado: EstadoConexion,
   intentosReconexion: number,
+  idioma: Idioma = 'es',
 ): string {
   switch (estado) {
     case 'conectado':
-      return 'Conectado'
+      return traducir('Conectado', idioma)
     case 'conectando':
-      return 'Conectando…'
+      return traducir('Conectando…', idioma)
     case 'reconectando':
       return intentosReconexion > 0
-        ? `Reconectando (intento ${intentosReconexion})…`
-        : 'Reconectando…'
+        ? traducir('Reconectando (intento {intento})…', idioma, {
+            intento: intentosReconexion,
+          })
+        : traducir('Reconectando…', idioma)
     case 'desconectado':
-      return 'Desconectado'
+      return traducir('Desconectado', idioma)
   }
 }

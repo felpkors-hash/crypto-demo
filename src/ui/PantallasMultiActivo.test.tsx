@@ -75,8 +75,8 @@ describe('pantallas multi-activo', () => {
     )
 
     for (const activo of ACTIVOS) expect(html).toContain(activo.codigo)
-    expect(html).toContain('+2.40 %')
-    expect(html).toContain('-1.20 %')
+    expect(html).toContain('+2,40 %')
+    expect(html).toContain('-1,20 %')
     expect(html).toContain('Mark price')
   })
 

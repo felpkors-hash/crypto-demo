@@ -10,9 +10,11 @@ import { obtenerPrecioVigente } from '../data/precios'
 import {
   formatearCantidadActivo,
   formatearGanancia,
+  formatearPorcentaje,
   formatearUsdt,
 } from './formato'
 import { claseValor } from './mensajes'
+import { useIdioma } from './contextoIdioma'
 
 type Props = {
   onIrMercados?: () => void
@@ -21,6 +23,7 @@ type Props = {
 
 export function Inicio({ onIrMercados, onOperar }: Props) {
   const { estado, spot, mark, ahora } = useCarteraApp()
+  const { t } = useIdioma()
   const precios = { spot, mark }
   const valoracion = valorarCarteraUnificada(estado, precios, ahora)
   const distribucion = calcularDistribucionCartera(estado, precios, ahora)
@@ -33,7 +36,7 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
   const segmentos = [
     {
       clave: 'cash',
-      etiqueta: 'Saldo',
+      etiqueta: t('Saldo'),
       porcentaje: distribucion.porcentajeSaldo,
       clase: 'allocation-bar__seg--cash',
     },
@@ -60,14 +63,17 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
   return (
     <main className="app-content inicio">
       <header className="screen-heading">
-        <p className="screen-kicker">Cartera demostrativa</p>
-        <h1>Inicio</h1>
+        <p className="screen-kicker">{t('Cartera demostrativa')}</p>
+        <h1>{t('Inicio')}</h1>
       </header>
 
-      <section className="home-total" aria-label="Valor total de la cartera">
+      <section
+        className="home-total"
+        aria-label={t('Valor total de la cartera')}
+      >
         <div className="home-total__main">
           <div>
-            <p>Valor total</p>
+            <p>{t('Valor total')}</p>
             <strong>
               {valoracion.valorTotal === null
                 ? '—'
@@ -82,7 +88,7 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
                   className="boton boton--primario"
                   onClick={() => onOperar('BTCUSDT')}
                 >
-                  Operar
+                  {t('Operar')}
                 </button>
               )}
               {onIrMercados && (
@@ -91,7 +97,7 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
                   className="boton boton--secundario"
                   onClick={onIrMercados}
                 >
-                  Ver mercados
+                  {t('Ver mercados')}
                 </button>
               )}
             </div>
@@ -100,11 +106,11 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
 
         <dl className="home-metrics">
           <div>
-            <dt>Saldo disponible</dt>
+            <dt>{t('Saldo disponible')}</dt>
             <dd>{formatearUsdt(estado.cartera.saldo)} USDT</dd>
           </div>
           <div>
-            <dt>Valor Spot</dt>
+            <dt>{t('Valor Spot')}</dt>
             <dd>
               {valoracion.valorSpot === null
                 ? '—'
@@ -112,7 +118,7 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
             </dd>
           </div>
           <div>
-            <dt>Valor apalancado</dt>
+            <dt>{t('Valor apalancado')}</dt>
             <dd>
               {valoracion.valorPosiciones === null
                 ? '—'
@@ -120,7 +126,7 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
             </dd>
           </div>
           <div>
-            <dt>PnL no realizado</dt>
+            <dt>{t('PnL no realizado')}</dt>
             <dd className={pnlTotal === null ? 'muted' : claseValor(pnlTotal)}>
               {pnlTotal === null ? '—' : `${formatearGanancia(pnlTotal)} USDT`}
             </dd>
@@ -131,11 +137,13 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
       <section className="screen-card" aria-labelledby="distribucion-titulo">
         <div className="screen-card__heading">
           <div>
-            <p className="screen-kicker">Asignación actual</p>
-            <h2 id="distribucion-titulo">Distribución por activo</h2>
+            <p className="screen-kicker">{t('Asignación actual')}</p>
+            <h2 id="distribucion-titulo">{t('Distribución por activo')}</h2>
           </div>
           {valoracion.valorTotal === null && (
-            <span className="muted">Esperando precios actualizados</span>
+            <span className="muted">
+              {t('Esperando precios actualizados')}
+            </span>
           )}
         </div>
 
@@ -144,7 +152,10 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
             className="allocation-bar"
             role="img"
             aria-label={segmentos
-              .map((s) => `${s.etiqueta} ${s.porcentaje.toFixed(1)} %`)
+              .map(
+                (s) =>
+                  `${s.etiqueta} ${formatearPorcentaje(s.porcentaje, 1)} %`,
+              )
               .join(', ')}
           >
             {segmentos.map((segmento) => (
@@ -152,7 +163,7 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
                 key={segmento.clave}
                 className={`allocation-bar__seg ${segmento.clase}`}
                 style={{ width: `${segmento.porcentaje}%` }}
-                title={`${segmento.etiqueta}: ${segmento.porcentaje.toFixed(1)} %`}
+                title={`${segmento.etiqueta}: ${formatearPorcentaje(segmento.porcentaje, 1)} %`}
               />
             ))}
           </div>
@@ -162,8 +173,8 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
           <li>
             <span className="asset-mark asset-mark--cash">＄</span>
             <span className="allocation-name">
-              <strong>Saldo</strong>
-              <small>USDT disponible</small>
+              <strong>{t('Saldo')}</strong>
+              <small>{t('USDT disponible')}</small>
             </span>
             <span className="allocation-value">
               {formatearUsdt(distribucion.saldo)} USDT
@@ -171,7 +182,7 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
             <span className="allocation-share">
               {distribucion.porcentajeSaldo === null
                 ? '—'
-                : `${distribucion.porcentajeSaldo.toFixed(1)} %`}
+                : `${formatearPorcentaje(distribucion.porcentajeSaldo, 1)} %`}
             </span>
           </li>
           {ACTIVOS.map((activo) => {
@@ -197,7 +208,7 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
                 <span className="allocation-share">
                   {fila?.porcentaje === null || fila?.porcentaje === undefined
                     ? '—'
-                    : `${fila.porcentaje.toFixed(1)} %`}
+                    : `${formatearPorcentaje(fila.porcentaje, 1)} %`}
                 </span>
               </li>
             )
@@ -211,13 +222,18 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
       >
         <div className="screen-card__heading">
           <div>
-            <p className="screen-kicker">Futuros · margen aislado</p>
-            <h2 id="posiciones-inicio-titulo">Posiciones abiertas</h2>
+            <p className="screen-kicker">{t('Futuros · margen aislado')}</p>
+            <h2 id="posiciones-inicio-titulo">{t('Posiciones abiertas')}</h2>
           </div>
-          <span className="muted">{estado.posiciones.length} activas</span>
+          <span className="muted">
+            {estado.posiciones.length}{' '}
+            {t(estado.posiciones.length === 1 ? 'activa' : 'activas')}
+          </span>
         </div>
         {estado.posiciones.length === 0 ? (
-          <p className="empty-state">Todavía no tienes posiciones apalancadas.</p>
+          <p className="empty-state">
+            {t('Todavía no tienes posiciones apalancadas.')}
+          </p>
         ) : (
           <ul className="position-summary">
             {estado.posiciones.map((posicion) => {
@@ -246,7 +262,9 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
                       {posicion.leverage}x
                     </span>
                   </div>
-                  <span>{formatearUsdt(posicion.margin)} USDT margen</span>
+                  <span>
+                    {formatearUsdt(posicion.margin)} {t('USDT margen')}
+                  </span>
                   <span className={pnl === null ? 'muted' : claseValor(pnl)}>
                     {pnl === null ? '—' : `${formatearGanancia(pnl)} USDT`}
                   </span>
@@ -263,7 +281,7 @@ export function Inicio({ onIrMercados, onOperar }: Props) {
                       className="market-row__action position-summary__action"
                       onClick={() => onOperar(simboloActivo)}
                     >
-                      Gestionar
+                      {t('Gestionar')}
                     </button>
                   )}
                 </li>
