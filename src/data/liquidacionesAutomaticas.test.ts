@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  abrirPosicionEnCartera,
+  crearEstadoCarteraInicial,
+  liquidarConMarkPrice,
+} from './carteraUnificada'
 import {
   claveMark,
-  olvidarMarkEvaluado,
+  evaluarMarksPendientes,
   obtenerMarksPendientes,
 } from './liquidacionesAutomaticas'
 import type { UltimosMarksEvaluados } from './liquidacionesAutomaticas'
@@ -26,6 +31,14 @@ function preciosMark(): PreciosPorActivo {
     SOLUSDT: precio(100, 3000),
     BNBUSDT: precio(600, 4000),
   }
+}
+
+function soloMarkBtc(): PreciosPorActivo {
+  const marks = preciosMark()
+  marks.ETHUSDT = precio(null, null)
+  marks.SOLUSDT = precio(null, null)
+  marks.BNBUSDT = precio(null, null)
+  return marks
 }
 
 describe('liquidaciones automáticas multi-activo', () => {
@@ -61,7 +74,7 @@ describe('liquidaciones automáticas multi-activo', () => {
       estado: 'reconectando',
     }
     const ultimos: UltimosMarksEvaluados = {
-      BTCUSDT: '1000:50000',
+      BTCUSDT: { clave: '1000:50000', estado: 'procesada' },
     }
 
     // BTC ya se evaluó con ese mark; ETH sigue fresco; SOL no tiene precio; BNB no tiene conexión.
@@ -85,7 +98,7 @@ describe('liquidaciones automáticas multi-activo', () => {
   it('vuelve a evaluar un activo cuando cambia su mark price', () => {
     const mark = preciosMark()
     const ultimos: UltimosMarksEvaluados = {
-      BTCUSDT: '1000:50000',
+      BTCUSDT: { clave: '1000:50000', estado: 'procesada' },
     }
     mark.BTCUSDT = precio(49_500, 2000)
 
@@ -97,15 +110,211 @@ describe('liquidaciones automáticas multi-activo', () => {
     })
   })
 
-  it('permite revaluar el mismo mark después de un conflicto remoto', () => {
+  it('no reevalúa inmediatamente el mismo mark después de un conflicto remoto', () => {
     const mark = preciosMark()
-    const ultimos: UltimosMarksEvaluados = { BTCUSDT: '1000:50000' }
+    const ultimos: UltimosMarksEvaluados = {
+      BTCUSDT: { clave: '1000:50000', estado: 'conflicto' },
+    }
 
     expect(obtenerMarksPendientes(mark, 4500, ultimos)).toHaveLength(3)
-    expect(olvidarMarkEvaluado(ultimos, 'BTCUSDT', '1000:50000')).toBe(true)
     expect(obtenerMarksPendientes(mark, 4500, ultimos)[0].simbolo).toBe(
-      'BTCUSDT',
+      'ETHUSDT',
     )
-    expect(olvidarMarkEvaluado(ultimos, 'BTCUSDT', 'obsoleto')).toBe(false)
+  })
+
+  it('retiene el mark no procesable mientras no cambie la sesión y lo procesa al autenticar', async () => {
+    const mark = preciosMark()
+    const ultimos: UltimosMarksEvaluados = {}
+    let version = 1
+    const liquidarPendiente = vi.fn(async () => ({
+      estado: 'pendiente' as const,
+    }))
+
+    expect(
+      evaluarMarksPendientes(
+        mark,
+        4500,
+        ultimos,
+        version,
+        () => version,
+        liquidarPendiente,
+      ),
+    ).toBe(4)
+    await Promise.resolve()
+    expect(ultimos.BTCUSDT?.estado).toBe('pendiente')
+    expect(
+      evaluarMarksPendientes(
+        mark,
+        4500,
+        ultimos,
+        version,
+        () => version,
+        liquidarPendiente,
+      ),
+    ).toBe(0)
+    expect(liquidarPendiente).toHaveBeenCalledTimes(4)
+
+    version += 1
+    const evaluadosTrasLogin: UltimosMarksEvaluados = {}
+    const liquidarAutenticado = vi.fn(async () => ({
+      estado: 'procesada' as const,
+    }))
+    expect(
+      evaluarMarksPendientes(
+        mark,
+        4500,
+        evaluadosTrasLogin,
+        version,
+        () => version,
+        liquidarAutenticado,
+      ),
+    ).toBe(4)
+    await Promise.resolve()
+    expect(evaluadosTrasLogin.BTCUSDT?.estado).toBe('procesada')
+  })
+
+  it('tras cerrar sesión procesa nuevos marks una vez y reanuda al volver a autenticar', async () => {
+    const mark = soloMarkBtc()
+    let version = 1
+    const evaluadosAutenticados: UltimosMarksEvaluados = {}
+    const liquidarAutenticado = vi.fn(async () => ({
+      estado: 'procesada' as const,
+    }))
+    evaluarMarksPendientes(
+      mark,
+      4500,
+      evaluadosAutenticados,
+      version,
+      () => version,
+      liquidarAutenticado,
+    )
+    await Promise.resolve()
+
+    version += 1
+    const evaluadosSinSesion: UltimosMarksEvaluados = {}
+    const liquidarSinSesion = vi.fn(async () => ({
+      estado: 'pendiente' as const,
+    }))
+    mark.BTCUSDT = precio(49_000, 5000)
+    expect(
+      evaluarMarksPendientes(
+        mark,
+        5500,
+        evaluadosSinSesion,
+        version,
+        () => version,
+        liquidarSinSesion,
+      ),
+    ).toBe(1)
+    await Promise.resolve()
+    expect(evaluadosSinSesion.BTCUSDT).toEqual({
+      clave: '5000:49000',
+      estado: 'pendiente',
+    })
+    expect(
+      evaluarMarksPendientes(
+        mark,
+        5500,
+        evaluadosSinSesion,
+        version,
+        () => version,
+        liquidarSinSesion,
+      ),
+    ).toBe(0)
+    expect(liquidarSinSesion).toHaveBeenCalledTimes(1)
+
+    version += 1
+    const evaluadosTrasReautenticar: UltimosMarksEvaluados = {}
+    const liquidarTrasReautenticar = vi.fn(async () => ({
+      estado: 'procesada' as const,
+    }))
+    expect(
+      evaluarMarksPendientes(
+        mark,
+        5500,
+        evaluadosTrasReautenticar,
+        version,
+        () => version,
+        liquidarTrasReautenticar,
+      ),
+    ).toBe(1)
+    await Promise.resolve()
+    expect(evaluadosTrasReautenticar.BTCUSDT?.estado).toBe('procesada')
+  })
+
+  it('no vuelve a evaluar el mismo mark durante renderizados repetidos', async () => {
+    const mark = preciosMark()
+    const ultimos: UltimosMarksEvaluados = {}
+    const liquidar = vi.fn(async () => ({ estado: 'procesada' as const }))
+
+    for (let render = 0; render < 20; render += 1) {
+      evaluarMarksPendientes(mark, 4500, ultimos, 3, () => 3, liquidar)
+    }
+    await Promise.resolve()
+
+    expect(liquidar).toHaveBeenCalledTimes(4)
+    expect(
+      Object.values(ultimos).every((ultimo) => ultimo?.estado === 'procesada'),
+    ).toBe(true)
+  })
+
+  it('no bloquea una liquidación real válida en sesión autenticada', async () => {
+    const apertura = abrirPosicionEnCartera(crearEstadoCarteraInicial(), {
+      id: 'posicion-regresion',
+      simbolo: 'BTCUSDT',
+      lado: 'long',
+      margin: 1000,
+      leverage: 10,
+      precio: 50_000,
+      timestamp: 100,
+    })
+    if (!apertura.ok) {
+      throw new Error('No se pudo crear la posición de regresión')
+    }
+
+    const mark = preciosMark()
+    mark.BTCUSDT = precio(40_000, 2000)
+    const ultimos: UltimosMarksEvaluados = {}
+    let liquidaciones: ReturnType<typeof liquidarConMarkPrice>['liquidadas'] = []
+    const liquidar = vi.fn(async () => {
+      const resultado = liquidarConMarkPrice(
+        apertura.valor.estado,
+        'BTCUSDT',
+        mark.BTCUSDT,
+        2500,
+      )
+      liquidaciones = resultado.liquidadas
+      return { estado: 'procesada' as const }
+    })
+
+    evaluarMarksPendientes(mark, 2500, ultimos, 8, () => 8, liquidar)
+    await Promise.resolve()
+
+    expect(liquidaciones).toHaveLength(1)
+    expect(ultimos.BTCUSDT?.estado).toBe('procesada')
+  })
+
+  it('limita conflictos y errores a un intento por mark hasta recibir precio nuevo', async () => {
+    const mark = preciosMark()
+    const ultimos: UltimosMarksEvaluados = {}
+    const liquidar = vi
+      .fn()
+      .mockResolvedValue({ estado: 'conflicto' as const })
+
+    evaluarMarksPendientes(mark, 4500, ultimos, 1, () => 1, liquidar)
+    await Promise.resolve()
+    expect(ultimos.BTCUSDT?.estado).toBe('conflicto')
+
+    expect(
+      evaluarMarksPendientes(mark, 4500, ultimos, 1, () => 1, liquidar),
+    ).toBe(0)
+    mark.BTCUSDT = precio(49_000, 5000)
+    liquidar.mockResolvedValue({ estado: 'error' })
+    expect(
+      evaluarMarksPendientes(mark, 5500, ultimos, 1, () => 1, liquidar),
+    ).toBe(1)
+    await Promise.resolve()
+    expect(ultimos.BTCUSDT?.estado).toBe('error')
+    expect(liquidar).toHaveBeenCalledTimes(5)
   })
 })

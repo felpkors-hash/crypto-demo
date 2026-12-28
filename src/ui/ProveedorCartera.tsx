@@ -1,11 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { ContextoCartera } from '../data/contextoCartera'
 import type { CarteraApp } from '../data/contextoCartera'
-import {
-  olvidarMarkEvaluado,
-  obtenerMarksPendientes,
-} from '../data/liquidacionesAutomaticas'
+import { evaluarMarksPendientes } from '../data/liquidacionesAutomaticas'
 import type { UltimosMarksEvaluados } from '../data/liquidacionesAutomaticas'
 import { crearRepositorioSupabase } from '../data/repositorioSupabase'
 import { supabase } from '../data/supabase'
@@ -36,8 +33,8 @@ export function ProveedorCartera({
     remotoConfigurado: auth.configurado,
   })
   const ahora = useReloj(1000)
-  const [versionReevaluacion, setVersionReevaluacion] = useState(0)
   const ultimosEvaluados = useRef<UltimosMarksEvaluados>({})
+  const cargandoAnterior = useRef(cartera.cargandoCartera)
   const { liquidarPorMark, cargandoCartera, migracionPendiente } = cartera
 
   useEffect(() => {
@@ -45,52 +42,25 @@ export function ProveedorCartera({
   }, [usuarioId, versionSesion])
 
   useEffect(() => {
+    if (cargandoAnterior.current && !cargandoCartera) {
+      ultimosEvaluados.current = {}
+    }
+    cargandoAnterior.current = cargandoCartera
+  }, [cargandoCartera])
+
+  useEffect(() => {
     if (cargandoCartera || migracionPendiente !== null) {
       return
     }
 
-    const pendientes = obtenerMarksPendientes(
+    evaluarMarksPendientes(
       mark,
       ahora,
       ultimosEvaluados.current,
+      versionSesion ?? 0,
+      obtenerVersionSesion ?? (() => versionSesion ?? 0),
+      liquidarPorMark,
     )
-    const sesion = obtenerVersionSesion?.() ?? versionSesion ?? 0
-
-    for (const pendiente of pendientes) {
-      ultimosEvaluados.current[pendiente.simbolo] = pendiente.clave
-      void liquidarPorMark(pendiente.simbolo, pendiente.mark, ahora).then(
-        (resultado) => {
-          if (
-            (obtenerVersionSesion?.() ?? versionSesion ?? 0) !== sesion
-          ) {
-            return
-          }
-          if (resultado.conflicto) {
-            if (
-              olvidarMarkEvaluado(
-                ultimosEvaluados.current,
-                pendiente.simbolo,
-                pendiente.clave,
-              )
-            ) {
-              setVersionReevaluacion((version) => version + 1)
-            }
-            return
-          }
-          if (!resultado.guardado && !resultado.conflicto) {
-            if (
-              olvidarMarkEvaluado(
-                ultimosEvaluados.current,
-                pendiente.simbolo,
-                pendiente.clave,
-              )
-            ) {
-              setVersionReevaluacion((version) => version + 1)
-            }
-          }
-        },
-      )
-    }
   }, [
     mark,
     ahora,
@@ -99,7 +69,6 @@ export function ProveedorCartera({
     migracionPendiente,
     obtenerVersionSesion,
     versionSesion,
-    versionReevaluacion,
   ])
 
   const valor = useMemo<CarteraApp>(

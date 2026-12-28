@@ -58,11 +58,14 @@ export type ResultadoAccion<T, E> =
   | { ok: true; valor: T }
   | { ok: false; error: CodigoErrorAccion<E> }
 
-export type ResultadoLiquidacionAccion = {
-  liquidadas: OperacionLiquidacion[]
-  guardado: boolean
-  conflicto: boolean
-}
+export type ResultadoLiquidacionAccion =
+  | { estado: 'procesada'; liquidadas: OperacionLiquidacion[] }
+  | { estado: 'pendiente'; motivo: 'sin-sesion' | 'cargando' }
+  | { estado: 'conflicto' }
+  | {
+      estado: 'error'
+      error: CodigoErrorRemoto | 'RESULTADO_INCIERTO' | 'ERROR_GUARDADO'
+    }
 
 export type SolicitudAperturaHook = {
   simbolo?: string
@@ -850,12 +853,16 @@ export function useCartera(
       mark: PrecioEnVivo,
       ahora: number,
     ): Promise<ResultadoLiquidacionAccion> => {
+      if (remotoConfigurado && usuarioId === null) {
+        return { estado: 'pendiente', motivo: 'sin-sesion' }
+      }
+
       if (modoRemoto && repositorio && usuarioId) {
         if (resultadoInciertoRef.current) {
-          return { liquidadas: [], guardado: false, conflicto: false }
+          return { estado: 'error', error: 'RESULTADO_INCIERTO' }
         }
         if (migracionPendienteRef.current !== null || cargandoCartera) {
-          return { liquidadas: [], guardado: false, conflicto: false }
+          return { estado: 'pendiente', motivo: 'cargando' }
         }
 
         const sesion = obtenerVersionSesion?.() ?? versionSesion
@@ -863,12 +870,12 @@ export function useCartera(
 
         return encolar(async () => {
           if (!sesionVigente(sesion)) {
-            return { liquidadas: [], guardado: false, conflicto: false }
+            return { estado: 'pendiente', motivo: 'cargando' }
           }
           const actual = registroRef.current
 
           if (!actual || actual.userId !== usuarioId) {
-            return { liquidadas: [], guardado: false, conflicto: false }
+            return { estado: 'pendiente', motivo: 'cargando' }
           }
 
           iniciarGuardado(sesion)
@@ -882,21 +889,21 @@ export function useCartera(
             )
 
             if (!sesionVigente(sesion)) {
-              return { liquidadas: [], guardado: false, conflicto: false }
+              return { estado: 'pendiente', motivo: 'cargando' }
             }
 
             if (resultado.resultadoIncierto) {
               marcarResultadoIncierto()
-              return { liquidadas: [], guardado: false, conflicto: false }
+              return { estado: 'error', error: 'RESULTADO_INCIERTO' }
             }
 
             if (resultado.conflicto) {
               actualizarRegistro(resultado.registro)
-              return {
-                liquidadas: [],
-                guardado: false,
-                conflicto: true,
-              }
+              return { estado: 'conflicto' }
+            }
+
+            if (resultado.error === 'NO_AUTORIZADO') {
+              return { estado: 'pendiente', motivo: 'sin-sesion' }
             }
 
             if (!resultado.guardado) {
@@ -904,9 +911,8 @@ export function useCartera(
                 actualizarRegistro(resultado.registro)
               }
               return {
-                liquidadas: [],
-                guardado: false,
-                conflicto: false,
+                estado: 'error',
+                error: resultado.error ?? 'ERROR_GUARDADO',
               }
             }
 
@@ -915,9 +921,8 @@ export function useCartera(
             }
 
             return {
+              estado: 'procesada',
               liquidadas: resultado.liquidadas,
-              guardado: true,
-              conflicto: false,
             }
           } finally {
             finalizarGuardado(sesion)
@@ -926,7 +931,7 @@ export function useCartera(
       }
 
       if (remotoConfigurado) {
-        return { liquidadas: [], guardado: false, conflicto: false }
+        return { estado: 'pendiente', motivo: 'cargando' }
       }
 
       const resultado = liquidarAutomaticamentePersistida(
@@ -937,7 +942,7 @@ export function useCartera(
       )
 
       if (!resultado.guardado) {
-        return { liquidadas: [], guardado: false, conflicto: false }
+        return { estado: 'error', error: 'ERROR_GUARDADO' }
       }
 
       if (resultado.liquidadas.length > 0) {
@@ -945,9 +950,8 @@ export function useCartera(
       }
 
       return {
+        estado: 'procesada',
         liquidadas: resultado.liquidadas,
-        guardado: true,
-        conflicto: false,
       }
     },
     [

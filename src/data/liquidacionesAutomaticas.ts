@@ -3,7 +3,16 @@ import type { SimboloActivo } from './activos'
 import { obtenerBloqueoOperacion } from './precios'
 import type { PrecioEnVivo, PreciosPorActivo } from './tipos'
 
-export type UltimosMarksEvaluados = Partial<Record<SimboloActivo, string>>
+export type EstadoEvaluacionMark =
+  | 'procesando'
+  | 'procesada'
+  | 'pendiente'
+  | 'conflicto'
+  | 'error'
+
+export type UltimosMarksEvaluados = Partial<
+  Record<SimboloActivo, { clave: string; estado: EstadoEvaluacionMark }>
+>
 
 export type MarkPendiente = {
   simbolo: SimboloActivo
@@ -11,17 +20,59 @@ export type MarkPendiente = {
   clave: string
 }
 
-export function olvidarMarkEvaluado(
+export type ResultadoEvaluacionMark = {
+  estado: Exclude<EstadoEvaluacionMark, 'procesando'>
+}
+
+export function evaluarMarksPendientes(
+  preciosMark: PreciosPorActivo,
+  ahora: number,
   ultimosEvaluados: UltimosMarksEvaluados,
-  simbolo: SimboloActivo,
-  clave: string,
-): boolean {
-  if (ultimosEvaluados[simbolo] !== clave) {
-    return false
+  versionSesion: number,
+  obtenerVersionSesion: () => number,
+  liquidar: (
+    simbolo: SimboloActivo,
+    mark: PrecioEnVivo,
+    ahora: number,
+  ) => Promise<ResultadoEvaluacionMark>,
+): number {
+  const pendientes = obtenerMarksPendientes(
+    preciosMark,
+    ahora,
+    ultimosEvaluados,
+  )
+
+  for (const pendiente of pendientes) {
+    ultimosEvaluados[pendiente.simbolo] = {
+      clave: pendiente.clave,
+      estado: 'procesando',
+    }
+    void liquidar(pendiente.simbolo, pendiente.mark, ahora)
+      .then((resultado) => {
+        if (obtenerVersionSesion() !== versionSesion) {
+          return
+        }
+        const ultimo = ultimosEvaluados[pendiente.simbolo]
+        if (ultimo?.clave === pendiente.clave) {
+          ultimo.estado = resultado.estado
+        }
+      })
+      .catch((error: unknown) => {
+        if (obtenerVersionSesion() !== versionSesion) {
+          return
+        }
+        const ultimo = ultimosEvaluados[pendiente.simbolo]
+        if (ultimo?.clave === pendiente.clave) {
+          ultimo.estado = 'error'
+        }
+        console.error(
+          `No se pudo procesar la liquidación de ${pendiente.simbolo}:`,
+          error,
+        )
+      })
   }
 
-  delete ultimosEvaluados[simbolo]
-  return true
+  return pendientes.length
 }
 
 export function claveMark(precio: PrecioEnVivo): string | null {
@@ -43,7 +94,10 @@ export function obtenerMarksPendientes(
     const mark = preciosMark[simbolo]
     const clave = claveMark(mark)
 
-    if (clave === null || ultimosEvaluados[simbolo] === clave) {
+    if (
+      clave === null ||
+      ultimosEvaluados[simbolo]?.clave === clave
+    ) {
       continue
     }
 

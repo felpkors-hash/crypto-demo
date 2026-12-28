@@ -45,7 +45,7 @@ function crearContexto(sobreescritura: Partial<CarteraApp> = {}): CarteraApp {
     abrir: async () => ({ ok: false, error: 'PRECIO_INVALIDO' }),
     cerrar: async () => ({ ok: false, error: 'POSICION_NO_ENCONTRADA' }),
     cerrarParcial: async () => ({ ok: false, error: 'POSICION_NO_ENCONTRADA' }),
-    liquidarPorMark: async () => ({ liquidadas: [], guardado: true, conflicto: false }),
+    liquidarPorMark: async () => ({ estado: 'procesada', liquidadas: [] }),
     reiniciar: async () => ({ ok: true, valor: undefined }),
     auth: {
       configurado: false,
