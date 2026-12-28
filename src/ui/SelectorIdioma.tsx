@@ -1,28 +1,31 @@
 import { useIdioma } from './contextoIdioma'
-import type { Idioma } from '../i18n'
-
-function esIdioma(valor: string): valor is Idioma {
-  return valor === 'es' || valor === 'pt-BR'
-}
 
 export function SelectorIdioma() {
   const { idioma, cambiarIdioma, t } = useIdioma()
 
   return (
-    <label className="language-selector">
-      <span className="visually-hidden">{t('Idioma')}</span>
-      <select
-        aria-label={t('Idioma')}
-        value={idioma}
-        onChange={(evento) => {
-          if (esIdioma(evento.target.value)) {
-            cambiarIdioma(evento.target.value)
-          }
-        }}
+    <div className="language-selector" role="group" aria-label={t('Idioma')}>
+      <button
+        type="button"
+        className="language-selector__option"
+        aria-label={t('Español')}
+        aria-pressed={idioma === 'es'}
+        onClick={() => cambiarIdioma('es')}
       >
-        <option value="es">{t('Español')}</option>
-        <option value="pt-BR">{t('Português (Brasil)')}</option>
-      </select>
-    </label>
+        ES
+      </button>
+      <span className="language-selector__divider" aria-hidden="true">
+        |
+      </span>
+      <button
+        type="button"
+        className="language-selector__option"
+        aria-label={t('Português (Brasil)')}
+        aria-pressed={idioma === 'pt-BR'}
+        onClick={() => cambiarIdioma('pt-BR')}
+      >
+        PT
+      </button>
+    </div>
   )
 }
