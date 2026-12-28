@@ -642,7 +642,7 @@ describe('valoración total unificada', () => {
 describe('distribución de la cartera por activo', () => {
   const AHORA = 2000
 
-  it('incluye el saldo y los cuatro activos del catálogo, aunque estén a cero', () => {
+  it('incluye el saldo y los 11 activos del catálogo, aunque estén a cero', () => {
     const distribucion = calcularDistribucionCartera(
       crearEstadoCarteraInicial(),
       preciosMercado(),
@@ -680,6 +680,62 @@ describe('distribución de la cartera por activo', () => {
       {
         simbolo: 'BNBUSDT',
         codigo: 'BNB',
+        valorSpot: 0,
+        valorPosiciones: 0,
+        valorTotal: 0,
+        porcentaje: 0,
+      },
+      {
+        simbolo: 'ADAUSDT',
+        codigo: 'ADA',
+        valorSpot: 0,
+        valorPosiciones: 0,
+        valorTotal: 0,
+        porcentaje: 0,
+      },
+      {
+        simbolo: 'DOTUSDT',
+        codigo: 'DOT',
+        valorSpot: 0,
+        valorPosiciones: 0,
+        valorTotal: 0,
+        porcentaje: 0,
+      },
+      {
+        simbolo: 'DOGEUSDT',
+        codigo: 'DOGE',
+        valorSpot: 0,
+        valorPosiciones: 0,
+        valorTotal: 0,
+        porcentaje: 0,
+      },
+      {
+        simbolo: 'MATICUSDT',
+        codigo: 'MATIC',
+        valorSpot: 0,
+        valorPosiciones: 0,
+        valorTotal: 0,
+        porcentaje: 0,
+      },
+      {
+        simbolo: 'DOTCOM',
+        codigo: 'DOTCOM',
+        valorSpot: 0,
+        valorPosiciones: 0,
+        valorTotal: 0,
+        porcentaje: 0,
+      },
+      {
+        simbolo: 'ORO',
+        codigo: 'ORO',
+        valorSpot: 0,
+        valorPosiciones: 0,
+        valorTotal: 0,
+        porcentaje: 0,
+      },
+      {
+        simbolo: 'PETRO',
+        codigo: 'PETRO',
         valorSpot: 0,
         valorPosiciones: 0,
         valorTotal: 0,

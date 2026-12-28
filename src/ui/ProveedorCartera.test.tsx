@@ -22,6 +22,13 @@ describe('ProveedorCartera: regresión de render tras marcas', () => {
       ETHUSDT: precio(2500, 1000),
       SOLUSDT: precio(150, 1000),
       BNBUSDT: precio(600, 1000),
+      ADAUSDT: precio(1.2, 500),
+      DOTUSDT: precio(5.5, 600),
+      DOGEUSDT: precio(0.1, 700),
+      MATICUSDT: precio(0.8, 800),
+      DOTCOM: precio(150, 900),
+      ORO: precio(2000, 1000),
+      PETRO: precio(80, 1100),
     }
     const evaluados: UltimosMarksEvaluados = {}
     const liquidar = vi.fn(async () => ({ estado: 'procesada' as const }))

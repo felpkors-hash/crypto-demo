@@ -37,7 +37,7 @@ export function PantallaMercado() {
           const precioMark = mark[activo.simbolo]
           const vigenteSpot = obtenerPrecioVigente(precioSpot, ahora)
           const vigenteMark = obtenerPrecioVigente(precioMark, ahora)
-          const cambio = precioSpot.cambio24h
+          const cambio = precioSpot?.cambio24h
           return (
             <article className="market-row" key={activo.simbolo}>
               <Enlace
@@ -94,12 +94,12 @@ export function PantallaMercado() {
               </div>
               <small className="market-row__status">
                 <span
-                  className={`status-dot status-dot--${precioSpot.estado}`}
+                  className={`status-dot status-dot--${precioSpot?.estado ?? 'desconocido'}`}
                   aria-hidden="true"
                 />
                 {etiquetaEstado(
-                  precioSpot.estado,
-                  precioSpot.intentosReconexion,
+                  precioSpot?.estado,
+                  precioSpot?.intentosReconexion,
                   idioma,
                 )}
                 {vigenteMark !== null

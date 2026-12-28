@@ -64,6 +64,13 @@ describe('resultado de liquidarPorMark', () => {
       ETHUSDT: { ...mark, precio: null, actualizadoEn: null },
       SOLUSDT: { ...mark, precio: null, actualizadoEn: null },
       BNBUSDT: { ...mark, precio: null, actualizadoEn: null },
+      ADAUSDT: { ...mark, precio: null, actualizadoEn: null },
+      DOTUSDT: { ...mark, precio: null, actualizadoEn: null },
+      DOGEUSDT: { ...mark, precio: null, actualizadoEn: null },
+      MATICUSDT: { ...mark, precio: null, actualizadoEn: null },
+      DOTCOM: { ...mark, precio: null, actualizadoEn: null },
+      ORO: { ...mark, precio: null, actualizadoEn: null },
+      PETRO: { ...mark, precio: null, actualizadoEn: null },
     }
     const evaluados: UltimosMarksEvaluados = {}
 

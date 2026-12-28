@@ -48,10 +48,12 @@ describe('endpoints de Binance', () => {
     expect(new URL(urlKlines('1h', 24, 'BNBUSDT')).searchParams.get('symbol')).toBe('BNBUSDT')
   })
 
-  it('usa un solo stream combinado spot con los cuatro activos', () => {
+  it('usa un solo stream combinado spot con los 11 activos', () => {
     const esperado =
       'wss://stream.binance.com:9443/stream?streams=' +
-      'btcusdt@ticker/ethusdt@ticker/solusdt@ticker/bnbusdt@ticker'
+      'btcusdt@ticker/ethusdt@ticker/solusdt@ticker/bnbusdt@ticker/' +
+      'adausdt@ticker/dotusdt@ticker/dogeusdt@ticker/' +
+      'maticusdt@ticker/dotcom@ticker/oro@ticker/petro@ticker'
 
     expect(urlStreamsSpot()).toBe(esperado)
     expect(URL_WS_SPOT_COMBINADO).toBe(esperado)
@@ -64,7 +66,9 @@ describe('endpoints de Binance', () => {
     const esperado =
       'wss://fstream.binance.com/market/stream?streams=' +
       'btcusdt@markPrice@1s/ethusdt@markPrice@1s/' +
-      'solusdt@markPrice@1s/bnbusdt@markPrice@1s'
+      'solusdt@markPrice@1s/bnbusdt@markPrice@1s/' +
+      'adausdt@markPrice@1s/dotusdt@markPrice@1s/dogeusdt@markPrice@1s/' +
+      'maticusdt@markPrice@1s/dotcom@markPrice@1s/oro@markPrice@1s/petro@markPrice@1s'
 
     expect(urlStreamsMark()).toBe(esperado)
     expect(URL_WS_MARK_COMBINADO).toBe(esperado)

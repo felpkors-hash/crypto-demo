@@ -37,7 +37,7 @@ export function Operar({ simbolo }: { simbolo: SimboloActivo }) {
       <div className="asset-picker" role="group" aria-label={t('Seleccionar activo')}>
         {ACTIVOS.map((opcion) => {
           const precioOpcion = obtenerPrecioVigente(spot[opcion.simbolo], ahora)
-          const cambioOpcion = spot[opcion.simbolo].cambio24h
+          const cambioOpcion = spot[opcion.simbolo]?.cambio24h
           const activo = simbolo === opcion.simbolo
           return (
             <Enlace

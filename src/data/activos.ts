@@ -27,6 +27,55 @@ export const ACTIVOS = [
     par: 'BNB/USDT',
     decimalesCantidad: 4,
   },
+  {
+    simbolo: 'ADAUSDT',
+    codigo: 'ADA',
+    nombre: 'Cardano',
+    par: 'ADA/USDT',
+    decimalesCantidad: 6,
+  },
+  {
+    simbolo: 'DOTUSDT',
+    codigo: 'DOT',
+    nombre: 'Polkadot',
+    par: 'DOT/USDT',
+    decimalesCantidad: 6,
+  },
+  {
+    simbolo: 'DOGEUSDT',
+    codigo: 'DOGE',
+    nombre: 'Dogecoin',
+    par: 'DOGE/USDT',
+    decimalesCantidad: 4,
+  },
+  {
+    simbolo: 'MATICUSDT',
+    codigo: 'MATIC',
+    nombre: 'Polygon',
+    par: 'MATIC/USDT',
+    decimalesCantidad: 4,
+  },
+  {
+    simbolo: 'DOTCOM',
+    codigo: 'DOTCOM',
+    nombre: 'Índice Tech',
+    par: 'TECH/USDT',
+    decimalesCantidad: 2,
+  },
+  {
+    simbolo: 'ORO',
+    codigo: 'ORO',
+    nombre: 'Oro USD',
+    par: 'ORO/USDT',
+    decimalesCantidad: 2,
+  },
+  {
+    simbolo: 'PETRO',
+    codigo: 'PETRO',
+    nombre: 'Petróleo Brent',
+    par: 'PETRO/USDT',
+    decimalesCantidad: 2,
+  },
 ] as const
 
 export type SimboloActivo = (typeof ACTIVOS)[number]['simbolo']

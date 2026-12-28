@@ -38,11 +38,8 @@ function crearActivo(
 }
 
 function crearPrecios(
-  btc: { precio: number | null; actualizadoEn: number | null },
-  eth: { precio: number | null; actualizadoEn: number | null } = {
-    precio: null,
-    actualizadoEn: null,
-  },
+  btc: { precio: number | null; actualizadoEn: number | null } = { precio: 50_000, actualizadoEn: 1000 },
+  eth: { precio: number | null; actualizadoEn: number | null } = { precio: 2500, actualizadoEn: 2000 },
 ): PreciosPorActivo {
   const base = {
     estado: 'conectado' as const,
@@ -53,6 +50,13 @@ function crearPrecios(
     ETHUSDT: { ...base, ...eth },
     SOLUSDT: { ...base, precio: null, actualizadoEn: null },
     BNBUSDT: { ...base, precio: null, actualizadoEn: null },
+    ADAUSDT: { ...base, precio: 1.2, actualizadoEn: 500 },
+    DOTUSDT: { ...base, precio: 5.5, actualizadoEn: 600 },
+    DOGEUSDT: { ...base, precio: 0.1, actualizadoEn: 700 },
+    MATICUSDT: { ...base, precio: 0.8, actualizadoEn: 800 },
+    DOTCOM: { ...base, precio: 150, actualizadoEn: 900 },
+    ORO: { ...base, precio: 2000, actualizadoEn: 1000 },
+    PETRO: { ...base, precio: 80, actualizadoEn: 1100 },
   }
 }
 

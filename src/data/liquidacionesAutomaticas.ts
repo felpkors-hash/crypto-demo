@@ -92,6 +92,10 @@ export function obtenerMarksPendientes(
 
   for (const simbolo of SIMBOLOS_ACTIVOS) {
     const mark = preciosMark[simbolo]
+    // Si no hay precio para este activo, saltarlo
+    if (mark === undefined) {
+      continue
+    }
     const clave = claveMark(mark)
 
     if (
