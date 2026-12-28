@@ -1,15 +1,30 @@
 # EyesFX
 
-EyesFX es una app educativa de simulación de paper trading cripto con apalancamiento. Sin dinero real, sin órdenes reales, sin claves de API de exchanges. Responde y documenta en español.
+EyesFX (antes crypto-demo) es una app educativa de simulación y análisis de inversiones: dinero ficticio y precios reales. Sin dinero real, sin órdenes reales, sin claves de API de exchanges. Responde y documenta en español.
 
-## Visión del producto
-- Cartera de inversión demostrativa: dinero ficticio, precios reales.
-- Dos tipos de operación: apalancada (isolated margin) y comprar y mantener activos, sin apalancamiento.
-- Cada persona entra con su usuario y ve su cartera desde cualquier dispositivo (Fase 3, con backend).
-- La Fase 1 construye solo el motor apalancado. Comprar y mantener se añade después, también en `src/engine/`.
+Publicada en Vercel: cada `git push` a `main` se publica solo.
+
+## Estado actual (28/12/2026)
+Funciona:
+- Motor apalancado (isolated margin) y motor de comprar y mantener.
+- BTC, ETH, SOL y BNB contra USDT: precios en vivo, mark price y gráfico de velas.
+- Pantallas Inicio, Mercados, Operar e Historial.
+- Supabase: inicio de sesión, tablas `carteras` y `perfiles` con RLS, control por `version`. Sin sesión se ven precios y gráficos, pero no se puede operar.
+- Registro con nombre, apellido, contacto, fecha de nacimiento (mayores de 18) y confirmación de contraseña; "Mi perfil".
+- Español y portugués de Brasil.
+
+Pendiente:
+- Liquidaciones ocurridas con la app cerrada (ver `PLAN_LIQUIDACIONES.md`).
+- Validar saldos y precios en el servidor: hoy un usuario puede editar su propia cartera.
+- Recuperar contraseña y correo SMTP.
+- Selector de idioma más cuidado, sección "Cómo funciona" y aviso de demo centralizado (manteniendo la advertencia de apalancamiento).
+- El build supera 500 kB.
+- Más mercados (metales, energía, acciones, divisas).
 
 ## Stack y comandos
-- Vite 8, React 19, TypeScript (estricto), Vitest, Oxlint.
+- Vite 8, React 19, TypeScript (estricto), Vitest, Oxlint, Supabase, lightweight-charts.
+- Windows y PowerShell; la PC tiene poca RAM.
+- Guardar y publicar: `.\guardar.ps1 "mensaje"` (test, build, lint, commit y push).
 - `npm run dev` | `npm test` | `npm run build` | `npm run lint`
 - Antes de dar una tarea por terminada, `npm test`, `npm run build` y `npm run lint` deben pasar.
 
@@ -17,6 +32,12 @@ EyesFX es una app educativa de simulación de paper trading cripto con apalancam
 - `src/engine/`: lógica financiera pura. No importa React ni nada de `src/ui/`. No usa `fetch`, `localStorage`, `Date.now()` ni `Math.random()`: ids y timestamps llegan como parámetros. No muta sus entradas.
 - `src/ui/`: componentes. No calculan dinero; llaman al motor.
 - `tsconfig` usa `verbatimModuleSyntax` y `erasableSyntaxOnly`: usar `import type` y uniones de strings, no `enum`.
+
+## Datos, sesión e idiomas
+- `src/data/`: precios, guardado, sincronización y sesión. `supabase/schema.sql` y `supabase/perfiles.sql` son la referencia del esquema.
+- Los textos visibles pasan por `src/i18n.ts` en ambos idiomas; hay un test de traducciones.
+- No cambiar las claves `crypto-demo:...` de localStorage ni los nombres de tablas: se perderían datos.
+- En el navegador solo se usa la publishable key, desde `.env.local` (no se sube).
 
 ## Reglas de simulación
 - Solo isolated margin.
@@ -71,8 +92,12 @@ EyesFX es una app educativa de simulación de paper trading cripto con apalancam
 - Commits con formato Conventional Commits.
 
 ## Equipo de agentes
+- Copilot (VS Code): constructor principal. Es quien edita código.
+- Codex (VS Code): analiza y revisa. No edita código; solo puede crear documentos `PLAN_*.md` cuando se le pida.
+- Antigravity: tareas profundas y poco frecuentes, porque tiene poco cupo.
+- OpenCode y Kilo: sin tareas asignadas; se pueden reactivar.
+- El chat de Claude prioriza, escribe las instrucciones y revisa desde GitHub.
 - Solo un agente edita código a la vez.
-- Codex y Kilo no editan.
 - Antes de guardar se revisa `git status`.
 - Nunca ejecutar SQL que borre o modifique datos.
 - Nunca mostrar claves ni datos de usuarios.

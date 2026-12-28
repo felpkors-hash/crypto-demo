@@ -26,3 +26,5 @@ dist-ssr
 .kilo/
 
 .kilo/
+.vercel
+.env*
