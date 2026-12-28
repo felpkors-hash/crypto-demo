@@ -1,32 +1,13 @@
-# React + TypeScript + Vite
+# EyesFX
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+EyesFX es una aplicación educativa de simulación de paper trading de criptoactivos. Permite explorar precios reales y operar con una cartera ficticia; no utiliza dinero real, no envía órdenes a exchanges y no requiere claves de API.
 
-Currently, two official plugins are available:
+## Desarrollo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- `npm install`
+- `npm run dev`
+- `npm test`
+- `npm run build`
+- `npm run lint`
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+La aplicación usa Vite, React, TypeScript, Vitest y Oxlint. Para sincronizar la cartera entre dispositivos se puede configurar Supabase con las variables de entorno definidas en `.env.example`.

@@ -49,10 +49,8 @@ function App() {
                 setPantalla('inicio')
               }}
             >
-              <span className="app-brand__mark">C</span>
-              <span>
-                crypto<span className="app-brand__accent">demo</span>
-              </span>
+              <span className="app-brand__mark">E</span>
+              <span className="app-brand__accent">EyesFX</span>
             </a>
             <nav className="app-navigation" aria-label="Navegación principal">
               {PANTALLAS.map((item) => (
@@ -71,7 +69,7 @@ function App() {
                 </button>
               ))}
             </nav>
-            <span className="demo-badge">Paper trading</span>
+            <span className="demo-badge">Simulación · Paper trading</span>
             <PanelAcceso />
           </header>
           <AvisoSincronizacion />

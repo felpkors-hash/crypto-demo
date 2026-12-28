@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
+import { crearLogoutLocal, obtenerUsuarioDeSesion } from './logoutLocal'
 import {
   crearContadorSesion,
   limpiarAlmacenLocalSesion,
@@ -10,19 +11,36 @@ export type ResultadoAuth =
   | { ok: true; requiereConfirmacionCorreo?: boolean }
   | { ok: false; error: string }
 
+export type PerfilRegistro = {
+  nombre: string
+  apellido: string
+  contacto: string
+  fecha_nacimiento: string
+}
+
+export function crearMetadataRegistro(perfil: PerfilRegistro): PerfilRegistro {
+  return {
+    nombre: perfil.nombre.trim(),
+    apellido: perfil.apellido.trim(),
+    contacto: perfil.contacto.trim(),
+    fecha_nacimiento: perfil.fecha_nacimiento,
+  }
+}
+
 export type EstadoAuth = {
   configurado: boolean
   cargando: boolean
   usuario: User | null
+  cerrandoSesion?: boolean
   versionSesion?: number
   obtenerVersionSesion?: () => number
   iniciarSesion: (email: string, password: string) => Promise<ResultadoAuth>
   registrarse: (
     email: string,
     password: string,
-    perfil: { nombre: string; apellido: string; contacto: string },
+    perfil: PerfilRegistro,
   ) => Promise<ResultadoAuth>
-  cerrarSesion: () => Promise<ResultadoAuth>
+  cerrarSesion: () => Promise<ResultadoAuth | null>
 }
 
 function traducirErrorAuth(mensaje: string): string {
@@ -57,11 +75,15 @@ export function useAuth(
   const [cargando, setCargando] = useState(cliente !== null)
   const [usuario, setUsuario] = useState<User | null>(null)
   const [versionSesion, setVersionSesion] = useState(0)
+  const [cerrandoSesion, setCerrandoSesion] = useState(false)
   const contadorSesionRef = useRef(crearContadorSesion())
+  const usuarioRef = useRef<User | null>(null)
+  const logoutEnCursoRef = useRef(false)
   const registrarUsuario = useCallback((siguiente: User | null) => {
     if (contadorSesionRef.current.actualizarUsuario(siguiente?.id ?? null)) {
       setVersionSesion(contadorSesionRef.current.obtener())
     }
+    usuarioRef.current = siguiente
     setUsuario(siguiente)
   }, [])
 
@@ -73,16 +95,15 @@ export function useAuth(
     let activo = true
     const versionInicial = contadorSesionRef.current.obtener()
 
-    void cliente.auth
-      .getSession()
-      .then(({ data }) => {
+    void obtenerUsuarioDeSesion(cliente.auth)
+      .then((usuarioInicial) => {
         if (
           !activo ||
           contadorSesionRef.current.obtener() !== versionInicial
         ) {
           return
         }
-        registrarUsuario(data.session?.user ?? null)
+        registrarUsuario(usuarioInicial)
         setCargando(false)
       })
       .catch(() => {
@@ -136,7 +157,7 @@ export function useAuth(
     async (
       email: string,
       password: string,
-      perfil: { nombre: string; apellido: string; contacto: string },
+      perfil: PerfilRegistro,
     ): Promise<ResultadoAuth> => {
       if (!cliente) {
         return { ok: false, error: 'Supabase no está configurado.' }
@@ -146,11 +167,7 @@ export function useAuth(
         email: email.trim(),
         password,
         options: {
-          data: {
-            nombre: perfil.nombre.trim(),
-            apellido: perfil.apellido.trim(),
-            contacto: perfil.contacto.trim(),
-          },
+          data: crearMetadataRegistro(perfil),
         },
       })
 
@@ -166,29 +183,34 @@ export function useAuth(
     [cliente],
   )
 
-  const cerrarSesion = useCallback(async (): Promise<ResultadoAuth> => {
+  const cerrarSesion = useCallback(async (): Promise<ResultadoAuth | null> => {
     if (!cliente) {
       return { ok: true }
     }
 
-    registrarUsuario(null)
-    try {
-      const { error } = await cliente.auth.signOut()
-      if (error) {
-        return { ok: false, error: traducirErrorAuth(error.message) }
-      }
+    if (logoutEnCursoRef.current) {
+      return null
+    }
 
-      return { ok: true }
-    } catch (error: unknown) {
-      return {
-        ok: false,
-        error: traducirErrorAuth(
-          error instanceof Error ? error.message : '',
-        ),
-      }
+    logoutEnCursoRef.current = true
+    setCerrandoSesion(true)
+    try {
+      const cerrarLocal = crearLogoutLocal({
+        cliente: cliente.auth,
+        obtenerEstado: () => ({
+          usuarioId: usuarioRef.current?.id ?? null,
+          version: contadorSesionRef.current.obtener(),
+        }),
+        registrarUsuario,
+        limpiarAlmacenLocal: limpiarAlmacenLocalSesion,
+        traducirError: traducirErrorAuth,
+        alIniciar: () => undefined,
+        alFinalizar: () => undefined,
+      })
+      return await cerrarLocal()
     } finally {
-      registrarUsuario(null)
-      limpiarAlmacenLocalSesion()
+      logoutEnCursoRef.current = false
+      setCerrandoSesion(false)
     }
   }, [cliente, registrarUsuario])
 
@@ -201,6 +223,7 @@ export function useAuth(
     configurado: cliente !== null,
     cargando,
     usuario,
+    cerrandoSesion,
     versionSesion,
     obtenerVersionSesion,
     iniciarSesion,

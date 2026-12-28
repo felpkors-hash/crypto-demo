@@ -15,6 +15,7 @@ export function MiPerfil({ usuario }: Props) {
   const [nombre, setNombre] = useState('')
   const [apellido, setApellido] = useState('')
   const [contacto, setContacto] = useState('')
+  const [fechaNacimiento, setFechaNacimiento] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [guardado, setGuardado] = useState(false)
 
@@ -32,6 +33,11 @@ export function MiPerfil({ usuario }: Props) {
       setNombre(resultado.valor?.nombre ?? '')
       setApellido(resultado.valor?.apellido ?? '')
       setContacto(resultado.valor?.contacto ?? '')
+      const fechaMetadata = usuario.user_metadata.fecha_nacimiento
+      setFechaNacimiento(
+        resultado.valor?.fecha_nacimiento ??
+          (typeof fechaMetadata === 'string' ? fechaMetadata : ''),
+      )
     } catch {
       setError('No se pudo cargar el perfil.')
     } finally {
@@ -96,6 +102,10 @@ export function MiPerfil({ usuario }: Props) {
             </header>
             <p className="auth-modal__text">
               Código de usuario: <strong>{usuario.id.slice(0, 8)}</strong>
+            </p>
+            <p className="auth-modal__text">
+              Fecha de nacimiento:{' '}
+              <strong>{fechaNacimiento || 'No registrada'}</strong>
             </p>
             <form className="auth-form" onSubmit={(evento) => void guardar(evento)}>
               <label htmlFor={`${idBase}-nombre`}>

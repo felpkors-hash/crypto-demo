@@ -1,4 +1,4 @@
--- Esquema real ejecutado en el SQL Editor de Supabase (proyecto crypto-demo).
+-- Esquema real ejecutado en el SQL Editor de Supabase (proyecto EyesFX).
 
 create table public.carteras (
   user_id uuid primary key default auth.uid()

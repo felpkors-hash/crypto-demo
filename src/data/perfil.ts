@@ -6,6 +6,7 @@ export type PerfilUsuario = {
   nombre: string
   apellido: string
   contacto: string
+  fecha_nacimiento: string | null
   creado_en: string
 }
 
@@ -22,7 +23,7 @@ export async function cargarPerfil(
 
   const { data, error } = await supabase
     .from('perfiles')
-    .select('user_id,nombre,apellido,contacto,creado_en')
+    .select('user_id,nombre,apellido,contacto,fecha_nacimiento,creado_en')
     .eq('user_id', userId)
     .maybeSingle()
 

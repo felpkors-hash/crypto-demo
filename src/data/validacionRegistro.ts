@@ -1,0 +1,59 @@
+function esFechaIsoValida(fecha: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+    return false
+  }
+
+  const fechaParseada = new Date(`${fecha}T00:00:00.000Z`)
+  return (
+    !Number.isNaN(fechaParseada.getTime()) &&
+    fechaParseada.toISOString().slice(0, 10) === fecha
+  )
+}
+
+function fechaLocalActualComoIso(): string {
+  const hoy = new Date()
+  const anio = hoy.getFullYear()
+  const mes = String(hoy.getMonth() + 1).padStart(2, '0')
+  const dia = String(hoy.getDate()).padStart(2, '0')
+  return `${anio}-${mes}-${dia}`
+}
+
+export function validarDatosRegistro(
+  contrasena: string,
+  confirmarContrasena: string,
+  fechaNacimiento: string,
+): string | null {
+  if (contrasena.length < 8) {
+    return 'La contraseña debe tener al menos 8 caracteres.'
+  }
+
+  if (contrasena !== confirmarContrasena) {
+    return 'Las contraseñas no coinciden.'
+  }
+
+  if (!esMayorDeEdad(fechaNacimiento)) {
+    return 'Debes tener al menos 18 años para crear una cuenta.'
+  }
+
+  return null
+}
+
+export function esMayorDeEdad(
+  fechaNacimiento: string,
+  hoy = fechaLocalActualComoIso(),
+): boolean {
+  if (!esFechaIsoValida(fechaNacimiento) || !esFechaIsoValida(hoy)) {
+    return false
+  }
+
+  const [anioNacimiento, mesNacimiento, diaNacimiento] = fechaNacimiento
+    .split('-')
+    .map(Number)
+  const cumple18 = new Date(
+    Date.UTC(anioNacimiento + 18, mesNacimiento - 1, diaNacimiento),
+  )
+    .toISOString()
+    .slice(0, 10)
+
+  return hoy >= cumple18
+}

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { useCarteraApp } from '../data/contextoCartera'
 import './Acceso.css'
 import { MiPerfil } from './MiPerfil'
+import { validarDatosRegistro } from '../data/validacionRegistro'
 
 type ModoAcceso = 'entrar' | 'registro'
 
@@ -13,13 +14,18 @@ export function PanelAcceso() {
   const [modo, setModo] = useState<ModoAcceso>('entrar')
   const [correo, setCorreo] = useState('')
   const [contrasena, setContrasena] = useState('')
+  const [confirmarContrasena, setConfirmarContrasena] = useState('')
   const [nombre, setNombre] = useState('')
   const [apellido, setApellido] = useState('')
   const [contacto, setContacto] = useState('')
+  const [fechaNacimiento, setFechaNacimiento] = useState('')
   const [aceptaAviso, setAceptaAviso] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [mensaje, setMensaje] = useState<string | null>(null)
+  const [errorCerrarSesion, setErrorCerrarSesion] = useState<string | null>(
+    null,
+  )
 
   if (!auth.configurado) {
     return null
@@ -36,12 +42,25 @@ export function PanelAcceso() {
           {auth.usuario.email ?? 'Cuenta activa'}
         </span>
         <MiPerfil usuario={auth.usuario} />
+        {errorCerrarSesion !== null && (
+          <span className="auth-feedback auth-feedback--error" role="alert">
+            {errorCerrarSesion}
+          </span>
+        )}
         <button
           type="button"
           className="auth-button auth-button--ghost"
-          onClick={() => void auth.cerrarSesion()}
+          disabled={auth.cerrandoSesion}
+          onClick={() => {
+            setErrorCerrarSesion(null)
+            void auth.cerrarSesion().then((resultado) => {
+              if (resultado !== null && !resultado.ok) {
+                setErrorCerrarSesion(resultado.error)
+              }
+            })
+          }}
         >
-          Cerrar sesión
+          {auth.cerrandoSesion ? 'Cerrando sesión…' : 'Cerrar sesión'}
         </button>
       </div>
     )
@@ -67,9 +86,16 @@ export function PanelAcceso() {
       return
     }
 
-    if (modo === 'registro' && contrasena.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres.')
-      return
+    if (modo === 'registro') {
+      const errorRegistro = validarDatosRegistro(
+        contrasena,
+        confirmarContrasena,
+        fechaNacimiento,
+      )
+      if (errorRegistro !== null) {
+        setError(errorRegistro)
+        return
+      }
     }
 
     if (
@@ -94,6 +120,7 @@ export function PanelAcceso() {
               nombre,
               apellido,
               contacto,
+              fecha_nacimiento: fechaNacimiento,
             })
 
       if (!resultado.ok) {
@@ -111,6 +138,7 @@ export function PanelAcceso() {
 
       setCorreo('')
       setContrasena('')
+      setConfirmarContrasena('')
       setAbierto(false)
     } finally {
       setEnviando(false)
@@ -119,10 +147,16 @@ export function PanelAcceso() {
 
   return (
     <>
+      {errorCerrarSesion !== null && (
+        <p className="auth-feedback auth-feedback--error" role="alert">
+          {errorCerrarSesion}
+        </p>
+      )}
       <button
         type="button"
         className="auth-button"
         onClick={() => {
+          setErrorCerrarSesion(null)
           setError(null)
           setMensaje(null)
           setAbierto(true)
@@ -245,6 +279,19 @@ export function PanelAcceso() {
                       onChange={(evento) => setContacto(evento.target.value)}
                     />
                   </label>
+                  <label htmlFor={`${idBase}-fecha-nacimiento`}>
+                    Fecha de nacimiento
+                    <input
+                      id={`${idBase}-fecha-nacimiento`}
+                      type="date"
+                      autoComplete="bday"
+                      required
+                      value={fechaNacimiento}
+                      onChange={(evento) =>
+                        setFechaNacimiento(evento.target.value)
+                      }
+                    />
+                  </label>
                 </>
               )}
               <label htmlFor={`${idBase}-contrasena`}>
@@ -258,10 +305,31 @@ export function PanelAcceso() {
                   required
                   value={contrasena}
                   onChange={(evento) => setContrasena(evento.target.value)}
-                  placeholder="Mínimo 6 caracteres"
+                  placeholder={
+                    modo === 'registro'
+                      ? 'Mínimo 8 caracteres'
+                      : undefined
+                  }
+                  minLength={modo === 'registro' ? 8 : undefined}
                 />
               </label>
-
+              {modo === 'registro' && (
+                <label htmlFor={`${idBase}-confirmar-contrasena`}>
+                  Confirmar contraseña
+                  <input
+                    id={`${idBase}-confirmar-contrasena`}
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    minLength={8}
+                    value={confirmarContrasena}
+                    onChange={(evento) =>
+                      setConfirmarContrasena(evento.target.value)
+                    }
+                    placeholder="Repite tu contraseña"
+                  />
+                </label>
+              )}
               {modo === 'registro' && (
                 <label className="auth-consent">
                   <input

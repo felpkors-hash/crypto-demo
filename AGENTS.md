@@ -1,6 +1,6 @@
-# crypto-demo
+# EyesFX
 
-App educativa de paper trading cripto con apalancamiento. Sin dinero real, sin órdenes reales, sin claves de API de exchanges. Responde y documenta en español.
+EyesFX es una app educativa de simulación de paper trading cripto con apalancamiento. Sin dinero real, sin órdenes reales, sin claves de API de exchanges. Responde y documenta en español.
 
 ## Visión del producto
 - Cartera de inversión demostrativa: dinero ficticio, precios reales.
