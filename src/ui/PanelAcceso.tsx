@@ -1,5 +1,6 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import type { FormEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { useCarteraApp } from '../data/contextoCartera'
 import './Acceso.css'
 import { MiPerfil } from './MiPerfil'
@@ -29,6 +30,19 @@ export function PanelAcceso() {
   const [errorCerrarSesion, setErrorCerrarSesion] = useState<string | null>(
     null,
   )
+
+  useEffect(() => {
+    if (!abierto) {
+      return
+    }
+
+    const overflowAnterior = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = overflowAnterior
+    }
+  }, [abierto])
 
   if (!auth.configurado) {
     return null
@@ -72,9 +86,6 @@ export function PanelAcceso() {
   }
 
   function cerrarModal(): void {
-    if (enviando) {
-      return
-    }
     setAbierto(false)
     setError(null)
     setMensaje(null)
@@ -170,214 +181,236 @@ export function PanelAcceso() {
         {t('Iniciar sesión')}
       </button>
 
-      {abierto && (
-        <div
-          className="auth-modal-backdrop"
-          role="presentation"
-          onClick={cerrarModal}
-        >
+      {abierto &&
+        createPortal(
           <div
-            className="auth-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={`${idBase}-titulo`}
-            onClick={(evento) => evento.stopPropagation()}
+            className="auth-modal-backdrop auth-modal-backdrop--registration"
+            role="presentation"
+            onClick={cerrarModal}
           >
-            <header className="auth-modal__header">
-              <div>
-                <p className="screen-kicker">{t('Sincronización en la nube')}</p>
-                <h2 id={`${idBase}-titulo`}>
-                  {modo === 'entrar' ? t('Iniciar sesión') : t('Crear cuenta')}
-                </h2>
-              </div>
-              <button
-                type="button"
-                className="auth-modal__close"
-                aria-label={t('Cerrar ventana')}
-                onClick={cerrarModal}
-              >
-                ×
-              </button>
-            </header>
-
-            <div className="auth-tabs" role="tablist" aria-label={t('Modo de acceso')}>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={modo === 'entrar'}
-                className={
-                  modo === 'entrar' ? 'auth-tabs__item is-active' : 'auth-tabs__item'
-                }
-                onClick={() => {
-                  setModo('entrar')
-                  setError(null)
-                  setMensaje(null)
-                }}
-              >
-                {t('Entrar')}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={modo === 'registro'}
-                className={
-                  modo === 'registro'
-                    ? 'auth-tabs__item is-active'
-                    : 'auth-tabs__item'
-                }
-                onClick={() => {
-                  setModo('registro')
-                  setError(null)
-                  setMensaje(null)
-                }}
-              >
-                {t('Registrarse')}
-              </button>
-            </div>
-
-            <form
-              className="auth-form"
-              onSubmit={(evento) => void manejarEnvio(evento)}
+            <div
+              className="auth-modal auth-modal--registration"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={`${idBase}-titulo`}
+              onClick={(evento) => evento.stopPropagation()}
             >
-              <label htmlFor={`${idBase}-correo`}>
-                {t('Correo electrónico')}
-                <input
-                  id={`${idBase}-correo`}
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={correo}
-                  onChange={(evento) => setCorreo(evento.target.value)}
-                  placeholder={t('tu@correo.com')}
-                />
-              </label>
-              {modo === 'registro' && (
-                <>
-                  <label htmlFor={`${idBase}-nombre`}>
-                    {t('Nombre')}
-                    <input
-                      id={`${idBase}-nombre`}
-                      autoComplete="given-name"
-                      required
-                      value={nombre}
-                      onChange={(evento) => setNombre(evento.target.value)}
-                    />
-                  </label>
-                  <label htmlFor={`${idBase}-apellido`}>
-                    {t('Apellido')}
-                    <input
-                      id={`${idBase}-apellido`}
-                      autoComplete="family-name"
-                      required
-                      value={apellido}
-                      onChange={(evento) => setApellido(evento.target.value)}
-                    />
-                  </label>
-                  <label htmlFor={`${idBase}-contacto`}>
-                    {t('Contacto (teléfono o WhatsApp)')}
-                    <input
-                      id={`${idBase}-contacto`}
-                      type="tel"
-                      autoComplete="tel"
-                      required
-                      value={contacto}
-                      onChange={(evento) => setContacto(evento.target.value)}
-                    />
-                  </label>
-                  <label htmlFor={`${idBase}-fecha-nacimiento`}>
-                    {t('Fecha de nacimiento')}
-                    <input
-                      id={`${idBase}-fecha-nacimiento`}
-                      type="date"
-                      autoComplete="bday"
-                      required
-                      value={fechaNacimiento}
-                      onChange={(evento) =>
-                        setFechaNacimiento(evento.target.value)
-                      }
-                    />
-                  </label>
-                </>
-              )}
-              <label htmlFor={`${idBase}-contrasena`}>
-                {t('Contraseña')}
-                <input
-                  id={`${idBase}-contrasena`}
-                  type="password"
-                  autoComplete={
-                    modo === 'entrar' ? 'current-password' : 'new-password'
-                  }
-                  required
-                  value={contrasena}
-                  onChange={(evento) => setContrasena(evento.target.value)}
-                  placeholder={
-                    modo === 'registro'
-                      ? t('Mínimo 8 caracteres')
-                      : undefined
-                  }
-                  minLength={modo === 'registro' ? 8 : undefined}
-                />
-              </label>
-              {modo === 'registro' && (
-                <label htmlFor={`${idBase}-confirmar-contrasena`}>
-                  {t('Confirmar contraseña')}
-                  <input
-                    id={`${idBase}-confirmar-contrasena`}
-                    type="password"
-                    autoComplete="new-password"
-                    required
-                    minLength={8}
-                    value={confirmarContrasena}
-                    onChange={(evento) =>
-                      setConfirmarContrasena(evento.target.value)
+              <header className="auth-modal__header">
+                <div>
+                  <p className="screen-kicker">
+                    {t('Sincronización en la nube')}
+                  </p>
+                  <h2 id={`${idBase}-titulo`}>
+                    {modo === 'entrar'
+                      ? t('Iniciar sesión')
+                      : t('Crear cuenta')}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  className="auth-modal__close"
+                  aria-label={t('Cerrar ventana')}
+                  onClick={cerrarModal}
+                >
+                  ×
+                </button>
+              </header>
+
+              <div className="auth-modal__scroll">
+                <div
+                  className="auth-tabs"
+                  role="tablist"
+                  aria-label={t('Modo de acceso')}
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={modo === 'entrar'}
+                    className={
+                      modo === 'entrar'
+                        ? 'auth-tabs__item is-active'
+                        : 'auth-tabs__item'
                     }
-                    placeholder={t('Repite tu contraseña')}
-                  />
-                </label>
-              )}
-              {modo === 'registro' && (
-                <label className="auth-consent">
-                  <input
-                    type="checkbox"
-                    required
-                    checked={aceptaAviso}
-                    onChange={(evento) => setAceptaAviso(evento.target.checked)}
-                  />
-                  <span>
-                    {t(
-                      'Acepto que se guarden mi nombre, apellido, correo y contacto. La app es una simulación: no maneja dinero ni órdenes reales.',
-                    )}
-                  </span>
-                </label>
-              )}
+                    onClick={() => {
+                      setModo('entrar')
+                      setError(null)
+                      setMensaje(null)
+                    }}
+                  >
+                    {t('Entrar')}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={modo === 'registro'}
+                    className={
+                      modo === 'registro'
+                        ? 'auth-tabs__item is-active'
+                        : 'auth-tabs__item'
+                    }
+                    onClick={() => {
+                      setModo('registro')
+                      setError(null)
+                      setMensaje(null)
+                    }}
+                  >
+                    {t('Registrarse')}
+                  </button>
+                </div>
 
-              {error !== null && (
-                <p className="auth-feedback auth-feedback--error" role="alert">
-                  {traducirMensaje(error, idioma)}
-                </p>
-              )}
+                <form
+                  className="auth-form"
+                  onSubmit={(evento) => void manejarEnvio(evento)}
+                >
+                  <label htmlFor={`${idBase}-correo`}>
+                    {t('Correo electrónico')}
+                    <input
+                      id={`${idBase}-correo`}
+                      type="email"
+                      autoComplete="email"
+                      required
+                      value={correo}
+                      onChange={(evento) => setCorreo(evento.target.value)}
+                      placeholder={t('tu@correo.com')}
+                    />
+                  </label>
+                  {modo === 'registro' && (
+                    <>
+                      <label htmlFor={`${idBase}-nombre`}>
+                        {t('Nombre')}
+                        <input
+                          id={`${idBase}-nombre`}
+                          autoComplete="given-name"
+                          required
+                          value={nombre}
+                          onChange={(evento) => setNombre(evento.target.value)}
+                        />
+                      </label>
+                      <label htmlFor={`${idBase}-apellido`}>
+                        {t('Apellido')}
+                        <input
+                          id={`${idBase}-apellido`}
+                          autoComplete="family-name"
+                          required
+                          value={apellido}
+                          onChange={(evento) => setApellido(evento.target.value)}
+                        />
+                      </label>
+                      <label htmlFor={`${idBase}-contacto`}>
+                        {t('Contacto (teléfono o WhatsApp)')}
+                        <input
+                          id={`${idBase}-contacto`}
+                          type="tel"
+                          autoComplete="tel"
+                          required
+                          value={contacto}
+                          onChange={(evento) => setContacto(evento.target.value)}
+                        />
+                      </label>
+                      <label htmlFor={`${idBase}-fecha-nacimiento`}>
+                        {t('Fecha de nacimiento')}
+                        <input
+                          id={`${idBase}-fecha-nacimiento`}
+                          type="date"
+                          autoComplete="bday"
+                          required
+                          value={fechaNacimiento}
+                          onChange={(evento) =>
+                            setFechaNacimiento(evento.target.value)
+                          }
+                        />
+                      </label>
+                    </>
+                  )}
+                  <label htmlFor={`${idBase}-contrasena`}>
+                    {t('Contraseña')}
+                    <input
+                      id={`${idBase}-contrasena`}
+                      type="password"
+                      autoComplete={
+                        modo === 'entrar' ? 'current-password' : 'new-password'
+                      }
+                      required
+                      value={contrasena}
+                      onChange={(evento) => setContrasena(evento.target.value)}
+                      placeholder={
+                        modo === 'registro'
+                          ? t('Mínimo 8 caracteres')
+                          : undefined
+                      }
+                      minLength={modo === 'registro' ? 8 : undefined}
+                    />
+                  </label>
+                  {modo === 'registro' && (
+                    <label htmlFor={`${idBase}-confirmar-contrasena`}>
+                      {t('Confirmar contraseña')}
+                      <input
+                        id={`${idBase}-confirmar-contrasena`}
+                        type="password"
+                        autoComplete="new-password"
+                        required
+                        minLength={8}
+                        value={confirmarContrasena}
+                        onChange={(evento) =>
+                          setConfirmarContrasena(evento.target.value)
+                        }
+                        placeholder={t('Repite tu contraseña')}
+                      />
+                    </label>
+                  )}
+                  {modo === 'registro' && (
+                    <label className="auth-consent">
+                      <input
+                        type="checkbox"
+                        required
+                        checked={aceptaAviso}
+                        onChange={(evento) =>
+                          setAceptaAviso(evento.target.checked)
+                        }
+                      />
+                      <span>
+                        {t(
+                          'Acepto que se guarden mi nombre, apellido, correo y contacto. La app es una simulación: no maneja dinero ni órdenes reales.',
+                        )}
+                      </span>
+                    </label>
+                  )}
 
-              {mensaje !== null && (
-                <p className="auth-feedback auth-feedback--info" role="status">
-                  {traducirMensaje(mensaje, idioma)}
-                </p>
-              )}
+                  {error !== null && (
+                    <p
+                      className="auth-feedback auth-feedback--error"
+                      role="alert"
+                    >
+                      {traducirMensaje(error, idioma)}
+                    </p>
+                  )}
 
-              <button
-                type="submit"
-                className="boton boton--primario auth-form__submit"
-                disabled={enviando}
-              >
-                {enviando
-                  ? t('Procesando…')
-                  : modo === 'entrar'
-                    ? t('Entrar a mi cartera')
-                    : t('Crear cuenta')}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+                  {mensaje !== null && (
+                    <p
+                      className="auth-feedback auth-feedback--info"
+                      role="status"
+                    >
+                      {traducirMensaje(mensaje, idioma)}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    className="boton boton--primario auth-form__submit"
+                    disabled={enviando}
+                  >
+                    {enviando
+                      ? t('Procesando…')
+                      : modo === 'entrar'
+                        ? t('Entrar a mi cartera')
+                        : t('Crear cuenta')}
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   )
 }
