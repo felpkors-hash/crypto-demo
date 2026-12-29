@@ -29,5 +29,6 @@ export default defineConfig({
   test: {
     exclude: [...configDefaults.exclude, '.kilo/**'],
     isolate: false,
+    environment: 'jsdom',
   },
 })

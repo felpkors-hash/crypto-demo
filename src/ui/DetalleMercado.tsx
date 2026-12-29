@@ -11,9 +11,11 @@ import {
   formatearPrecio,
 } from './formato'
 import { useIdioma } from './contextoIdioma'
+import { usePreciosMercado } from '../data/usePreciosMercado'
 
 export function DetalleMercado({ simbolo }: { simbolo: SimboloActivo }) {
   const { spot, mark } = useMercadoApp()
+  const { precios } = usePreciosMercado()
   const ahora = useAhora()
   const { idioma, t } = useIdioma()
   const activo = ACTIVOS.find((item) => item.simbolo === simbolo) ?? ACTIVOS[0]
@@ -22,6 +24,8 @@ export function DetalleMercado({ simbolo }: { simbolo: SimboloActivo }) {
   const vigenteSpot = obtenerPrecioVigente(precioSpot, ahora)
   const vigenteMark = obtenerPrecioVigente(precioMark, ahora)
   const cambio = precioSpot.cambio24h
+  const precioMercado = precios[simbolo]
+  const mercadoNoDisponible = activo.estadoMercado === 'no-disponible'
 
   return (
     <main className="app-content market-detail">
@@ -30,6 +34,16 @@ export function DetalleMercado({ simbolo }: { simbolo: SimboloActivo }) {
           ← {t('Mercados')}
         </Enlace>
       </p>
+      {mercadoNoDisponible && (
+        <section className="screen-card market-detail__aviso" role="alert">
+          <p>
+            {t('Mercado no disponible')}
+            {precioMercado?.mensajeEstado
+              ? `: ${precioMercado.mensajeEstado}`
+              : ''}
+          </p>
+        </section>
+      )}
       <header className="screen-heading">
         <p className="screen-kicker">
           {t('Mercado cripto · datos públicos de Binance')}

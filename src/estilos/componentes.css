@@ -675,6 +675,131 @@
 .status-dot--reconectando { background: var(--ambar); }
 .status-dot--desconectado { background: var(--rojo); }
 
+/* Controles de mercados: sectores y buscador */
+.mercados-controles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.mercados-sectores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.mercados-sector__boton {
+  min-height: 32px;
+  padding: 6px 14px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: rgba(7, 11, 16, 0.35);
+  color: var(--texto-suave);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.mercados-sector__boton:hover {
+  background: rgba(125, 153, 179, 0.1);
+  color: var(--texto);
+}
+
+.mercados-sector__boton--activo {
+  background: var(--acento);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #04121c;
+}
+
+.mercados-buscador {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mercados-buscador__etiqueta {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--texto-tenue);
+}
+
+.mercados-buscador__input {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: rgba(7, 11, 16, 0.35);
+  color: var(--texto);
+  font-size: 0.84rem;
+}
+
+.mercados-buscador__input::placeholder {
+  color: var(--texto-tenue);
+}
+
+.mercados-buscador__input:focus {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+  border-color: transparent;
+}
+
+/* Estados de carga, error y vacío */
+.mercados-estado {
+  padding: 24px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background: var(--fondo-elevado);
+  color: var(--texto-suave);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.mercados-estado--error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.mercados-estado .boton {
+  min-height: 36px;
+}
+
+.estado-punto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.estado-punto--disponible { background: var(--verde); }
+.estado-punto--cargando { background: var(--ambar); }
+.estado-punto--atencion { background: var(--ambar); }
+.estado-punto--no-disponible { background: var(--texto-tenue); }
+.estado-punto--error { background: var(--rojo); }
+.estado-punto--desconocido { background: var(--texto-tenue); }
+
+.market-row--vacio {
+  text-align: center;
+  color: var(--texto-tenue);
+}
+
+.market-row__detalle {
+  grid-column: 1 / -1;
+  color: var(--texto-tenue);
+  font-size: 0.72rem;
+  padding-top: 4px;
+}
+
 /* Operar */
 .asset-picker {
   display: grid;

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ACTIVOS } from '../data/activos'
 import { ContextoAuth } from '../data/contextoAuth'
 import { ContextoCartera } from '../data/contextoCartera'
@@ -10,10 +10,16 @@ import { ContextoReloj } from '../data/contextoReloj'
 import { crearEstadoCarteraInicial } from '../data/carteraUnificada'
 import type { EstadoAuth } from '../data/useAuth'
 import type { PreciosPorActivo } from '../data/tipos'
+import { usePreciosMercado } from '../data/usePreciosMercado'
+import type { PreciosMercadoApp } from '../data/usePreciosMercado'
 import { Historial } from './Historial'
 import { Operar } from './Operar'
 import { PantallaMercado } from './PantallaMercado'
 import { ResumenCartera } from './ResumenCartera'
+
+vi.mock('../data/usePreciosMercado')
+
+const mockUsePreciosMercado = vi.mocked(usePreciosMercado)
 
 const precios: PreciosPorActivo = {
   BTCUSDT: {
@@ -156,6 +162,13 @@ function ConCartera({
 
 describe('pantallas multi-activo', () => {
   it('muestra Mercados sin sesión ni cartera con los cuatro activos y el cambio de 24 horas', () => {
+    mockUsePreciosMercado.mockReturnValue({
+      precios: precios as unknown as PreciosMercadoApp,
+      estado: 'listo',
+      error: null,
+      reintentar: () => {},
+    })
+
     const html = renderToStaticMarkup(
       <ConMercado>
         <PantallaMercado />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACTIVOS } from './activos'
+import { SIMBOLOS_ACTIVOS } from './activos'
 import {
   INTERVALOS_VELA,
   LIMITE_VELAS,
@@ -48,12 +48,11 @@ describe('endpoints de Binance', () => {
     expect(new URL(urlKlines('1h', 24, 'BNBUSDT')).searchParams.get('symbol')).toBe('BNBUSDT')
   })
 
-  it('usa un solo stream combinado spot con los 11 activos', () => {
+  it('usa un solo stream combinado spot solo con los símbolos soportados', () => {
     const esperado =
       'wss://stream.binance.com:9443/stream?streams=' +
       'btcusdt@ticker/ethusdt@ticker/solusdt@ticker/bnbusdt@ticker/' +
-      'adausdt@ticker/dotusdt@ticker/dogeusdt@ticker/' +
-      'maticusdt@ticker/dotcom@ticker/oro@ticker/petro@ticker'
+      'adausdt@ticker/dotusdt@ticker/dogeusdt@ticker'
 
     expect(urlStreamsSpot()).toBe(esperado)
     expect(URL_WS_SPOT_COMBINADO).toBe(esperado)
@@ -62,13 +61,12 @@ describe('endpoints de Binance', () => {
     )
   })
 
-  it('usa un solo stream combinado de mark price en la ruta /market', () => {
+  it('usa un solo stream combinado de mark price en la ruta /market solo con soportados', () => {
     const esperado =
       'wss://fstream.binance.com/market/stream?streams=' +
       'btcusdt@markPrice@1s/ethusdt@markPrice@1s/' +
       'solusdt@markPrice@1s/bnbusdt@markPrice@1s/' +
-      'adausdt@markPrice@1s/dotusdt@markPrice@1s/dogeusdt@markPrice@1s/' +
-      'maticusdt@markPrice@1s/dotcom@markPrice@1s/oro@markPrice@1s/petro@markPrice@1s'
+      'adausdt@markPrice@1s/dotusdt@markPrice@1s/dogeusdt@markPrice@1s'
 
     expect(urlStreamsMark()).toBe(esperado)
     expect(URL_WS_MARK_COMBINADO).toBe(esperado)
@@ -121,24 +119,31 @@ describe('lectura de respuestas y mensajes', () => {
     ).toBeNull()
   })
 
-  it('parsea el precio spot de cualquier activo del catálogo, también en mensajes combinados', () => {
-    for (const activo of ACTIVOS) {
-      const stream = `${activo.simbolo.toLowerCase()}@ticker`
+  it('parsea el precio spot de cualquier activo soportado, también en mensajes combinados', () => {
+    for (const simbolo of SIMBOLOS_ACTIVOS) {
+      const stream = `${simbolo.toLowerCase()}@ticker`
       const datos = {
         stream,
         data: {
           e: '24hrTicker',
-          s: activo.simbolo,
+          s: simbolo,
           c: '123.45',
         },
       }
 
       expect(parsearPrecioSpotActivo(datos)).toEqual({
-        simbolo: activo.simbolo,
+        simbolo,
         precio: 123.45,
       })
 
-      expect(parsearPrecioSpot(datos, activo.simbolo)).toBe(123.45)
+      expect(parsearPrecioSpot(datos, simbolo)).toBe(123.45)
+    }
+
+    // Símbolos no soportados del catálogo se rechazan (pares inexistentes o migrados)
+    for (const simbolo of ['MATICUSDT', 'DOTCOM', 'ORO', 'PETRO']) {
+      expect(
+        parsearPrecioSpotActivo({ e: '24hrTicker', s: simbolo, c: '1' }),
+      ).toBeNull()
     }
 
     expect(
@@ -176,23 +181,29 @@ describe('lectura de respuestas y mensajes', () => {
     ).toBeNull()
   })
 
-  it('parsea el mark price de cualquier activo del catálogo en mensajes combinados', () => {
-    for (const activo of ACTIVOS) {
-      const stream = `${activo.simbolo.toLowerCase()}@markPrice@1s`
+  it('parsea el mark price de cualquier activo soportado en mensajes combinados', () => {
+    for (const simbolo of SIMBOLOS_ACTIVOS) {
+      const stream = `${simbolo.toLowerCase()}@markPrice@1s`
       const datos = {
         stream,
         data: {
           e: 'markPriceUpdate',
-          s: activo.simbolo,
+          s: simbolo,
           p: '987.65',
         },
       }
 
       expect(parsearMarkPriceActivo(datos)).toEqual({
-        simbolo: activo.simbolo,
+        simbolo,
         precio: 987.65,
       })
-      expect(parsearMarkPrice(datos, activo.simbolo)).toBe(987.65)
+      expect(parsearMarkPrice(datos, simbolo)).toBe(987.65)
+    }
+
+    for (const simbolo of ['MATICUSDT', 'DOTCOM', 'ORO', 'PETRO']) {
+      expect(
+        parsearMarkPriceActivo({ e: 'markPriceUpdate', s: simbolo, p: '1' }),
+      ).toBeNull()
     }
 
     expect(

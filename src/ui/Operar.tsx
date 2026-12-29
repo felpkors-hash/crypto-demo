@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ACTIVOS } from '../data/activos'
+import { ACTIVOS_SOPORTADOS, obtenerActivo } from '../data/activos'
 import type { SimboloActivo } from '../data/activos'
 import { useAuthApp } from '../data/contextoAuth'
 import { useCarteraOpcional } from '../data/contextoCartera'
@@ -13,15 +13,22 @@ import { PanelSpot } from './PanelSpot'
 import { solicitarAcceso } from './solicitarAcceso'
 import { formatearPorcentaje, formatearPrecio } from './formato'
 import { useIdioma } from './contextoIdioma'
+import { usePreciosMercado } from '../data/usePreciosMercado'
 import './PanelCartera.css'
 
 export function Operar({ simbolo }: { simbolo: SimboloActivo }) {
   const cartera = useCarteraOpcional()
   const auth = useAuthApp()
   const { spot, mark } = useMercadoApp()
+  const { precios } = usePreciosMercado()
   const ahora = useAhora()
   const [modo, setModo] = useState<'spot' | 'apalancamiento'>('spot')
   const { t } = useIdioma()
+
+  const activo = obtenerActivo(simbolo)
+  const mercadoNoDisponible =
+    activo !== undefined && activo.estadoMercado === 'no-disponible'
+  const precioMercado = precios[simbolo]
 
   return (
     <main className="app-content operating-screen">
@@ -34,21 +41,31 @@ export function Operar({ simbolo }: { simbolo: SimboloActivo }) {
           )}
         </p>
       </header>
+      {mercadoNoDisponible && (
+        <section className="screen-card acceso-requerido__card" role="alert">
+          <p>
+            {t('Mercado no disponible')}
+            {precioMercado?.mensajeEstado
+              ? `: ${precioMercado.mensajeEstado}`
+              : ''}
+          </p>
+        </section>
+      )}
       <div className="asset-picker" role="group" aria-label={t('Seleccionar activo')}>
-        {ACTIVOS.map((opcion) => {
+        {ACTIVOS_SOPORTADOS.map((opcion) => {
           const precioOpcion = obtenerPrecioVigente(spot[opcion.simbolo], ahora)
           const cambioOpcion = spot[opcion.simbolo]?.cambio24h
-          const activo = simbolo === opcion.simbolo
+          const activoSeleccionado = simbolo === opcion.simbolo
           return (
             <Enlace
               key={opcion.simbolo}
               ruta={{ nombre: 'operar', simbolo: opcion.simbolo }}
               className={
-                activo
+                activoSeleccionado
                   ? 'asset-picker__button is-active'
                   : 'asset-picker__button'
               }
-              aria-current={activo ? 'page' : undefined}
+              aria-current={activoSeleccionado ? 'page' : undefined}
             >
               <span className="asset-picker__top">
                 <span

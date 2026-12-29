@@ -34,10 +34,6 @@ function preciosMark(): PreciosPorActivo {
     ADAUSDT: precio(1.2, 500),
     DOTUSDT: precio(5.5, 600),
     DOGEUSDT: precio(0.1, 700),
-    MATICUSDT: precio(0.8, 800),
-    DOTCOM: precio(150, 900),
-    ORO: precio(2000, 1000),
-    PETRO: precio(80, 1100),
   }
 }
 
@@ -70,10 +66,6 @@ describe('liquidaciones automáticas multi-activo', () => {
       'ADAUSDT',
       'DOTUSDT',
       'DOGEUSDT',
-      'MATICUSDT',
-      'DOTCOM',
-      'ORO',
-      'PETRO',
     ])
     expect(pendientes[0]).toMatchObject({
       simbolo: 'BTCUSDT',
@@ -90,13 +82,11 @@ describe('liquidaciones automáticas multi-activo', () => {
       ...precio(600, 4000),
       estado: 'reconectando',
     }
-    mark.ORO = { ...mark.ORO, estado: 'reconectando' }
-    mark.PETRO = { ...mark.PETRO, estado: 'reconectando' }
     const ultimos: UltimosMarksEvaluados = {
       BTCUSDT: { clave: '1000:50000', estado: 'procesada' },
     }
 
-    // BTC ya se evaluó; SOL no tiene precio y BNB, ORO y PETRO están reconectando.
+    // BTC ya se evaluó; SOL no tiene precio y BNB está reconectando.
     // Los precios restantes son frescos en esta primera comprobación.
     expect(
       obtenerMarksPendientes(mark, 10_000, ultimos).map(
@@ -107,8 +97,6 @@ describe('liquidaciones automáticas multi-activo', () => {
       'ADAUSDT',
       'DOTUSDT',
       'DOGEUSDT',
-      'MATICUSDT',
-      'DOTCOM',
     ])
 
     // ETH justo en el límite de 10 s sigue siendo válido.
@@ -143,7 +131,7 @@ describe('liquidaciones automáticas multi-activo', () => {
       BTCUSDT: { clave: '1000:50000', estado: 'conflicto' },
     }
 
-    expect(obtenerMarksPendientes(mark, 4500, ultimos)).toHaveLength(10)
+    expect(obtenerMarksPendientes(mark, 4500, ultimos)).toHaveLength(6)
     expect(obtenerMarksPendientes(mark, 4500, ultimos)[0].simbolo).toBe(
       'ETHUSDT',
     )
@@ -166,7 +154,7 @@ describe('liquidaciones automáticas multi-activo', () => {
         () => version,
         liquidarPendiente,
       ),
-    ).toBe(11)
+    ).toBe(7)
     await Promise.resolve()
     expect(ultimos.BTCUSDT?.estado).toBe('pendiente')
     expect(
@@ -179,7 +167,7 @@ describe('liquidaciones automáticas multi-activo', () => {
         liquidarPendiente,
       ),
     ).toBe(0)
-    expect(liquidarPendiente).toHaveBeenCalledTimes(11)
+    expect(liquidarPendiente).toHaveBeenCalledTimes(7)
 
     version += 1
     const evaluadosTrasLogin: UltimosMarksEvaluados = {}
@@ -195,7 +183,7 @@ describe('liquidaciones automáticas multi-activo', () => {
         () => version,
         liquidarAutenticado,
       ),
-    ).toBe(11)
+    ).toBe(7)
     await Promise.resolve()
     expect(evaluadosTrasLogin.BTCUSDT?.estado).toBe('procesada')
   })
@@ -279,7 +267,7 @@ describe('liquidaciones automáticas multi-activo', () => {
     }
     await Promise.resolve()
 
-    expect(liquidar).toHaveBeenCalledTimes(11)
+    expect(liquidar).toHaveBeenCalledTimes(7)
     expect(
       Object.values(ultimos).every((ultimo) => ultimo?.estado === 'procesada'),
     ).toBe(true)
@@ -342,6 +330,6 @@ describe('liquidaciones automáticas multi-activo', () => {
     ).toBe(1)
     await Promise.resolve()
     expect(ultimos.BTCUSDT?.estado).toBe('error')
-    expect(liquidar).toHaveBeenCalledTimes(12)
+    expect(liquidar).toHaveBeenCalledTimes(8)
   })
 })
