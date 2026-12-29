@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SIMBOLOS_ACTIVOS } from './activos'
+import { SIMBOLOS_ACTIVOS, SIMBOLOS_FUTUROS } from './activos'
 import {
   INTERVALOS_VELA,
   LIMITE_VELAS,
@@ -52,7 +52,8 @@ describe('endpoints de Binance', () => {
     const esperado =
       'wss://stream.binance.com:9443/stream?streams=' +
       'btcusdt@ticker/ethusdt@ticker/solusdt@ticker/bnbusdt@ticker/' +
-      'adausdt@ticker/dotusdt@ticker/dogeusdt@ticker'
+      'adausdt@ticker/dotusdt@ticker/dogeusdt@ticker/' +
+      'polusdt@ticker/paxgusdt@ticker'
 
     expect(urlStreamsSpot()).toBe(esperado)
     expect(URL_WS_SPOT_COMBINADO).toBe(esperado)
@@ -64,9 +65,9 @@ describe('endpoints de Binance', () => {
   it('usa un solo stream combinado de mark price en la ruta /market solo con soportados', () => {
     const esperado =
       'wss://fstream.binance.com/market/stream?streams=' +
-      'btcusdt@markPrice@1s/ethusdt@markPrice@1s/' +
-      'solusdt@markPrice@1s/bnbusdt@markPrice@1s/' +
-      'adausdt@markPrice@1s/dotusdt@markPrice@1s/dogeusdt@markPrice@1s'
+      SIMBOLOS_FUTUROS.map(
+        (simbolo) => `${simbolo.toLowerCase()}@markPrice@1s`,
+      ).join('/')
 
     expect(urlStreamsMark()).toBe(esperado)
     expect(URL_WS_MARK_COMBINADO).toBe(esperado)
@@ -139,13 +140,6 @@ describe('lectura de respuestas y mensajes', () => {
       expect(parsearPrecioSpot(datos, simbolo)).toBe(123.45)
     }
 
-    // Símbolos no soportados del catálogo se rechazan (pares inexistentes o migrados)
-    for (const simbolo of ['MATICUSDT', 'DOTCOM', 'ORO', 'PETRO']) {
-      expect(
-        parsearPrecioSpotActivo({ e: '24hrTicker', s: simbolo, c: '1' }),
-      ).toBeNull()
-    }
-
     expect(
       parsearPrecioSpotActivo({ e: '24hrTicker', s: 'XRPUSDT', c: '1' }),
     ).toBeNull()
@@ -198,12 +192,6 @@ describe('lectura de respuestas y mensajes', () => {
         precio: 987.65,
       })
       expect(parsearMarkPrice(datos, simbolo)).toBe(987.65)
-    }
-
-    for (const simbolo of ['MATICUSDT', 'DOTCOM', 'ORO', 'PETRO']) {
-      expect(
-        parsearMarkPriceActivo({ e: 'markPriceUpdate', s: simbolo, p: '1' }),
-      ).toBeNull()
     }
 
     expect(

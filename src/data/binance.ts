@@ -1,6 +1,7 @@
 import {
   SIMBOLO,
   SIMBOLOS_ACTIVOS,
+  SIMBOLOS_FUTUROS,
   esSimboloActivo,
 } from './activos'
 import type { SimboloActivo } from './activos'
@@ -29,7 +30,7 @@ export function urlStreamsSpot(
 }
 
 export function urlStreamsMark(
-  simbolos: readonly string[] = SIMBOLOS_ACTIVOS,
+  simbolos: readonly string[] = SIMBOLOS_FUTUROS,
 ): string {
   const streams = simbolos
     .map((simbolo) => `${simbolo.toLowerCase()}@markPrice@1s`)

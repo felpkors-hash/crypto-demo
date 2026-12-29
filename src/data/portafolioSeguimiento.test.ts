@@ -53,10 +53,8 @@ function crearPrecios(
     ADAUSDT: { ...base, precio: 1.2, actualizadoEn: 500 },
     DOTUSDT: { ...base, precio: 5.5, actualizadoEn: 600 },
     DOGEUSDT: { ...base, precio: 0.1, actualizadoEn: 700 },
-    MATICUSDT: { ...base, precio: 0.8, actualizadoEn: 800 },
-    DOTCOM: { ...base, precio: 150, actualizadoEn: 900 },
-    ORO: { ...base, precio: 2000, actualizadoEn: 1000 },
-    PETRO: { ...base, precio: 80, actualizadoEn: 1100 },
+    POLUSDT: { ...base, precio: 0.8, actualizadoEn: 800 },
+    PAXGUSDT: { ...base, precio: 2000, actualizadoEn: 1100 },
   }
 }
 
@@ -148,6 +146,63 @@ describe('valorarPortafolioSeguimiento', () => {
 })
 
 describe('crearRepositorioPortafolioSeguimiento', () => {
+  it('carga seguimientos con símbolos retirados sin descartar los activos', async () => {
+    const respuestas: Record<string, unknown[]> = {
+      portafolios_seguimiento: [
+        {
+          id: 'portfolio-legacy',
+          nombre: 'Seguimiento anterior',
+          moneda_base: 'USDT',
+          version: 1,
+          actualizado_en: '2026-12-28T12:00:00.000Z',
+        },
+      ],
+      activos_seguimiento: [
+        {
+          id: 'asset-legacy',
+          portafolio_id: 'portfolio-legacy',
+          simbolo: 'ORO',
+          cantidad_declarada: 2,
+          costo_promedio_declarado: 1900,
+          moneda_costo: 'USDT',
+          fuente_referencia: 'declarado_por_usuario',
+          fecha_referencia: '2026-12-28T12:00:00.000Z',
+        },
+      ],
+      escenarios_cfd: [],
+    }
+
+    const cliente = {
+      from(tabla: string) {
+        return {
+          select() {
+            return this
+          },
+          eq() {
+            return this
+          },
+          async order() {
+            return { data: respuestas[tabla] ?? [], error: null }
+          },
+        }
+      },
+    } as unknown as SupabaseClient
+    const repo = crearRepositorioPortafolioSeguimiento(cliente)
+
+    const resultado = await repo.cargar('user-1')
+
+    expect(resultado.ok).toBe(true)
+    if (!resultado.ok) return
+    expect(resultado.valor.portafolios[0].activos).toEqual([
+      expect.objectContaining({
+        id: 'asset-legacy',
+        simbolo: 'ORO',
+        cantidadDeclarada: 2,
+        costoPromedioDeclarado: 1900,
+      }),
+    ])
+  })
+
   it('conserva escenarios guardados con otra versión de modelo sin fallar toda la carga', async () => {
     const respuestas: Record<string, unknown[]> = {
       portafolios_seguimiento: [],

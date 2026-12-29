@@ -219,6 +219,36 @@ describe('guardar y cargar la cartera unificada', () => {
     })
   })
 
+  it('carga sin pérdida los activos y posiciones guardados con símbolos retirados', () => {
+    let estado = crearEstadoCarteraInicial()
+    const compra = comprarActivo(estado.cartera, 'MATICUSDT', 100, 1, 100)
+    estado = aplicarCompraSpot(estado, desenvolver(compra))
+    estado = desenvolver(
+      abrirPosicionEnCartera(estado, {
+        id: 'legacy-position',
+        simbolo: 'DOTCOM',
+        lado: 'long',
+        margin: 100,
+        leverage: 2,
+        precio: 100,
+        timestamp: 200,
+      }),
+    ).estado
+    const { almacen } = crearAlmacen()
+
+    expect(guardarCarteraUnificada(estado, almacen)).toBe(true)
+
+    const recuperado = cargarCarteraUnificada(almacen)
+
+    expect(recuperado.cartera.activos[0].simbolo).toBe('MATICUSDT')
+    expect(recuperado.operaciones[0].simbolo).toBe('MATICUSDT')
+    expect(recuperado.posiciones[0].simbolo).toBe('DOTCOM')
+    expect(recuperado.operacionesApalancadas[0]).toMatchObject({
+      tipo: 'apertura',
+      posicion: { simbolo: 'DOTCOM' },
+    })
+  })
+
   it('no comparte referencias entre el estado guardado y el recuperado', () => {
     const { almacen } = crearAlmacen()
     const estado = estadoConTodo()

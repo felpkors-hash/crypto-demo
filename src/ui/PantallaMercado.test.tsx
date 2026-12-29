@@ -1,161 +1,99 @@
+import { fireEvent, render, screen } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { ACTIVOS } from '../data/activos'
-import { usePreciosMercado } from '../data/usePreciosMercado'
-import type { PreciosMercadoApp } from '../data/usePreciosMercado'
+import { ContextoMercado } from '../data/contextoMercado'
+import { ContextoReloj } from '../data/contextoReloj'
+import type { PreciosPorActivo } from '../data/tipos'
 import { PantallaMercado } from './PantallaMercado'
 
-vi.mock('../data/usePreciosMercado')
-
-const mockUsePreciosMercado = vi.mocked(usePreciosMercado)
-
-function preciosListos(): PreciosMercadoApp {
-  const precios: PreciosMercadoApp = {}
+function crearPrecios(
+  precio: number | null,
+  cambio24h: number | null = 1.5,
+): PreciosPorActivo {
+  const precios = {} as PreciosPorActivo
   for (const activo of ACTIVOS) {
-    const noSoportado =
-      activo.estadoMercado === 'no-disponible'
     precios[activo.simbolo] = {
-      simbolo: activo.simbolo,
-      precio: noSoportado ? null : 100,
-      cambio24h: noSoportado ? null : 1.5,
-      volumen24h: 100,
-      actualizadoEn: 1_000,
-      fuente: 'binance',
-      estado: noSoportado ? 'mercado-no-soportado' : 'disponible',
-      mensajeEstado: noSoportado ? 'Par no disponible en Binance.' : undefined,
+      precio,
+      cambio24h,
+      actualizadoEn: precio === null ? null : 1_000,
+      estado: 'conectado',
+      intentosReconexion: 0,
     }
   }
   return precios
 }
 
-function renderConPrecios(
-  sobreescritura: Partial<PreciosMercadoApp> = {},
-): string {
-  const precios = preciosListos()
-  Object.assign(precios, sobreescritura)
-  mockUsePreciosMercado.mockReturnValue({
-    precios,
-    estado: 'listo',
-    error: null,
-    reintentar: () => {},
-  })
-  const html = renderToStaticMarkup(<PantallaMercado />)
-  return html
+function renderMercado(
+  spot: PreciosPorActivo = crearPrecios(100),
+  mark: PreciosPorActivo = crearPrecios(null, null),
+) {
+  return render(
+    <ContextoMercado.Provider value={{ spot, mark }}>
+      <ContextoReloj.Provider value={2_000}>
+        <PantallaMercado />
+      </ContextoReloj.Provider>
+    </ContextoMercado.Provider>,
+  )
 }
 
-describe('PantallaMercado con sectores', () => {
-  beforeEach(() => {
-    vi.resetAllMocks()
-  })
-
-  it('renderiza menú de sectores con "Todos los mercados" por defecto y cada sector con activos', () => {
-    const html = renderConPrecios()
+describe('PantallaMercado', () => {
+  it('muestra solo los sectores presentes en el catálogo', () => {
+    const html = renderToStaticMarkup(
+      <ContextoMercado.Provider
+        value={{ spot: crearPrecios(100), mark: crearPrecios(null, null) }}
+      >
+        <ContextoReloj.Provider value={2_000}>
+          <PantallaMercado />
+        </ContextoReloj.Provider>
+      </ContextoMercado.Provider>,
+    )
 
     expect(html).toContain('Todos los mercados')
     expect(html).toContain('Criptomonedas')
     expect(html).toContain('Materias primas')
-    expect(html).toContain('Índices')
+    expect(html).not.toContain('Índices')
+    expect(html).toContain('PAXG')
+    expect(html).toContain('Oro tokenizado (PAXG)')
   })
 
-  it('muestra filas con código, nombre, precio, cambio 24 h y estado', () => {
-    const html = renderConPrecios()
+  it('muestra Mark price solo desde el feed de futuros, nunca copia Spot', () => {
+    const spot = crearPrecios(100)
+    const mark = crearPrecios(null, null)
+    spot['ETHUSDT'] = { ...spot['ETHUSDT'], precio: 200 }
+    mark['BTCUSDT'] = {
+      ...mark['BTCUSDT'],
+      precio: 123.45,
+      actualizadoEn: 1_000,
+    }
 
-    expect(html).toContain('BTC')
-    expect(html).toContain('Bitcoin')
-    expect(html).toContain('100')
+    const html = renderToStaticMarkup(
+      <ContextoMercado.Provider value={{ spot, mark }}>
+        <ContextoReloj.Provider value={2_000}>
+          <PantallaMercado />
+        </ContextoReloj.Provider>
+      </ContextoMercado.Provider>,
+    )
+    const marks = [...html.matchAll(/class="market-row__mark">([^<]+)<\/span>/g)]
+      .map((resultado) => resultado[1])
+
+    expect(marks[0]).toBe('123,45 USDT')
+    expect(marks[1]).toBe('—')
     expect(html).toContain('+1,50 %')
   })
 
-  it('nunca muestra un precio cero como sustituto', () => {
-    const precios = preciosListos()
-    precios['BTCUSDT'] = {
-      ...precios['BTCUSDT'],
-      precio: 0,
-      estado: 'error-api',
-    }
-    mockUsePreciosMercado.mockReturnValue({
-      precios,
-      estado: 'listo',
-      error: null,
-      reintentar: () => {},
+  it('mantiene los filtros por sector y el buscador', () => {
+    const { container } = renderMercado()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Materias primas' }))
+    expect(container.textContent).toContain('PAXG')
+    expect(container.textContent).not.toContain('BTC')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Todos los mercados' }))
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: 'POL' },
     })
-    const html = renderToStaticMarkup(<PantallaMercado />)
-
-    // El precio de BTC (estado error-api, precio cero) se invalida y no se
-    // muestra como número.
-    expect(html).toContain('—')
-  })
-
-  it('muestra mercados no soportados con estado explícito y sin precio', () => {
-    const html = renderConPrecios()
-
-    expect(html).toContain('DOTCOM')
-    expect(html).toContain('ORO')
-    expect(html).toContain('PETRO')
-    expect(html).toContain('Par no disponible en Binance.')
-  })
-
-  it('filtra por sector sin mutar los datos subyacentes', () => {
-    const htmlTodo = renderConPrecios()
-    expect(htmlTodo).toContain('DOTCOM')
-    expect(htmlTodo).toContain('BTC')
-
-    // renderConPrecios vuelve a montar con todos los precios; el filtro de
-    // sector solo afecta a la vista, no a `precios`.
-    const preciosAntes = preciosListos()
-    const precioBtcAntes = preciosAntes['BTCUSDT'].precio
-    renderConPrecios()
-    expect(preciosAntes['BTCUSDT'].precio).toBe(precioBtcAntes)
-  })
-
-  it('busca por código, nombre o par', () => {
-    mockUsePreciosMercado.mockReturnValue({
-      precios: preciosListos(),
-      estado: 'listo',
-      error: null,
-      reintentar: () => {},
-    })
-    // No hay forma de setear el buscador vía renderToStaticMarkup; el estado
-    // inicial muestra todo. Verificamos que al menos los activos aparecen.
-    const html = renderToStaticMarkup(<PantallaMercado />)
-    expect(html).toContain('BTC')
-    expect(html).toContain('Bitcoin')
-    expect(html).toContain('Buscar activo')
-  })
-
-  it('estado de carga muestra aviso y no precios', () => {
-    mockUsePreciosMercado.mockReturnValue({
-      precios: {},
-      estado: 'cargando',
-      error: null,
-      reintentar: () => {},
-    })
-    const html = renderToStaticMarkup(<PantallaMercado />)
-    expect(html).toContain('Cargando precios de mercado…')
-  })
-
-  it('estado de error muestra mensaje y botón reintentar', () => {
-    mockUsePreciosMercado.mockReturnValue({
-      precios: {},
-      estado: 'error',
-      error: 'caída de Binance',
-      reintentar: () => {},
-    })
-    const html = renderToStaticMarkup(<PantallaMercado />)
-    expect(html).toContain('caída de Binance')
-    expect(html).toContain('Reintentar')
-  })
-
-  it('búsqueda sin resultados muestra estado vacío', () => {
-    mockUsePreciosMercado.mockReturnValue({
-      precios: preciosListos(),
-      estado: 'listo',
-      error: null,
-      reintentar: () => {},
-    })
-    // El buscador empieza vacío, así que hay resultados. Para forzar vacío
-    // haríamos falta setear el término; al menos verificamos la estructura.
-    const html = renderToStaticMarkup(<PantallaMercado />)
-    expect(html).toContain('BTC')
+    expect(container.textContent).toContain('POL')
+    expect(container.textContent).not.toContain('PAXG')
   })
 })

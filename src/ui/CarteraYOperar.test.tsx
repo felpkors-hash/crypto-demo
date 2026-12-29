@@ -59,10 +59,8 @@ function preciosParaTodos(precio: PrecioEnVivo): PreciosPorActivo {
     ADAUSDT: precio,
     DOTUSDT: precio,
     DOGEUSDT: precio,
-    MATICUSDT: precio,
-    DOTCOM: precio,
-    ORO: precio,
-    PETRO: precio,
+    POLUSDT: precio,
+    PAXGUSDT: precio,
   }
 }
 

@@ -709,6 +709,22 @@ describe('distribución de la cartera por activo', () => {
         valorTotal: 0,
         porcentaje: 0,
       },
+      {
+        simbolo: 'POLUSDT',
+        codigo: 'POL',
+        valorSpot: 0,
+        valorPosiciones: 0,
+        valorTotal: 0,
+        porcentaje: 0,
+      },
+      {
+        simbolo: 'PAXGUSDT',
+        codigo: 'PAXG',
+        valorSpot: 0,
+        valorPosiciones: 0,
+        valorTotal: 0,
+        porcentaje: 0,
+      },
     ])
   })
 

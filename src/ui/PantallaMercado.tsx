@@ -1,18 +1,20 @@
 import { useMemo, useState } from 'react'
 import { ACTIVOS, obtenerSectores } from '../data/activos'
+import { useMercadoApp } from '../data/contextoMercado'
+import { useAhora } from '../data/contextoReloj'
+import { obtenerPrecioVigente } from '../data/precios'
 import {
   formatearPorcentaje,
   formatearPrecio,
+  etiquetaEstado,
 } from './formato'
 import { Enlace } from './navegacion'
 import { useIdioma } from './contextoIdioma'
-import { usePreciosMercado } from '../data/usePreciosMercado'
-import type { PreciosMercadoApp } from '../data/usePreciosMercado'
-import type { ClaveTraduccion } from '../i18n'
 
 export function PantallaMercado() {
-  const { precios, estado, error, reintentar } = usePreciosMercado()
-  const { t } = useIdioma()
+  const { spot, mark } = useMercadoApp()
+  const ahora = useAhora()
+  const { idioma, t } = useIdioma()
   const [sectorSeleccionado, setSectorSeleccionado] = useState<string | null>(
     null,
   )
@@ -35,20 +37,6 @@ export function PantallaMercado() {
       return coincideSector && coincideBusqueda
     })
   }, [sectorSeleccionado, terminoBusqueda])
-
-  const hayResultados = activosFiltrados.length > 0
-
-  const precioDe = (simbolo: string): PreciosMercadoApp[string] =>
-    precios[simbolo] ?? {
-      simbolo,
-      precio: null,
-      cambio24h: null,
-      volumen24h: null,
-      actualizadoEn: null,
-      fuente: 'binance',
-      estado: 'cargando',
-      mensajeEstado: 'Cargando cotización…',
-    }
 
   return (
     <main className="app-content markets-screen">
@@ -87,9 +75,7 @@ export function PantallaMercado() {
                   activo ? 'mercados-sector__boton--activo' : ''
                 }`}
                 onClick={() =>
-                  setSectorSeleccionado(
-                    activo ? null : sector.clave,
-                  )
+                  setSectorSeleccionado(activo ? null : sector.clave)
                 }
               >
                 {sector.etiqueta}
@@ -114,25 +100,6 @@ export function PantallaMercado() {
         </div>
       </section>
 
-      {estado === 'cargando' && (
-        <section className="mercados-estado mercados-estado--cargando" role="status">
-          <p>{t('Cargando precios de mercado…')}</p>
-        </section>
-      )}
-
-      {estado === 'error' && (
-        <section className="mercados-estado mercados-estado--error" role="alert">
-          <p>{error ?? t('No se pudieron cargar los precios de mercado.')}</p>
-          <button
-            type="button"
-            className="boton boton--primario"
-            onClick={reintentar}
-          >
-            {t('Reintentar')}
-          </button>
-        </section>
-      )}
-
       <section
         className="markets-list"
         aria-label={t('Precios de activos')}
@@ -146,7 +113,7 @@ export function PantallaMercado() {
           <span />
         </div>
 
-        {!hayResultados && (
+        {activosFiltrados.length === 0 && (
           <article className="market-row market-row--vacio">
             <span className="market-row__asset" aria-hidden="true" />
             <span>
@@ -162,13 +129,11 @@ export function PantallaMercado() {
         )}
 
         {activosFiltrados.map((activo) => {
-          const precio = precioDe(activo.simbolo)
-          const vigenteSpot =
-            precio.precio !== null && precio.estado === 'disponible'
-              ? precio.precio
-              : null
-          const cambio = precio.cambio24h
-          const precioMark = precios[activo.simbolo]
+          const precioSpot = spot[activo.simbolo]
+          const precioMark = mark[activo.simbolo]
+          const vigenteSpot = obtenerPrecioVigente(precioSpot, ahora)
+          const vigenteMark = obtenerPrecioVigente(precioMark, ahora)
+          const cambio = precioSpot.cambio24h
 
           return (
             <article className="market-row" key={activo.simbolo}>
@@ -190,7 +155,9 @@ export function PantallaMercado() {
                 </span>
               </Enlace>
               <strong className="market-row__price">
-                {vigenteSpot === null ? '—' : `${formatearPrecio(vigenteSpot)} ${activo.monedaCotizacion}`}
+                {vigenteSpot === null
+                  ? '—'
+                  : `${formatearPrecio(vigenteSpot)} ${activo.monedaCotizacion}`}
               </strong>
               <span
                 className={`market-change${
@@ -206,17 +173,20 @@ export function PantallaMercado() {
                   : `${cambio >= 0 ? '+' : ''}${formatearPorcentaje(cambio)} %`}
               </span>
               <span className="market-row__mark">
-                {precioMark?.precio !== null &&
-                precioMark?.estado === 'disponible'
-                  ? `${formatearPrecio(precioMark.precio)} ${activo.monedaCotizacion}`
-                  : '—'}
+                {vigenteMark === null
+                  ? '—'
+                  : `${formatearPrecio(vigenteMark)} ${activo.monedaCotizacion}`}
               </span>
               <span className="market-row__status">
                 <span
-                  className={`estado-punto estado-punto--${estadoBadge(precio.estado)}`}
+                  className={`estado-punto estado-punto--${estadoBadge(precioSpot.estado)}`}
                   aria-hidden="true"
                 />
-                {etiquetaEstadoMercado(precio, t)}
+                {etiquetaEstado(
+                  precioSpot.estado,
+                  precioSpot.intentosReconexion,
+                  idioma,
+                )}
               </span>
               <div className="market-row__actions">
                 <Enlace
@@ -225,18 +195,13 @@ export function PantallaMercado() {
                 >
                   {t('Ver gráfico')}
                 </Enlace>
-                {activo.estadoMercado === 'activo' ? (
-                  <Enlace
-                    ruta={{ nombre: 'operar', simbolo: activo.simbolo }}
-                    className="market-row__action"
-                  >
-                    {t('Operar')}
-                  </Enlace>
-                ) : null}
+                <Enlace
+                  ruta={{ nombre: 'operar', simbolo: activo.simbolo }}
+                  className="market-row__action"
+                >
+                  {t('Operar')}
+                </Enlace>
               </div>
-              <small className="market-row__detalle">
-                {precio.mensajeEstado ? `${precio.mensajeEstado}` : ''}
-              </small>
             </article>
           )
         })}
@@ -247,41 +212,15 @@ export function PantallaMercado() {
 
 function estadoBadge(estado: string): string {
   switch (estado) {
-    case 'disponible':
+    case 'conectado':
       return 'disponible'
-    case 'cargando':
+    case 'conectando':
       return 'cargando'
-    case 'desactualizado':
+    case 'reconectando':
       return 'atencion'
-    case 'temporalmente-no-disponible':
-      return 'atencion'
-    case 'mercado-no-soportado':
-      return 'no-disponible'
-    case 'error-api':
+    case 'desconectado':
       return 'error'
     default:
       return 'desconocido'
   }
-}
-
-function etiquetaEstadoMercado(
-  precio: PreciosMercadoApp[string],
-  t: (clave: ClaveTraduccion) => string,
-): string {
-  if (precio.estado === 'mercado-no-soportado') {
-    return precio.mensajeEstado ?? t('Mercado no disponible')
-  }
-  if (precio.estado === 'cargando') {
-    return t('Cargando…')
-  }
-  if (precio.estado === 'desactualizado') {
-    return precio.mensajeEstado ?? t('Precio desactualizado')
-  }
-  if (precio.estado === 'temporalmente-no-disponible') {
-    return precio.mensajeEstado ?? t('Temporalmente no disponible')
-  }
-  if (precio.estado === 'error-api') {
-    return t('Error al cargar precio')
-  }
-  return t('Disponible')
 }

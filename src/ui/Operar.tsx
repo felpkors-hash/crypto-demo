@@ -13,22 +13,17 @@ import { PanelSpot } from './PanelSpot'
 import { solicitarAcceso } from './solicitarAcceso'
 import { formatearPorcentaje, formatearPrecio } from './formato'
 import { useIdioma } from './contextoIdioma'
-import { usePreciosMercado } from '../data/usePreciosMercado'
 import './PanelCartera.css'
 
 export function Operar({ simbolo }: { simbolo: SimboloActivo }) {
   const cartera = useCarteraOpcional()
   const auth = useAuthApp()
   const { spot, mark } = useMercadoApp()
-  const { precios } = usePreciosMercado()
   const ahora = useAhora()
   const [modo, setModo] = useState<'spot' | 'apalancamiento'>('spot')
   const { t } = useIdioma()
 
   const activo = obtenerActivo(simbolo)
-  const mercadoNoDisponible =
-    activo !== undefined && activo.estadoMercado === 'no-disponible'
-  const precioMercado = precios[simbolo]
 
   return (
     <main className="app-content operating-screen">
@@ -41,16 +36,6 @@ export function Operar({ simbolo }: { simbolo: SimboloActivo }) {
           )}
         </p>
       </header>
-      {mercadoNoDisponible && (
-        <section className="screen-card acceso-requerido__card" role="alert">
-          <p>
-            {t('Mercado no disponible')}
-            {precioMercado?.mensajeEstado
-              ? `: ${precioMercado.mensajeEstado}`
-              : ''}
-          </p>
-        </section>
-      )}
       <div className="asset-picker" role="group" aria-label={t('Seleccionar activo')}>
         {ACTIVOS_SOPORTADOS.map((opcion) => {
           const precioOpcion = obtenerPrecioVigente(spot[opcion.simbolo], ahora)
@@ -159,22 +144,24 @@ export function Operar({ simbolo }: { simbolo: SimboloActivo }) {
             >
               Spot
             </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={modo === 'apalancamiento'}
-              className={
-                modo === 'apalancamiento'
-                  ? 'trade-mode__tab is-active'
-                  : 'trade-mode__tab'
-              }
-              onClick={() => setModo('apalancamiento')}
-            >
-              {t('Apalancamiento')}
-            </button>
+            {activo?.apalancable && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={modo === 'apalancamiento'}
+                className={
+                  modo === 'apalancamiento'
+                    ? 'trade-mode__tab is-active'
+                    : 'trade-mode__tab'
+                }
+                onClick={() => setModo('apalancamiento')}
+              >
+                {t('Apalancamiento')}
+              </button>
+            )}
           </div>
           <section className="screen-card trade-card" role="tabpanel">
-            {modo === 'spot' ? (
+            {modo === 'spot' || !activo?.apalancable ? (
               <PanelSpot
                 key={simbolo}
                 simbolo={simbolo}

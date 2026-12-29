@@ -26,10 +26,8 @@ const precios: PreciosPorActivo = {
   ADAUSDT: { precio: 0.5, actualizadoEn: 100_000, estado: 'conectado', intentosReconexion: 0 },
   DOTUSDT: { precio: 5, actualizadoEn: 100_000, estado: 'conectado', intentosReconexion: 0 },
   DOGEUSDT: { precio: 0.1, actualizadoEn: 100_000, estado: 'conectado', intentosReconexion: 0 },
-  MATICUSDT: { precio: 0.8, actualizadoEn: 100_000, estado: 'conectado', intentosReconexion: 0 },
-  DOTCOM: { precio: 150, actualizadoEn: 100_000, estado: 'conectado', intentosReconexion: 0 },
-  ORO: { precio: 2000, actualizadoEn: 100_000, estado: 'conectado', intentosReconexion: 0 },
-  PETRO: { precio: 80, actualizadoEn: 100_000, estado: 'conectado', intentosReconexion: 0 },
+  POLUSDT: { precio: 0.8, actualizadoEn: 100_000, estado: 'conectado', intentosReconexion: 0 },
+  PAXGUSDT: { precio: 2000, actualizadoEn: 100_000, estado: 'conectado', intentosReconexion: 0 },
 }
 
 const seguimiento: EstadoPortafolioSeguimiento = {
