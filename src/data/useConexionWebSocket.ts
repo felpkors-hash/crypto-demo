@@ -22,10 +22,15 @@ export function registrarEventosReconexion(
   objetivoOnline: EventTarget = window,
   objetivoVisibilidad: EventTarget = document,
   estaVisible: () => boolean = () => document.visibilityState === 'visible',
+  puedeReconectar: () => boolean = () => true,
 ): () => void {
-  const alVolverEnLinea = () => reconectar()
+  const alVolverEnLinea = () => {
+    if (puedeReconectar()) {
+      reconectar()
+    }
+  }
   const alCambiarVisibilidad = () => {
-    if (estaVisible()) {
+    if (estaVisible() && puedeReconectar()) {
       reconectar()
     }
   }
@@ -202,7 +207,16 @@ export function useConexionWebSocket(
     }
 
     conectar()
-    const limpiarEventos = registrarEventosReconexion(reconectarAhora)
+    const limpiarEventos = registrarEventosReconexion(
+      reconectarAhora,
+      window,
+      document,
+      () => document.visibilityState === 'visible',
+      () =>
+        !socket ||
+        (socket.readyState !== WebSocket.OPEN &&
+          socket.readyState !== WebSocket.CONNECTING),
+    )
 
     return () => {
       activo = false

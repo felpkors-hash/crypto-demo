@@ -9,9 +9,10 @@ export interface ActivoCatalogo {
   readonly monedaCotizacion: string
   readonly apalancable: boolean
   readonly decimalesCantidad: number
+  readonly decimalesPrecio: number
 }
 
-export const ACTIVOS: readonly ActivoCatalogo[] = [
+export const ACTIVOS = [
   {
     simbolo: 'BTCUSDT',
     codigo: 'BTC',
@@ -20,6 +21,7 @@ export const ACTIVOS: readonly ActivoCatalogo[] = [
     monedaCotizacion: 'USDT',
     apalancable: true,
     categoria: 'criptomoneda',
+    decimalesPrecio: 2,
     decimalesCantidad: 8,
   },
   {
@@ -30,6 +32,7 @@ export const ACTIVOS: readonly ActivoCatalogo[] = [
     monedaCotizacion: 'USDT',
     apalancable: true,
     categoria: 'criptomoneda',
+    decimalesPrecio: 2,
     decimalesCantidad: 6,
   },
   {
@@ -40,6 +43,7 @@ export const ACTIVOS: readonly ActivoCatalogo[] = [
     monedaCotizacion: 'USDT',
     apalancable: true,
     categoria: 'criptomoneda',
+    decimalesPrecio: 2,
     decimalesCantidad: 4,
   },
   {
@@ -50,6 +54,7 @@ export const ACTIVOS: readonly ActivoCatalogo[] = [
     monedaCotizacion: 'USDT',
     apalancable: true,
     categoria: 'criptomoneda',
+    decimalesPrecio: 2,
     decimalesCantidad: 4,
   },
   {
@@ -60,6 +65,7 @@ export const ACTIVOS: readonly ActivoCatalogo[] = [
     monedaCotizacion: 'USDT',
     apalancable: true,
     categoria: 'criptomoneda',
+    decimalesPrecio: 2,
     decimalesCantidad: 6,
   },
   {
@@ -70,6 +76,7 @@ export const ACTIVOS: readonly ActivoCatalogo[] = [
     monedaCotizacion: 'USDT',
     apalancable: true,
     categoria: 'criptomoneda',
+    decimalesPrecio: 2,
     decimalesCantidad: 6,
   },
   {
@@ -80,6 +87,7 @@ export const ACTIVOS: readonly ActivoCatalogo[] = [
     monedaCotizacion: 'USDT',
     apalancable: true,
     categoria: 'criptomoneda',
+    decimalesPrecio: 2,
     decimalesCantidad: 4,
   },
   {
@@ -90,6 +98,7 @@ export const ACTIVOS: readonly ActivoCatalogo[] = [
     monedaCotizacion: 'USDT',
     apalancable: true,
     categoria: 'criptomoneda',
+    decimalesPrecio: 2,
     decimalesCantidad: 1,
   },
   {
@@ -100,24 +109,26 @@ export const ACTIVOS: readonly ActivoCatalogo[] = [
     monedaCotizacion: 'USDT',
     apalancable: true,
     categoria: 'materia-prima',
+    decimalesPrecio: 2,
     decimalesCantidad: 4,
   },
-] as const
+] as const satisfies readonly ActivoCatalogo[]
 
 export type SimboloActivo = (typeof ACTIVOS)[number]['simbolo']
 export type CodigoActivo = (typeof ACTIVOS)[number]['codigo']
+export type ActivoCatalogoLiteral = (typeof ACTIVOS)[number]
 
 export const ACTIVOS_SOPORTADOS = ACTIVOS
-export const ACTIVOS_APALANCABLES: readonly ActivoCatalogo[] = ACTIVOS.filter(
+export const ACTIVOS_APALANCABLES = ACTIVOS.filter(
   (activo) => activo.apalancable,
 )
 
 export const SIMBOLOS_ACTIVOS: readonly SimboloActivo[] = ACTIVOS.map(
-  (activo) => activo.simbolo,
+  (activo): SimboloActivo => activo.simbolo,
 )
 
 export const SIMBOLOS_FUTUROS: readonly SimboloActivo[] =
-  ACTIVOS_APALANCABLES.map((activo) => activo.simbolo)
+  ACTIVOS_APALANCABLES.map((activo): SimboloActivo => activo.simbolo)
 
 export const SIMBOLO_BTC: SimboloActivo = 'BTCUSDT'
 export const SIMBOLO: SimboloActivo = SIMBOLO_BTC
@@ -135,13 +146,13 @@ export function esSimboloEnCatalogo(valor: unknown): valor is SimboloActivo {
 
 export function obtenerActivo(
   simbolo: string,
-): ActivoCatalogo | undefined {
+): ActivoCatalogoLiteral | undefined {
   return ACTIVOS.find((activo) => activo.simbolo === simbolo)
 }
 
 export function obtenerActivoPorCodigo(
   codigo: string,
-): ActivoCatalogo | undefined {
+): ActivoCatalogoLiteral | undefined {
   return ACTIVOS.find((activo) => activo.codigo === codigo)
 }
 

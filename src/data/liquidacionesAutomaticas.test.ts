@@ -34,6 +34,8 @@ function preciosMark(): PreciosPorActivo {
     ADAUSDT: precio(1.2, 500),
     DOTUSDT: precio(5.5, 600),
     DOGEUSDT: precio(0.1, 700),
+    POLUSDT: precio(null, null),
+    PAXGUSDT: precio(null, null),
   }
 }
 
@@ -309,8 +311,8 @@ describe('liquidaciones automáticas multi-activo', () => {
     expect(ultimos.BTCUSDT?.estado).toBe('procesada')
   })
 
-  it('limita conflictos y errores a un intento por mark hasta recibir precio nuevo', async () => {
-    const mark = preciosMark()
+  it('reevalúa un mark tras un conflicto remoto en cuanto llega precio nuevo', async () => {
+    const mark = soloMarkBtc()
     const ultimos: UltimosMarksEvaluados = {}
     const liquidar = vi
       .fn()
@@ -318,18 +320,29 @@ describe('liquidaciones automáticas multi-activo', () => {
 
     evaluarMarksPendientes(mark, 4500, ultimos, 1, () => 1, liquidar)
     await Promise.resolve()
-    expect(ultimos.BTCUSDT?.estado).toBe('conflicto')
+    await Promise.resolve()
+    // El conflicto borra la marca para reevalúar con el siguiente mark.
+    expect(ultimos.BTCUSDT).toBeUndefined()
+    expect(liquidar).toHaveBeenCalledTimes(1)
 
+    // Mismo mark: como no hay marca guardada, se reevalúa de nuevo.
     expect(
       evaluarMarksPendientes(mark, 4500, ultimos, 1, () => 1, liquidar),
-    ).toBe(0)
+    ).toBe(1)
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(ultimos.BTCUSDT).toBeUndefined()
+    expect(liquidar).toHaveBeenCalledTimes(2)
+
+    // Al cambiar el mark, también se reevaluará.
     mark.BTCUSDT = precio(49_000, 5000)
     liquidar.mockResolvedValue({ estado: 'error' })
     expect(
       evaluarMarksPendientes(mark, 5500, ultimos, 1, () => 1, liquidar),
     ).toBe(1)
     await Promise.resolve()
+    await Promise.resolve()
     expect(ultimos.BTCUSDT?.estado).toBe('error')
-    expect(liquidar).toHaveBeenCalledTimes(8)
+    expect(liquidar).toHaveBeenCalledTimes(3)
   })
 })

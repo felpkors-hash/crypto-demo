@@ -29,4 +29,25 @@ describe('traducciones de EyesFX', () => {
     expect(traducir(aviso, 'es')).toContain('No ofrece predicciones ni promesas')
     expect(traducir(aviso, 'pt-BR')).toContain('Não oferece previsões nem promessas')
   })
+
+  it('presenta la navegación y el acceso como simulación en ambos idiomas', () => {
+    expect(traducir('Operar', 'es')).toBe('Simular')
+    expect(traducir('Operar', 'pt-BR')).toBe('Simular')
+    expect(traducir('Inicia sesión para operar', 'es')).toBe(
+      'Inicia sesión para simular',
+    )
+    expect(traducir('Inicia sesión para operar', 'pt-BR')).toBe(
+      'Entre para simular',
+    )
+  })
+
+  it('describe la edad mínima como dato declarado y no como verificación documental', () => {
+    const edad =
+      'El registro está destinado a personas mayores de 18 años, conforme a la validación de la fecha de nacimiento.'
+
+    expect(traducir(edad, 'es')).toContain('declarada por la persona usuaria')
+    expect(traducir(edad, 'pt-BR')).toContain('declarada pela pessoa usuária')
+    expect(traducir(edad, 'es')).not.toContain('validación')
+    expect(traducir(edad, 'pt-BR')).not.toContain('validação')
+  })
 })

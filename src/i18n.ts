@@ -8,7 +8,7 @@ const ES = {
     'EyesFX · Simulación y análisis educativo',
   Inicio: 'Inicio',
   Mercados: 'Mercados',
-  Operar: 'Operar',
+  Operar: 'Simular',
   Historial: 'Historial',
   'Cómo funciona': 'Cómo funciona',
   'Información sobre EyesFX': 'Información sobre EyesFX',
@@ -390,7 +390,7 @@ const ES = {
   'Aún no hay operaciones spot.': 'Aún no hay operaciones spot.',
   'Mi cartera BTC': 'Mi cartera BTC',
   'Spot sin apalancamiento y futuros con margen aislado':
-    'Spot sin apalancamiento y futuros con margen aislado',
+    'Simulación Spot sin apalancamiento y escenarios apalancados con margen aislado',
   'Reiniciar cartera': 'Reiniciar cartera',
   '¿Reiniciar la cartera? Se restaurarán 10.000 USDT y se borrarán los activos Spot, las posiciones apalancadas y todos los historiales.':
     '¿Reiniciar la cartera? Se restaurarán 10.000 USDT y se borrarán los activos Spot, las posiciones apalancadas y todos los historiales.',
@@ -536,8 +536,8 @@ const ES = {
   'Practica con {activo} en la simulación':
     'Practica con {activo} en la simulación',
   'Abre la pantalla de operar para consultar el gráfico y, si inicias sesión, practicar compras Spot o posiciones apalancadas.':
-    'Abre la pantalla de operar para consultar el gráfico y, si inicias sesión, practicar compras Spot o posiciones apalancadas.',
-  'Operar · simulación educativa': 'Operar · simulación educativa',
+    'Abre la pantalla de simulación para consultar el gráfico y, si inicias sesión, practicar compras Spot o escenarios apalancados.',
+  'Operar · simulación educativa': 'Simular · simulación educativa',
   'Elige un activo, consulta su gráfico público y, con sesión, practica compras Spot o posiciones apalancadas simuladas.':
     'Elige un activo, consulta su gráfico público y, con sesión, practica compras Spot o posiciones apalancadas simuladas.',
   'Comprobando tu sesión…': 'Comprobando tu sesión…',
@@ -547,7 +547,7 @@ const ES = {
     'Tu cartera, seguimiento y actividad son privados. Crea una cuenta gratuita o inicia sesión para practicar con saldo ficticio.',
   'Los precios y gráficos de mercado siguen disponibles sin cuenta.':
     'Los precios y gráficos de mercado siguen disponibles sin cuenta.',
-  'Inicia sesión para operar': 'Inicia sesión para operar',
+  'Inicia sesión para operar': 'Inicia sesión para simular',
   'Inicia sesión o crea una cuenta para practicar compras Spot y posiciones apalancadas simuladas. El gráfico y los precios siguen disponibles sin cuenta.':
     'Inicia sesión o crea una cuenta para practicar compras Spot y posiciones apalancadas simuladas. El gráfico y los precios siguen disponibles sin cuenta.',
   'Saldo ficticio, posiciones y actividad guardados en tu cuenta. Los precios de mercado son datos públicos en vivo.':
@@ -591,7 +591,7 @@ const ES = {
     'Puedes cerrar sesión en cualquier momento. Para ejercer derechos de acceso, corrección o eliminación sobre tus datos, contacta a la persona responsable de esta aplicación. Esta versión no ofrece recuperación de contraseña por correo.',
   'Edad mínima': 'Edad mínima',
   'El registro está destinado a personas mayores de 18 años, conforme a la validación de la fecha de nacimiento.':
-    'El registro está destinado a personas mayores de 18 años, conforme a la validación de la fecha de nacimiento.',
+    'El registro está destinado a personas mayores de 18 años, según la fecha de nacimiento declarada por la persona usuaria.',
   'Última actualización: diciembre de 2026.':
     'Última actualización: diciembre de 2026.',
   'Al usar EyesFX aceptas estas condiciones. Si no estás de acuerdo, no uses la aplicación.':
@@ -630,7 +630,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'EyesFX · Simulação e análise educativa',
   Inicio: 'Início',
   Mercados: 'Mercados',
-  Operar: 'Operar',
+  Operar: 'Simular',
   Historial: 'Histórico',
   'Cómo funciona': 'Como funciona',
   'Información sobre EyesFX': 'Informações sobre a EyesFX',
@@ -1011,7 +1011,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Aún no hay operaciones spot.': 'Ainda não há operações spot.',
   'Mi cartera BTC': 'Minha carteira BTC',
   'Spot sin apalancamiento y futuros con margen aislado':
-    'Spot sem alavancagem e futuros com margem isolada',
+    'Simulação Spot sem alavancagem e cenários alavancados com margem isolada',
   'Reiniciar cartera': 'Redefinir carteira',
   '¿Reiniciar la cartera? Se restaurarán 10.000 USDT y se borrarán los activos Spot, las posiciones apalancadas y todos los historiales.':
     'Redefinir a carteira? O saldo voltará para 10.000 USDT e os ativos Spot, as posições alavancadas e todo o histórico serão apagados.',
@@ -1158,7 +1158,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'Pratique com {activo} na simulação',
   'Abre la pantalla de operar para consultar el gráfico y, si inicias sesión, practicar compras Spot o posiciones apalancadas.':
     'Abra a tela de simulação para consultar o gráfico e, se entrar na conta, praticar compras Spot ou posições alavancadas.',
-  'Operar · simulación educativa': 'Operar · simulação educativa',
+  'Operar · simulación educativa': 'Simular · simulação educativa',
   'Elige un activo, consulta su gráfico público y, con sesión, practica compras Spot o posiciones apalancadas simuladas.':
     'Escolha um ativo, consulte seu gráfico público e, com sessão, pratique compras Spot ou posições alavancadas simuladas.',
   'Comprobando tu sesión…': 'Verificando sua sessão…',
@@ -1168,7 +1168,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'Sua carteira, acompanhamento e atividade são privados. Crie uma conta gratuita ou entre para praticar com saldo fictício.',
   'Los precios y gráficos de mercado siguen disponibles sin cuenta.':
     'Os preços e gráficos de mercado continuam disponíveis sem conta.',
-  'Inicia sesión para operar': 'Entre para operar',
+  'Inicia sesión para operar': 'Entre para simular',
   'Inicia sesión o crea una cuenta para practicar compras Spot y posiciones apalancadas simuladas. El gráfico y los precios siguen disponibles sin cuenta.':
     'Entre ou crie uma conta para praticar compras Spot e posições alavancadas simuladas. O gráfico e os preços continuam disponíveis sem conta.',
   'Saldo ficticio, posiciones y actividad guardados en tu cuenta. Los precios de mercado son datos públicos en vivo.':
@@ -1212,7 +1212,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'Você pode sair da conta a qualquer momento. Para exercer direitos de acesso, correção ou eliminação sobre seus dados, contate a pessoa responsável por este aplicativo. Esta versão não oferece recuperação de senha por e-mail.',
   'Edad mínima': 'Idade mínima',
   'El registro está destinado a personas mayores de 18 años, conforme a la validación de la fecha de nacimiento.':
-    'O cadastro é destinado a pessoas maiores de 18 anos, conforme a validação da data de nascimento.',
+    'O cadastro é destinado a pessoas maiores de 18 anos, conforme a data de nascimento declarada pela pessoa usuária.',
   'Última actualización: diciembre de 2026.':
     'Última atualização: dezembro de 2026.',
   'Al usar EyesFX aceptas estas condiciones. Si no estás de acuerdo, no uses la aplicación.':

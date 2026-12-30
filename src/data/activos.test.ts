@@ -32,10 +32,18 @@ describe('catálogo de activos', () => {
       ACTIVOS.length,
     )
     expect(SIMBOLO).toBe('BTCUSDT')
-    expect(ACTIVOS.some((activo) => activo.simbolo === 'MATICUSDT')).toBe(false)
-    expect(ACTIVOS.some((activo) => activo.simbolo === 'DOTCOM')).toBe(false)
-    expect(ACTIVOS.some((activo) => activo.simbolo === 'ORO')).toBe(false)
-    expect(ACTIVOS.some((activo) => activo.simbolo === 'PETRO')).toBe(false)
+    expect(
+      ACTIVOS.some((activo) => (activo.simbolo as string) === 'MATICUSDT'),
+    ).toBe(false)
+    expect(
+      ACTIVOS.some((activo) => (activo.simbolo as string) === 'DOTCOM'),
+    ).toBe(false)
+    expect(ACTIVOS.some((activo) => (activo.simbolo as string) === 'ORO')).toBe(
+      false,
+    )
+    expect(
+      ACTIVOS.some((activo) => (activo.simbolo as string) === 'PETRO'),
+    ).toBe(false)
   })
 
   it('usa los mismos símbolos spot y futuros disponibles', () => {

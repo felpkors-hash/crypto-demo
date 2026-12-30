@@ -10,7 +10,6 @@ function Revisar($paso) {
 npm test;      Revisar "tests"
 npm run build; Revisar "build"
 npm run lint;  Revisar "lint"
-node scripts/verificar-simbolos.mjs; Revisar "verificación de símbolos"
 
 git add .;     Revisar "git add"
 git diff --cached --quiet

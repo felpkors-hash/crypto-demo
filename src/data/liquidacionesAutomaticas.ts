@@ -53,9 +53,19 @@ export function evaluarMarksPendientes(
           return
         }
         const ultimo = ultimosEvaluados[pendiente.simbolo]
-        if (ultimo?.clave === pendiente.clave) {
-          ultimo.estado = resultado.estado
+        if (ultimo?.clave !== pendiente.clave) {
+          return
         }
+        if (resultado.estado === 'conflicto') {
+          // Un conflicto remoto significa que la carga desde la nube está en
+          // vuelo o acaba de aplicarse. Se borra la marca para que, al llegar
+          // el siguiente mark (incluso el mismo), se reevalúe contra el estado
+          // recién sincronizado en lugar de quedarse bloqueada hasta un precio
+          // nuevo.
+          delete ultimosEvaluados[pendiente.simbolo]
+          return
+        }
+        ultimo.estado = resultado.estado
       })
       .catch((error: unknown) => {
         if (obtenerVersionSesion() !== versionSesion) {

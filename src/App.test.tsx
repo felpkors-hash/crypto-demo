@@ -8,7 +8,7 @@ describe('navegación de la aplicación', () => {
 
     expect(html.match(/class="app-navigation__link/g)).toHaveLength(4)
     expect(html.match(/class="mobile-navigation__item/g)).toHaveLength(4)
-    for (const etiqueta of ['Mercados', 'Operar', 'Cartera', 'Herramientas']) {
+    for (const etiqueta of ['Mercados', 'Simular', 'Cartera', 'Herramientas']) {
       expect(html).toContain(`>${etiqueta}</a>`)
     }
     expect(html).not.toContain('>Inicio</a>')

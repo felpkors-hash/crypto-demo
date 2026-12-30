@@ -8,7 +8,9 @@ import type {
   ValorCartera,
 } from './cartera-tipos'
 
-export const TARIFA_TAKER = 0.0005
+import { CONFIG_POR_DEFECTO } from './motor'
+
+export const TARIFA_TAKER = CONFIG_POR_DEFECTO.takerFeeRate
 
 function esPositivoFinito(valor: number): boolean {
   return Number.isFinite(valor) && valor > 0

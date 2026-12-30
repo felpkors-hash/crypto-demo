@@ -19,6 +19,8 @@ export const INTERVALOS_VELA: readonly IntervaloVela[] = [
 
 export const URL_KLINES_REST = 'https://api.binance.com/api/v3/klines'
 
+export const URL_MARK_PRICE_KLINES = 'https://fapi.binance.com/fapi/v1/markPriceKlines'
+
 export function urlStreamsSpot(
   simbolos: readonly string[] = SIMBOLOS_ACTIVOS,
 ): string {
@@ -61,6 +63,78 @@ export function urlKlineWs(
   simbolo: SimboloActivo = SIMBOLO,
 ): string {
   return `wss://stream.binance.com:9443/ws/${simbolo.toLowerCase()}@kline_${intervalo}`
+}
+
+export type MarkPriceVela = {
+  openTime: number
+  closeTime: number
+  high: number
+  low: number
+}
+
+export function urlMarkPriceKlines(
+  simbolo: SimboloActivo,
+  intervalo: IntervaloVela = '1m',
+  startTime?: number,
+  endTime?: number,
+  limite: number = 1500,
+): string {
+  const parametros = new URLSearchParams({
+    symbol: simbolo,
+    interval: intervalo,
+    limit: String(limite),
+  })
+
+  if (startTime !== undefined) {
+    parametros.set('startTime', String(startTime))
+  }
+
+  if (endTime !== undefined) {
+    parametros.set('endTime', String(endTime))
+  }
+
+  return `${URL_MARK_PRICE_KLINES}?${parametros.toString()}`
+}
+
+export function parsearMarkPriceKlines(datos: unknown): MarkPriceVela[] {
+  if (!Array.isArray(datos)) {
+    return []
+  }
+
+  const filas: unknown[] = datos
+  const porTiempo = new Map<number, MarkPriceVela>()
+
+  for (const fila of filas) {
+    if (!Array.isArray(fila) || fila.length < 7) {
+      continue
+    }
+
+    const openTime = aNumero(fila[0])
+    const high = aPrecio(fila[2])
+    const low = aPrecio(fila[3])
+    const closeTime = aNumero(fila[6])
+
+    if (
+      openTime === null ||
+      high === null ||
+      low === null ||
+      closeTime === null
+    ) {
+      continue
+    }
+
+    if (openTime <= 0 || closeTime <= 0 || high <= 0 || low <= 0) {
+      continue
+    }
+
+    if (closeTime < openTime) {
+      continue
+    }
+
+    porTiempo.set(openTime, { openTime, closeTime, high, low })
+  }
+
+  return [...porTiempo.values()].sort((a, b) => a.openTime - b.openTime)
 }
 
 function esObjeto(valor: unknown): valor is Record<string, unknown> {

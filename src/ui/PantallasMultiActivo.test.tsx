@@ -212,7 +212,7 @@ describe('pantallas multi-activo', () => {
 
     expect(html).toContain('ETH/USDT')
     expect(html).toContain('Precio spot:')
-    expect(html).toContain('Inicia sesión para operar')
+    expect(html).toContain('Inicia sesión para simular')
     expect(html).not.toContain('Confirmar compra')
     expect(html).not.toContain('Modo local de desarrollo')
   })

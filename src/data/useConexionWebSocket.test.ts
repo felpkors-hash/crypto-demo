@@ -30,4 +30,34 @@ describe('eventos de reconexión WebSocket', () => {
     objetivoVisibilidad.dispatchEvent(new Event('visibilitychange'))
     expect(reconectar).toHaveBeenCalledTimes(2)
   })
+
+  it('omite la reconexión cuando el WebSocket ya está conectado o conectando', () => {
+    const objetivoOnline = new EventTarget()
+    const objetivoVisibilidad = new EventTarget()
+    const reconectar = vi.fn()
+    const puedeReconectar = vi.fn(() => false)
+    let visible = true
+
+    const limpiar = registrarEventosReconexion(
+      reconectar,
+      objetivoOnline,
+      objetivoVisibilidad,
+      () => visible,
+      puedeReconectar,
+    )
+
+    objetivoOnline.dispatchEvent(new Event('online'))
+    objetivoVisibilidad.dispatchEvent(new Event('visibilitychange'))
+    expect(reconectar).not.toHaveBeenCalled()
+
+    puedeReconectar.mockReturnValue(true)
+    objetivoOnline.dispatchEvent(new Event('online'))
+    objetivoVisibilidad.dispatchEvent(new Event('visibilitychange'))
+    expect(reconectar).toHaveBeenCalledTimes(2)
+
+    visible = false
+    objetivoVisibilidad.dispatchEvent(new Event('visibilitychange'))
+    expect(reconectar).toHaveBeenCalledTimes(2)
+    limpiar()
+  })
 })

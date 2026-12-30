@@ -4,16 +4,19 @@ import {
   INTERVALOS_VELA,
   LIMITE_VELAS,
   URL_KLINES_REST,
+  URL_MARK_PRICE_KLINES,
   URL_WS_MARK_COMBINADO,
   URL_WS_SPOT_COMBINADO,
   parsearKlines,
   parsearMarkPrice,
   parsearMarkPriceActivo,
+  parsearMarkPriceKlines,
   parsearMensajeKline,
   parsearPrecioSpot,
   parsearPrecioSpotActivo,
   urlKlineWs,
   urlKlines,
+  urlMarkPriceKlines,
   urlStreamsMark,
   urlStreamsSpot,
 } from './binance'
@@ -211,5 +214,73 @@ describe('lectura de respuestas y mensajes', () => {
         p: '0',
       }),
     ).toBeNull()
+  })
+})
+
+describe('mark price klines (fapi/v1)', () => {
+  it('construye la URL REST de mark price klines con símbolo, intervalo y límites de tiempo', () => {
+    const url = new URL(
+      urlMarkPriceKlines('BTCUSDT', '1m', 1700000000000, 1700003600000, 60),
+    )
+
+    expect(`${url.origin}${url.pathname}`).toBe(URL_MARK_PRICE_KLINES)
+    expect(url.searchParams.get('symbol')).toBe('BTCUSDT')
+    expect(url.searchParams.get('interval')).toBe('1m')
+    expect(url.searchParams.get('startTime')).toBe('1700000000000')
+    expect(url.searchParams.get('endTime')).toBe('1700003600000')
+    expect(url.searchParams.get('limit')).toBe('60')
+  })
+
+  it('usa límite por defecto 1500 y omite parámetros de tiempo cuando no se pasan', () => {
+    const url = new URL(urlMarkPriceKlines('ETHUSDT'))
+
+    expect(url.searchParams.get('limit')).toBe('1500')
+    expect(url.searchParams.get('startTime')).toBeNull()
+    expect(url.searchParams.get('endTime')).toBeNull()
+  })
+
+  it('parsea velas de mark price con openTime, closeTime, high y low, ordenadas y sin duplicados', () => {
+    const respuesta = [
+      [1700000060000, '101', '103', '100', '102', '12', 1700000120000],
+      [1700000000000, '100', '102', '99', '101', '10', 1700000060000],
+      ['invalida'],
+      [1700000120000, '0', '0', '0', '0', '0', 1700000180000],
+      [1700000000000, '100', '102', '99', '101', '10', 1700000060000],
+    ]
+
+    expect(parsearMarkPriceKlines(respuesta)).toEqual([
+      { openTime: 1700000000000, closeTime: 1700000060000, high: 102, low: 99 },
+      { openTime: 1700000060000, closeTime: 1700000120000, high: 103, low: 100 },
+    ])
+  })
+
+  it('rechaza filas mal formadas, precios no finitos y closeTime anterior a openTime', () => {
+    expect(parsearMarkPriceKlines(null)).toEqual([])
+    expect(parsearMarkPriceKlines('no-es-array')).toEqual([])
+    expect(
+      parsearMarkPriceKlines([
+        [1700000000000, '100', '102', '99', '101', '10', 1700000060000],
+        // open (índice 1) no se usa, por eso esta fila es válida.
+        [1700000060000, 'no-numero', '103', '100', '102', '12', 1700000120000],
+        [
+          1700000120000,
+          '101',
+          '-5',
+          '100',
+          '102',
+          '12',
+          1700000180000,
+        ],
+        [1700000180000, '101', '103', '100', '102', '12', 1700000120000],
+      ]),
+    ).toEqual([
+      { openTime: 1700000000000, closeTime: 1700000060000, high: 102, low: 99 },
+      {
+        openTime: 1700000060000,
+        closeTime: 1700000120000,
+        high: 103,
+        low: 100,
+      },
+    ])
   })
 })

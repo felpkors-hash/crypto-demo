@@ -11,6 +11,7 @@ import { ContextoReloj, useAhora } from '../data/contextoReloj'
 import { evaluarMarksPendientes } from '../data/liquidacionesAutomaticas'
 import type { UltimosMarksEvaluados } from '../data/liquidacionesAutomaticas'
 import { crearRepositorioSupabase } from '../data/repositorioSupabase'
+import { crearRepositorioSupabaseNormalizado } from '../data/repositorioSupabaseNormalizado'
 import type { RepositorioCarteraRemota } from '../data/almacenCarteraRemota'
 import { supabase } from '../data/supabase'
 import { useAuth } from '../data/useAuth'
@@ -19,6 +20,11 @@ import { useCartera } from '../data/useCartera'
 import { usePreciosActivos } from '../data/usePreciosEnVivo'
 import { useReloj } from '../data/useReloj'
 import type { PreciosPorActivo } from '../data/tipos'
+import {
+  ejecutarCatchUpLiquidacionesPersistida,
+  obtenerVelasMarkHistoricas,
+} from '../data/catchUpLiquidaciones'
+import { CLAVE_ALMACEN_CARTERA_UNIFICADA } from '../data/almacenCarteraUnificada'
 
 function ProveedorAuth({ children }: { children: ReactNode }) {
   const auth = useAuth()
@@ -68,7 +74,14 @@ function CarteraPrivada({
   })
   const ultimosEvaluados = useRef<UltimosMarksEvaluados>({})
   const cargandoAnterior = useRef(cartera.cargandoCartera)
-  const { liquidarPorMark, cargandoCartera, migracionPendiente } = cartera
+  const catchUpEjecutado = useRef(false)
+  const {
+    liquidarPorMark,
+    cargandoCartera,
+    migracionPendiente,
+    estado,
+    recargarCartera,
+  } = cartera
   const versionSesion = auth.versionSesion
 
   useEffect(() => {
@@ -81,6 +94,50 @@ function CarteraPrivada({
     }
     cargandoAnterior.current = cargandoCartera
   }, [cargandoCartera])
+
+  // Catch-up de liquidaciones ocurridas con la app cerrada.
+  // Se ejecuta una sola vez tras cargar la cartera, antes de evaluar marks en vivo.
+  useEffect(() => {
+    if (
+      cargandoCartera ||
+      migracionPendiente !== null ||
+      catchUpEjecutado.current
+    ) {
+      return
+    }
+
+    const posicionesAbiertas = estado.posiciones
+    if (posicionesAbiertas.length === 0) {
+      catchUpEjecutado.current = true
+      return
+    }
+
+    catchUpEjecutado.current = true
+
+    void ejecutarCatchUpLiquidacionesPersistida(estado, {
+      obtenerVelasMark: obtenerVelasMarkHistoricas,
+      ahora,
+      persistir: true,
+    })
+      .then((resultado) => {
+        if (resultado.liquidadas.length > 0) {
+          // Forzar que useCartera recargue el estado desde la fuente de verdad
+          // (localStorage en modo local, Supabase en modo remoto).
+          if (repositorio && usuarioId) {
+            void recargarCartera()
+          } else {
+            window.dispatchEvent(
+              new StorageEvent('storage', {
+                key: CLAVE_ALMACEN_CARTERA_UNIFICADA,
+              }),
+            )
+          }
+        }
+      })
+      .catch((error) => {
+        console.error('Error en catch-up de liquidaciones:', error)
+      })
+  }, [ahora, cargandoCartera, migracionPendiente, estado, repositorio, usuarioId, recargarCartera])
 
   useEffect(() => {
     if (cargandoCartera || migracionPendiente !== null) {
@@ -120,10 +177,18 @@ function ProveedorDatosPrivados({ children }: { children: ReactNode }) {
   // Sin Supabase configurado se mantiene un modo local explícito de desarrollo.
   const modoLocalDesarrollo = !auth.configurado
   const usuarioId = auth.usuario?.id ?? null
-  const repositorio = useMemo(
-    () => (supabase ? crearRepositorioSupabase(supabase) : null),
-    [],
-  )
+  const modoBD = (import.meta.env.VITE_MODO_BD ?? 'json') as
+    | 'json'
+    | 'normalizado'
+  const repositorio = useMemo<RepositorioCarteraRemota | null>(() => {
+    if (!supabase) {
+      return null
+    }
+    if (modoBD === 'normalizado') {
+      return crearRepositorioSupabaseNormalizado(supabase)
+    }
+    return crearRepositorioSupabase(supabase)
+  }, [modoBD])
 
   if (!modoLocalDesarrollo && usuarioId === null) {
     return <>{children}</>

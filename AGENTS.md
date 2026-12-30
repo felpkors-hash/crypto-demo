@@ -7,18 +7,19 @@ Publicada en Vercel: cada `git push` a `main` se publica solo.
 ## Estado actual (28/12/2026)
 Funciona:
 - Motor apalancado (isolated margin) y motor de comprar y mantener.
-- BTC, ETH, SOL y BNB contra USDT: precios en vivo, mark price y gráfico de velas.
+- BTC, ETH, SOL, BNB, ADA, DOT, DOGE, POL y PAXG contra USDT (criptomonedas y materia prima): precios en vivo, mark price y gráfico de velas.
 - Pantallas Inicio, Mercados, Operar e Historial.
 - Supabase: inicio de sesión, tablas `carteras` y `perfiles` con RLS, control por `version`. Sin sesión se ven precios y gráficos, pero no se puede operar.
 - Registro con nombre, apellido, contacto, fecha de nacimiento (mayores de 18) y confirmación de contraseña; "Mi perfil".
 - Español y portugués de Brasil.
+- `vercel.json` con cabeceras de seguridad y rewrite SPA (publicado en Vercel).
+- Build dividido en chunks (vendor-charts, vendor-react, vendor-supabase); chunk inicial por debajo de 500 kB.
 
 Pendiente:
 - Liquidaciones ocurridas con la app cerrada (ver `PLAN_LIQUIDACIONES.md`).
 - Validar saldos y precios en el servidor: hoy un usuario puede editar su propia cartera.
 - Recuperar contraseña y correo SMTP.
 - Selector de idioma más cuidado, sección "Cómo funciona" y aviso de demo centralizado (manteniendo la advertencia de apalancamiento).
-- El build supera 500 kB.
 - Más mercados (metales, energía, acciones, divisas).
 
 ## Stack y comandos
