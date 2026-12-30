@@ -4,40 +4,43 @@ EyesFX (antes crypto-demo) es una app educativa de simulación y análisis de in
 
 Publicada en Vercel: cada `git push` a `main` se publica solo.
 
-## Estado actual (28/12/2026)
+## Estado actual (30/12/2026)
 Funciona:
-- Motor apalancado (isolated margin) y motor de comprar y mantener.
-- BTC, ETH, SOL y BNB contra USDT: precios en vivo, mark price y gráfico de velas.
-- Pantallas Inicio, Mercados, Operar e Historial.
-- Supabase: inicio de sesión, tablas `carteras` y `perfiles` con RLS, control por `version`. Sin sesión se ven precios y gráficos, pero no se puede operar.
+- Motor apalancado (isolated margin), motor de comprar y mantener y proyección hipotética CFD de un solo activo.
+- 9 activos contra USDT (BTC, ETH, SOL, BNB, ADA, DOT, DOGE, POL y PAXG): precios Spot en vivo, cambio de 24 h, mark price y gráfico de velas.
+- Navegación: Mercados, Operar, Cartera (Resumen, Seguimiento y Actividad) y Herramientas (proyección de escenarios); también Cómo funciona, Privacidad y Términos. Inicio e Historial redirigen a sus equivalentes actuales.
+- Supabase: inicio de sesión, perfiles, cartera de simulación con RLS y control por `version`, y tablas de cartera de seguimiento y escenarios CFD con RLS. Sin sesión en modo remoto se ven precios y gráficos, pero no se puede operar; el modo local de desarrollo sin Supabase permite operar solo en el navegador.
 - Registro con nombre, apellido, contacto, fecha de nacimiento (mayores de 18) y confirmación de contraseña; "Mi perfil".
-- Español y portugués de Brasil.
+- Cartera de seguimiento declarada por el usuario y escenario CFD hipotético guardable; ninguno verifica titularidad ni ejecuta operaciones.
+- Español y portugués de Brasil, selector de idioma accesible, Cómo funciona, aviso de demo centralizado y páginas legales.
+- Rutas por URL, carga diferida de pantallas, manejo de errores de render y división de vendors; el build no supera actualmente el aviso de 500 kB.
+- Plan de evolución propuesto en `docs/PLAN_UPGRADE.md`; el `PLAN_UPGRADE.md` de la raíz es histórico.
 
 Pendiente:
 - Liquidaciones ocurridas con la app cerrada (ver `PLAN_LIQUIDACIONES.md`).
-- Validar saldos y precios en el servidor: hoy un usuario puede editar su propia cartera.
-- Recuperar contraseña y correo SMTP.
-- Selector de idioma más cuidado, sección "Cómo funciona" y aviso de demo centralizado (manteniendo la advertencia de apalancamiento).
-- El build supera 500 kB.
-- Más mercados (metales, energía, acciones, divisas).
+- Validar saldos y precios en el servidor para la cartera de simulación: con la publishable key y la RLS actuales, un usuario autenticado puede editar el JSON de su propia cartera. La RLS aísla usuarios, no valida reglas de negocio.
+- Recuperar contraseña y revisar la configuración de correo SMTP.
+- Más mercados: acciones, divisas, energía y metales físicos; PAXG es un oro tokenizado, no una tenencia física personal.
 
 ## Stack y comandos
 - Vite 8, React 19, TypeScript (estricto), Vitest, Oxlint, Supabase, lightweight-charts.
 - Windows y PowerShell; la PC tiene poca RAM.
-- Guardar y publicar: `.\guardar.ps1 "mensaje"` (test, build, lint, commit y push).
+- Existe `guardar.ps1`: ejecuta test, build, lint, verificación de símbolos, `git add .`, commit y push. No ejecutarlo sin aprobación explícita del usuario.
 - `npm run dev` | `npm test` | `npm run build` | `npm run lint`
+- Verificación de símbolos: `node scripts/verificar-simbolos.mjs`. Comprueba que los símbolos del catálogo estén en `TRADING` en Binance Spot y, si son apalancables, en Futuros USDⓈ-M.
 - Antes de dar una tarea por terminada, `npm test`, `npm run build` y `npm run lint` deben pasar.
 
 ## Arquitectura
-- `src/engine/`: lógica financiera pura. No importa React ni nada de `src/ui/`. No usa `fetch`, `localStorage`, `Date.now()` ni `Math.random()`: ids y timestamps llegan como parámetros. No muta sus entradas.
-- `src/ui/`: componentes. No calculan dinero; llaman al motor.
+- `src/engine/`: lógica financiera pura. No importa React ni nada de `src/ui/`. No usa `fetch`, `localStorage`, `Date.now()` ni `Math.random()`: ids y timestamps llegan como parámetros. No muta sus entradas. Incluye Spot (`cartera.ts`), margen aislado (`motor.ts`) y proyección CFD de un solo activo (`proyeccionCfd.ts`).
+- `src/ui/`: componentes. No calculan dinero; llaman al motor. Deuda conocida: `valorarCarteraUnificada` y `valorarPortafolioSeguimiento` viven en `src/data/`; no ampliar esa mezcla con cálculos nuevos en la interfaz.
 - `tsconfig` usa `verbatimModuleSyntax` y `erasableSyntaxOnly`: usar `import type` y uniones de strings, no `enum`.
 
 ## Datos, sesión e idiomas
-- `src/data/`: precios, guardado, sincronización y sesión. `supabase/schema.sql` y `supabase/perfiles.sql` son la referencia del esquema.
+- `src/data/`: precios, guardado, sincronización, sesión, seguimiento y valoraciones. `supabase/schema.sql`, `supabase/perfiles.sql` y `supabase/portafolios_y_escenarios.sql` son la referencia del esquema.
+- `public.carteras` guarda la cartera de simulación; `public.portafolios_seguimiento`, `public.activos_seguimiento` y `public.escenarios_cfd` guardan datos declarados y escenarios. Todas usan RLS por usuario. Los activos y escenarios guardan insumos; las valoraciones y proyecciones se recalculan y no son resultados autoritativos.
 - Los textos visibles pasan por `src/i18n.ts` en ambos idiomas; hay un test de traducciones.
 - No cambiar las claves `crypto-demo:...` de localStorage ni los nombres de tablas: se perderían datos.
-- En el navegador solo se usa la publishable key, desde `.env.local` (no se sube).
+- En el navegador solo se usa la publishable key, desde `.env.local` (no se sube). Nunca usar `service_role`, claves privadas ni API keys de exchanges en el cliente.
 
 ## Reglas de simulación
 - Solo isolated margin.
@@ -65,29 +68,43 @@ Pendiente:
 - Errores: `SALDO_INSUFICIENTE`, `MONTO_INVALIDO`, `PRECIO_INVALIDO`, `CANTIDAD_INVALIDA`, `ACTIVO_INSUFICIENTE`.
 - Mismas reglas de pureza, resultado `{ ok, valor | error }` y sin redondeos intermedios que el resto del motor.
 
+## Proyección hipotética CFD (un solo activo)
+- Motor separado en `src/engine/proyeccionCfd.ts` (tipos en `src/engine/proyeccionCfd-tipos.ts`), exportado desde `src/engine/index.ts`.
+- `proyectarEscenarioCfd` recibe símbolo, moneda, dirección, precio de entrada de referencia, precio de salida hipotético, margen simulado, apalancamiento, horizonte en horas, costos y `versionModelo`. No usa el saldo de la cartera ni ejecuta operaciones.
+- `notionalApertura = margenSimulado * apalancamiento`; `cantidad = notionalApertura / precioEntradaReferencia`; `notionalSalida = cantidad * precioSalidaHipotetico`.
+- PnL bruto Long = `cantidad * (precioSalidaHipotetico - precioEntradaReferencia)`; Short = `cantidad * (precioEntradaReferencia - precioSalidaHipotetico)`.
+- Comisiones sobre el notional de entrada y de salida, respectivamente; financiación simple = `notionalApertura * tasaFinanciacionDiaria * (horizonteHoras / 24)`.
+- `pnlNeto = pnlBruto - comisiones - financiacion`; `capitalFinalHipotetico = margenSimulado + pnlNeto`.
+- No modela liquidación, spread, financiación variable, impuestos ni protección de saldo negativo; el capital final puede ser negativo. Debe presentarse como resultado condicional, no como predicción.
+- La versión actual del modelo es `cfd-educativo-v1` y se guarda como insumo; los resultados se recalculan, no se almacenan como verdad.
+
 ## Datos de mercado (Fase 2)
 - La liquidación se evalúa con mark price, no con el último precio.
 - Binance USDⓈ-M Futures: usar la ruta `/market`, p. ej. `wss://fstream.binance.com/market/ws/btcusdt@markPrice@1s`. Las rutas antiguas `/ws` y `/stream` conectan pero no envían estos datos.
 - Para varios activos a la vez se usa un único stream combinado spot (`wss://stream.binance.com:9443/stream?streams=...`) y otro de mark price en `wss://fstream.binance.com/market/stream?streams=...`.
 
-## Multi-activo (Fase 4, pasos 1 y 2)
-- Catálogo único en `src/data/activos.ts`: BTC, ETH, SOL y BNB contra USDT.
-- `usePreciosActivos` mantiene los precios de los cuatro activos con una sola conexión por tipo de stream. Cada símbolo guarda su propio precio y actualización; un precio ausente o desactualizado (> 10 s) bloquea solo ese activo.
-- `ProveedorCartera` es dueño de precios, cartera, reloj y liquidaciones automáticas; las pantallas consumen `useCarteraApp`.
+## Multi-activo
+- Catálogo único en `src/data/activos.ts`: BTC, ETH, SOL, BNB, ADA, DOT, DOGE, POL y PAXG contra USDT. PAXG pertenece a la categoría `materia-prima` y representa oro tokenizado. Todos los símbolos actuales están marcados `apalancable: true`.
+- `usePreciosActivos` vive en `src/data/usePreciosEnVivo.ts` y mantiene los precios de los nueve activos con una sola conexión por tipo de stream (Spot y mark). Cada símbolo guarda su propio precio y actualización; un precio ausente o desactualizado (> 10 s) bloquea solo ese activo.
+- `ProveedorCartera` compone los contextos de autenticación, mercado, reloj y cartera privada. Resumen y Actividad usan `useCarteraApp`; Mercado, Operar y Herramientas usan además `useMercadoApp` y `useAhora`. `useCarteraOpcional` permite detectar ausencia de sesión.
 - La cartera valora y liquida cada posición solo con el precio de su símbolo. Si falta o está desactualizado el precio de un activo con tenencia, `valorTotal` es `null`, nunca una suma parcial. `calcularDistribucionCartera` agrupa saldo y activos por símbolo.
 - Los datos guardados en `crypto-demo:cartera:v2` y la migración desde `crypto-demo:cartera-spot:v1` se conservan sin cambios.
+- `scripts/verificar-simbolos.mjs` contrasta el catálogo con `exchangeInfo` de Binance Spot y Futuros USDⓈ-M. No forma parte de `npm test`.
 
-## Interfaz multi-activo (Fase 4, pasos 3, 4 y 5)
-- La navegación incluye Inicio, Mercados, Operar e Historial; en móvil se muestra como barra inferior fija.
-- Inicio presenta el valor total unificado, el saldo y la distribución de los activos del catálogo, además de las posiciones abiertas. Si faltan precios vigentes para activos con tenencia, el valor total no se calcula parcialmente.
-- Mercados muestra el precio Spot, la variación porcentual de 24 horas del ticker Binance y el mark price de BTC, ETH, SOL y BNB. La variación de 24 h se presenta directamente, sin modificar precios ni cálculos del motor.
-- Operar permite seleccionar uno de los cuatro activos y muestra sus velas Spot, formulario Spot o apalancado, y las posiciones abiertas de ese símbolo. Cada formulario recibe el precio vigente de su propio símbolo; la liquidación continúa usando mark price.
-- El historial reúne compras y ventas Spot, aperturas, cierres totales y parciales y liquidaciones. Se puede filtrar por tipo de operación y activo.
+## Interfaz actual
+- La navegación de escritorio y móvil incluye Mercados, Operar, Cartera y Herramientas; en móvil se muestra como barra inferior fija. La cabecera tiene selector de idioma y acceso. `/inicio` redirige a `/` y `/historial` a `/cartera/actividad`.
+- Mercados (`/`) muestra precio Spot, cambio de 24 h y mark price de los nueve activos, con búsqueda y filtros por categoría. El detalle está en `/mercados/:codigo`.
+- Operar (`/operar/:simbolo`) permite seleccionar uno de los nueve activos y muestra sus velas Spot (1m, 15m, 1h y 1d), formulario Spot o apalancado y posiciones abiertas de ese símbolo. Cada formulario recibe el precio vigente de su símbolo; la liquidación continúa usando mark price.
+- Cartera requiere sesión en modo remoto. Resumen presenta valor total, saldo, distribución y posiciones abiertas; Seguimiento guarda activos declarados con cantidad y costo opcional; Actividad reúne compras y ventas Spot, aperturas, cierres totales y parciales y liquidaciones, filtrables por tipo y activo.
+- La cartera de seguimiento y el escenario CFD son datos declarados/hipotéticos: no acreditan titularidad ni son recomendaciones. Si falta un precio vigente en Seguimiento, el total no se calcula parcialmente.
+- Herramientas (`/herramientas/proyeccion`) permite calcular el escenario CFD sin iniciar sesión; guardar y cargar escenarios requiere cuenta. No usa el saldo de la cartera ni ejecuta operaciones.
+- Cómo funciona (`/informacion`), Privacidad y Términos están en el pie. Hay carga diferida de pantallas, `ErrorBoundary` y aviso de demo centralizado.
 - No cambiar el formato, la clave ni el comportamiento de migración de los datos persistidos al añadir pantallas o filtros.
 
 ## Forma de trabajar
 - Cambios pequeños, solo de la fase pedida.
-- Preguntar antes de añadir dependencias, cambiar estas reglas o hacer `git push`.
+- Preguntar antes de añadir dependencias o cambiar estas reglas.
+- **Ningún agente ejecuta `guardar.ps1` ni hace `git push` sin aprobación explícita del usuario.**
 - Nunca cambiar el valor esperado de un test solo para que pase: si no cuadra, explicar por qué.
 - Commits con formato Conventional Commits.
 
@@ -101,4 +118,4 @@ Pendiente:
 - Antes de guardar se revisa `git status`.
 - Nunca ejecutar SQL que borre o modifique datos.
 - Nunca mostrar claves ni datos de usuarios.
-- `git push` solo con aprobación del usuario.
+- **Ningún agente ejecuta `guardar.ps1` ni hace `git push` sin aprobación explícita del usuario.**
