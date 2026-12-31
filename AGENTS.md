@@ -134,7 +134,7 @@ Manda sobre cualquier plan de rediseño anterior si hay contradicción.
 | Codex | Revisar ramas y escribir planes (`PLAN_*.md`) | No edita código |
 | Cline | Segundo constructor: tareas de interfaz medianas y acotadas | Planifica antes de actuar; sin Supabase |
 | Kilo | Tareas pequeñas: textos, traducciones, ajustes CSS, un test | Sin motor, datos ni Supabase |
-| OpenCode | En pausa (error de conexión) | |
+| OpenCode | Activo, con el modelo Muse | |
 | Antigravity y DeepSeek Harness | En pausa (sin tokens) | |
 
 Fuera del editor: Claude (navegador) dirige y revisa lo subido a GitHub; ChatGPT acompaña y lo releva cuando se queda sin cupo; Gemini es suplente.

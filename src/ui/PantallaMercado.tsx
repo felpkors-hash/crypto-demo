@@ -108,33 +108,12 @@ export function PantallaMercado() {
         ))}
       </section>
 
-      <section className="markets-tools" aria-label={t('Filtros de mercados')}>
-        <div className="mercados-sectores" role="group" aria-label={t('Sectores')}>
-          <button
-            type="button"
-            className={`mercados-sector__boton ${sectorSeleccionado === null ? 'mercados-sector__boton--activo' : ''}`}
-            aria-pressed={sectorSeleccionado === null}
-            onClick={() => setSectorSeleccionado(null)}
-          >
-            {t('Todos los mercados')}
-          </button>
-          {sectores.map((sector) => {
-            const activo = sectorSeleccionado === sector.clave
-            return (
-              <button
-                key={sector.clave}
-                type="button"
-                className={`mercados-sector__boton ${activo ? 'mercados-sector__boton--activo' : ''}`}
-                aria-pressed={activo}
-                onClick={() => setSectorSeleccionado(activo ? null : sector.clave)}
-              >
-                {sector.etiqueta}
-              </button>
-            )
-          })}
-        </div>
-
-        <div className="markets-tools__row">
+      <section className="markets-table-section" aria-label={t('Precios de activos')}>
+        <div className="markets-table-heading">
+          <div className="markets-table-heading__titulo">
+            <h2>{t('Todos los mercados')}</h2>
+            <span>{activosFiltrados.length} / {ACTIVOS.length}</span>
+          </div>
           <div
             className="mercados-movimiento"
             role="group"
@@ -160,6 +139,33 @@ export function PantallaMercado() {
               )
             })}
           </div>
+        </div>
+
+        <div className="markets-tools" aria-label={t('Filtros de mercados')}>
+          <div className="mercados-sectores" role="group" aria-label={t('Sectores')}>
+            <button
+              type="button"
+              className={`mercados-sector__boton ${sectorSeleccionado === null ? 'mercados-sector__boton--activo' : ''}`}
+              aria-pressed={sectorSeleccionado === null}
+              onClick={() => setSectorSeleccionado(null)}
+            >
+              {t('Todos los mercados')}
+            </button>
+            {sectores.map((sector) => {
+              const activo = sectorSeleccionado === sector.clave
+              return (
+                <button
+                  key={sector.clave}
+                  type="button"
+                  className={`mercados-sector__boton ${activo ? 'mercados-sector__boton--activo' : ''}`}
+                  aria-pressed={activo}
+                  onClick={() => setSectorSeleccionado(activo ? null : sector.clave)}
+                >
+                  {sector.etiqueta}
+                </button>
+              )
+            })}
+          </div>
 
           <div className="mercados-buscador">
             <label className="mercados-buscador__etiqueta" htmlFor="buscador-mercados">
@@ -175,13 +181,6 @@ export function PantallaMercado() {
               aria-label={t('Buscar activo')}
             />
           </div>
-        </div>
-      </section>
-
-      <section className="markets-table-section" aria-label={t('Precios de activos')}>
-        <div className="markets-table-heading">
-          <h2>{t('Todos los mercados')}</h2>
-          <span>{activosFiltrados.length} / {ACTIVOS.length}</span>
         </div>
         <div className="markets-list">
           <div className="markets-list__head">
