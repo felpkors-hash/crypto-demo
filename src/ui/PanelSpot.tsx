@@ -38,6 +38,7 @@ import {
 } from './mensajes'
 import { useIdioma } from './contextoIdioma'
 import { traducir, traducirMensaje } from '../i18n'
+import { ErrorCampo } from './ErrorFormulario'
 
 type Props = {
   simbolo?: SimboloActivo
@@ -272,8 +273,6 @@ export function PanelSpot({
       ? mensajeErrorCartera(previewCompra.error, unidadCompra, codigo)
       : errorCompra)
   const ocupado = guardando || cargandoCartera
-  const puedeConfirmarCompra =
-    !ocupado && bloqueo === null && previewCompra !== null && previewCompra.ok
   const textoCompraMostrado = compraMaxima
     ? valorCompra !== null
       ? formatearValorEntrada(valorCompra, unidadCompra, decimales)
@@ -303,8 +302,6 @@ export function PanelSpot({
     (previewVenta !== null && !previewVenta.ok
       ? mensajeErrorCartera(previewVenta.error, unidadVenta, codigo)
       : errorVenta)
-  const puedeConfirmarVenta =
-    !ocupado && bloqueo === null && previewVenta !== null && previewVenta.ok
   const textoVentaMostrado =
     venderTodo && activoBtc
       ? unidadVenta !== 'USDT'
@@ -410,7 +407,7 @@ export function PanelSpot({
   async function confirmarCompra(evento: FormEvent<HTMLFormElement>): Promise<void> {
     evento.preventDefault()
 
-    if (!puedeConfirmarCompra) {
+    if (ocupado) {
       return
     }
 
@@ -425,6 +422,7 @@ export function PanelSpot({
     const precio = spot.precio
 
     if (precio === null) {
+      setErrorCompra(textoBloqueo('sin-precio', 'spot'))
       return
     }
 
@@ -433,6 +431,12 @@ export function PanelSpot({
       : analizarEntrada(montoCompra).valor
 
     if (valor === null || valor <= 0) {
+      setErrorCompra(
+        cartera.saldo <= 0 || (compraMaxima && valorMaximoCompra <= 0)
+          ? t('No hay saldo disponible para comprar.')
+          : mensajeErrorCompra ??
+              t('Introduce un monto en USDT para ver la vista previa.'),
+      )
       return
     }
 
@@ -452,17 +456,22 @@ export function PanelSpot({
       return
     }
 
-    const resultado = await comprar(
-      previewActual.valor.monto,
-      precio,
-      timestamp,
-      simbolo,
-    )
-
-    if (!resultado.ok) {
-      setErrorCompra(
-        mensajeErrorCartera(resultado.error, unidadCompra, codigo),
+    try {
+      const resultado = await comprar(
+        previewActual.valor.monto,
+        precio,
+        timestamp,
+        simbolo,
       )
+
+      if (!resultado.ok) {
+        setErrorCompra(
+          mensajeErrorCartera(resultado.error, unidadCompra, codigo),
+        )
+        return
+      }
+    } catch {
+      setErrorCompra(t('No se pudo completar la simulación. Inténtalo de nuevo.'))
       return
     }
 
@@ -474,7 +483,7 @@ export function PanelSpot({
   async function confirmarVenta(evento: FormEvent<HTMLFormElement>): Promise<void> {
     evento.preventDefault()
 
-    if (!puedeConfirmarVenta) {
+    if (ocupado) {
       return
     }
 
@@ -489,6 +498,7 @@ export function PanelSpot({
     const precio = spot.precio
 
     if (precio === null) {
+      setErrorVenta(textoBloqueo('sin-precio', 'spot'))
       return
     }
 
@@ -511,6 +521,14 @@ export function PanelSpot({
           : null
 
     if (previewActual === null) {
+      setErrorVenta(
+        !activoBtc
+          ? t('No tienes {activo} para vender.', { activo: codigo })
+          : mensajeErrorVenta ??
+              t('Introduce una cantidad en {activo} para ver la vista previa.', {
+                activo: codigo,
+              }),
+      )
       return
     }
 
@@ -521,17 +539,22 @@ export function PanelSpot({
       return
     }
 
-    const resultado = await vender(
-      previewActual.valor.cantidad,
-      precio,
-      timestamp,
-      simbolo,
-    )
-
-    if (!resultado.ok) {
-      setErrorVenta(
-        mensajeErrorCartera(resultado.error, unidadVenta, codigo),
+    try {
+      const resultado = await vender(
+        previewActual.valor.cantidad,
+        precio,
+        timestamp,
+        simbolo,
       )
+
+      if (!resultado.ok) {
+        setErrorVenta(
+          mensajeErrorCartera(resultado.error, unidadVenta, codigo),
+        )
+        return
+      }
+    } catch {
+      setErrorVenta(t('No se pudo completar la simulación. Inténtalo de nuevo.'))
       return
     }
 
@@ -564,13 +587,14 @@ export function PanelSpot({
             </p>
           </header>
 
-          <form className="operacion__formulario" onSubmit={(evento) => void confirmarCompra(evento)}>
+          <form className="operacion__formulario" noValidate onSubmit={(evento) => void confirmarCompra(evento)}>
             <div className="operacion__campo">
               <div className="operacion__campo-cabecera">
                 <label htmlFor={`${idBase}-monto`}>
                   {unidadCompra === 'USDT'
                     ? t('Monto en USDT')
                     : t('Cantidad en {activo}', { activo: codigo })}
+                  {!compraMaxima && <span className="campo-obligatorio" aria-hidden="true"> *</span>}
                 </label>
                 <SelectorUnidad
                   etiqueta={t('Unidad para comprar')}
@@ -592,12 +616,14 @@ export function PanelSpot({
                     inputMode="decimal"
                     autoComplete="off"
                     spellCheck={false}
+                    required={!compraMaxima}
+                    aria-required={!compraMaxima}
                     placeholder={
                       unidadCompra === 'USDT' ? '0,00' : `0,${'0'.repeat(decimales)}`
                     }
                     value={textoCompraMostrado}
                     aria-invalid={mensajeErrorCompra !== null}
-                    aria-describedby={`${idBase}-monto-ayuda`}
+                    aria-describedby={`${idBase}-monto-ayuda ${idBase}-monto-error`}
                     onChange={(evento) => {
                       setMontoCompra(evento.target.value)
                       setCompraMaxima(false)
@@ -628,13 +654,13 @@ export function PanelSpot({
                   'Acepta coma o punto decimal: 0,01 o 0.01. Sin separadores de miles.',
                 )}
               </p>
+              <ErrorCampo
+                id={`${idBase}-monto-error`}
+                mensaje={mensajeErrorCompra === null
+                  ? null
+                  : traducirMensaje(mensajeErrorCompra, idioma)}
+              />
             </div>
-
-            {mensajeErrorCompra !== null && (
-              <p className="operacion__error" role="alert">
-                {traducirMensaje(mensajeErrorCompra, idioma)}
-              </p>
-            )}
 
             <div className="vista-previa" aria-live="polite">
               {previewCompra?.ok === true ? (
@@ -672,10 +698,15 @@ export function PanelSpot({
             <button
               type="submit"
               className="boton boton--primario"
-              disabled={!puedeConfirmarCompra}
+              disabled={ocupado}
             >
               {guardando ? t('Guardando…') : t('Confirmar compra')}
             </button>
+            {errorCompra !== null && (
+              <p className="formulario-error-general" role="alert" aria-live="assertive">
+                {traducirMensaje(errorCompra, idioma)}
+              </p>
+            )}
           </form>
         </section>
 
@@ -694,13 +725,14 @@ export function PanelSpot({
             </p>
           </header>
 
-          <form className="operacion__formulario" onSubmit={(evento) => void confirmarVenta(evento)}>
+          <form className="operacion__formulario" noValidate onSubmit={(evento) => void confirmarVenta(evento)}>
             <div className="operacion__campo">
               <div className="operacion__campo-cabecera">
                 <label htmlFor={`${idBase}-cantidad`}>
                   {unidadVenta !== 'USDT'
                     ? t('Cantidad en {activo}', { activo: codigo })
                     : t('Importe en USDT')}
+                  {!venderTodo && <span className="campo-obligatorio" aria-hidden="true"> *</span>}
                 </label>
                 <SelectorUnidad
                   etiqueta={t('Unidad para vender')}
@@ -722,12 +754,14 @@ export function PanelSpot({
                     inputMode="decimal"
                     autoComplete="off"
                     spellCheck={false}
+                    required={!venderTodo}
+                    aria-required={!venderTodo}
                     placeholder={
                       unidadVenta !== 'USDT' ? `0,${'0'.repeat(decimales)}` : '0,00'
                     }
                     value={textoVentaMostrado}
                     aria-invalid={mensajeErrorVenta !== null}
-                    aria-describedby={`${idBase}-cantidad-ayuda`}
+                    aria-describedby={`${idBase}-cantidad-ayuda ${idBase}-cantidad-error`}
                     onChange={(evento) => {
                       setCantidadVenta(evento.target.value)
                       setVenderTodo(false)
@@ -758,13 +792,13 @@ export function PanelSpot({
                   'Acepta coma o punto decimal: 0,01 o 0.01. Sin separadores de miles.',
                 )}
               </p>
+              <ErrorCampo
+                id={`${idBase}-cantidad-error`}
+                mensaje={mensajeErrorVenta === null
+                  ? null
+                  : traducirMensaje(mensajeErrorVenta, idioma)}
+              />
             </div>
-
-            {mensajeErrorVenta !== null && (
-              <p className="operacion__error" role="alert">
-                {traducirMensaje(mensajeErrorVenta, idioma)}
-              </p>
-            )}
 
             <div className="vista-previa" aria-live="polite">
               {previewVenta?.ok === true ? (
@@ -817,10 +851,15 @@ export function PanelSpot({
             <button
               type="submit"
               className="boton boton--primario"
-              disabled={!puedeConfirmarVenta}
+              disabled={ocupado}
             >
               {guardando ? t('Guardando…') : t('Confirmar venta')}
             </button>
+            {errorVenta !== null && (
+              <p className="formulario-error-general" role="alert" aria-live="assertive">
+                {traducirMensaje(errorVenta, idioma)}
+              </p>
+            )}
           </form>
         </section>
       </div>

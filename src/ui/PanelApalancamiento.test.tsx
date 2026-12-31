@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import { fireEvent, render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import {
   CONFIG_POR_DEFECTO,
@@ -95,6 +96,34 @@ function renderizar(
 }
 
 describe('PanelApalancamiento', () => {
+  it('muestra el margen obligatorio junto al campo y bajo el formulario al enviar vacío', () => {
+    const ahora = Date.now()
+    const mark = { ...MARK_FRESCO, actualizadoEn: ahora }
+    const { container } = render(
+      <PanelApalancamiento
+        estado={crearEstadoCarteraInicial()}
+        mark={mark}
+        ahora={ahora}
+        {...SIN_ACCIONES}
+      />,
+    )
+    const form = container.querySelector('form')
+    if (form === null) throw new Error('No se encontró el formulario')
+    fireEvent.submit(form)
+
+    const margen = container.querySelector<HTMLInputElement>(
+      'input[aria-describedby$="-margen-error"]',
+    )
+    expect(margen?.getAttribute('required')).not.toBeNull()
+    expect(margen?.getAttribute('aria-invalid')).toBe('true')
+    expect(container.querySelector('[aria-live="assertive"]')?.textContent).toContain(
+      'Este campo es obligatorio.',
+    )
+    expect(container.querySelector('.formulario-error')?.textContent).toContain(
+      'Este campo es obligatorio.',
+    )
+  })
+
   it('muestra el formulario Long/Short, el aviso de riesgo y los estados vacíos', () => {
     const html = renderizar(crearEstadoCarteraInicial())
 
@@ -110,7 +139,7 @@ describe('PanelApalancamiento', () => {
     expect(html).toContain('Aún no hay simulaciones apalancadas.')
     expect(html).toContain('Mark price actual:')
     expect(html).toContain('50.000,00 USDT')
-    expect(html).toMatch(
+    expect(html).not.toMatch(
       /<button[^>]*disabled=""[^>]*>Confirmar simulación<\/button>/,
     )
   })

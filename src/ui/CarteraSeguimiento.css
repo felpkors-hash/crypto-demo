@@ -97,6 +97,7 @@
 }
 
 .seguimiento-form label,
+.seguimiento-form__campo,
 .escenario-costos label,
 .seguimiento-summary label {
   display: flex;
@@ -105,6 +106,13 @@
   color: var(--texto-suave);
   font-size: 0.74rem;
   font-weight: 600;
+}
+
+.seguimiento-form__campo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .seguimiento-form input,

@@ -18,6 +18,7 @@ import {
 } from './formato'
 import { claseValor, claveErrorSeguimiento } from './mensajes'
 import { useIdioma } from './contextoIdioma'
+import { ErrorCampo } from './ErrorFormulario'
 import './CarteraSeguimiento.css'
 
 type Props = {
@@ -41,6 +42,8 @@ export function PanelCarteraSeguimiento({
   const [costoPromedio, setCostoPromedio] = useState('')
   const [activoEditando, setActivoEditando] = useState<string | null>(null)
   const [errorFormulario, setErrorFormulario] = useState<'cantidad' | 'costo' | null>(null)
+  const [errorEnvio, setErrorEnvio] = useState<string | null>(null)
+  const [errorNombre, setErrorNombre] = useState<string | null>(null)
   const portafolio =
     seguimiento.datos.portafolios.find(
       (item) => item.id === carteraSeleccionada,
@@ -61,16 +64,34 @@ export function PanelCarteraSeguimiento({
 
   async function crearPortafolio(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
-    const resultado = await seguimiento.crearPortafolio(nombreCartera)
-    if (resultado.ok) {
-      setCarteraSeleccionada(resultado.valor.id)
-      setNombreCartera('')
+    setErrorNombre(null)
+    setErrorEnvio(null)
+    if (!nombreCartera.trim()) {
+      setErrorNombre(t('Este campo es obligatorio.'))
+      setErrorEnvio(t('Revisa los campos marcados e inténtalo de nuevo.'))
+      return
+    }
+    try {
+      const resultado = await seguimiento.crearPortafolio(nombreCartera)
+      if (resultado.ok) {
+        setCarteraSeleccionada(resultado.valor.id)
+        setNombreCartera('')
+      } else {
+        const clave = claveErrorSeguimiento(resultado.error)
+        setErrorEnvio(clave === null ? t('No se pudieron sincronizar los datos de seguimiento.') : t(clave))
+      }
+    } catch {
+      setErrorEnvio(t('No se pudieron sincronizar los datos de seguimiento.'))
     }
   }
 
   async function guardarActivo(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
-    if (!portafolio) return
+    setErrorEnvio(null)
+    if (!portafolio) {
+      setErrorEnvio(t('Crea una cartera antes de añadir activos.'))
+      return
+    }
     const cantidadParseada = parsearNumeroDecimal(cantidad)
     const costoParseado =
       costoPromedio.trim() === '' ? null : parsearNumeroDecimal(costoPromedio)
@@ -84,22 +105,30 @@ export function PanelCarteraSeguimiento({
           ? 'cantidad'
           : 'costo',
       )
+      setErrorEnvio(t('Revisa los campos marcados e inténtalo de nuevo.'))
       return
     }
 
     setErrorFormulario(null)
-    const resultado = await seguimiento.guardarActivo({
-      portafolioId: portafolio.id,
-      simbolo,
-      cantidadDeclarada: cantidadParseada.valor,
-      costoPromedioDeclarado:
-        costoParseado === null ? null : costoParseado.valor,
-      monedaCosto: costoParseado === null ? null : portafolio.monedaBase,
-    })
-    if (resultado.ok) {
-      setCantidad('')
-      setCostoPromedio('')
-      setActivoEditando(null)
+    try {
+      const resultado = await seguimiento.guardarActivo({
+        portafolioId: portafolio.id,
+        simbolo,
+        cantidadDeclarada: cantidadParseada.valor,
+        costoPromedioDeclarado:
+          costoParseado === null ? null : costoParseado.valor,
+        monedaCosto: costoParseado === null ? null : portafolio.monedaBase,
+      })
+      if (resultado.ok) {
+        setCantidad('')
+        setCostoPromedio('')
+        setActivoEditando(null)
+      } else {
+        const clave = claveErrorSeguimiento(resultado.error)
+        setErrorEnvio(clave === null ? t('No se pudieron sincronizar los datos de seguimiento.') : t(clave))
+      }
+    } catch {
+      setErrorEnvio(t('No se pudieron sincronizar los datos de seguimiento.'))
     }
   }
 
@@ -149,19 +178,31 @@ export function PanelCarteraSeguimiento({
           </button>
         </div>
       ) : portafolio === undefined ? (
-        <form className="seguimiento-form seguimiento-form--crear" onSubmit={(evento) => void crearPortafolio(evento)}>
-          <label>
-            {t('Nombre de la cartera')}
-            <input
-              value={nombreCartera}
-              maxLength={80}
-              onChange={(evento) => setNombreCartera(evento.currentTarget.value)}
-              placeholder={t('Ejemplo: cartera de seguimiento')}
-            />
-          </label>
-          <button className="boton boton--primario" disabled={seguimiento.guardando || nombreCartera.trim() === ''}>
+        <form className="seguimiento-form seguimiento-form--crear" noValidate onSubmit={(evento) => void crearPortafolio(evento)}>
+          <div className="seguimiento-form__campo">
+            <label>
+              {t('Nombre de la cartera')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+              <input
+                value={nombreCartera}
+                maxLength={80}
+                required
+                aria-required="true"
+                aria-invalid={errorNombre !== null}
+                aria-describedby="seguimiento-nombre-error"
+                onChange={(evento) => {
+                  setNombreCartera(evento.currentTarget.value)
+                  setErrorNombre(null)
+                  setErrorEnvio(null)
+                }}
+                placeholder={t('Ejemplo: cartera de seguimiento')}
+              />
+            </label>
+            <ErrorCampo id="seguimiento-nombre-error" mensaje={errorNombre} />
+          </div>
+          <button className="boton boton--primario" disabled={seguimiento.guardando}>
             {seguimiento.guardando ? t('Guardando…') : t('Crear cartera de seguimiento')}
           </button>
+          {errorEnvio !== null && <p className="formulario-error-general" role="alert" aria-live="assertive">{errorEnvio}</p>}
         </form>
       ) : (
         <>
@@ -200,17 +241,19 @@ export function PanelCarteraSeguimiento({
             )}
           </div>
 
-          <form className="seguimiento-form" onSubmit={(evento) => void guardarActivo(evento)}>
+          <form className="seguimiento-form" noValidate onSubmit={(evento) => void guardarActivo(evento)}>
             <div className="seguimiento-form__heading">
               <h3>{t(activoEditando === null ? 'Añadir activo declarado' : 'Editar activo declarado')}</h3>
               <p>{t('Los cambios se guardan como información declarada por el usuario.')}</p>
             </div>
             <label>
-              {t('Activo')}
+              {t('Activo')} <span className="campo-obligatorio" aria-hidden="true">*</span>
               <select
                 value={simbolo}
                 onChange={(evento) => setSimbolo(evento.currentTarget.value as typeof simbolo)}
                 disabled={activoEditando !== null}
+                required
+                aria-required="true"
               >
                 {ACTIVOS.map((activo) => (
                   <option key={activo.simbolo} value={activo.simbolo}>{activo.codigo} · {activo.par}</option>
@@ -222,30 +265,50 @@ export function PanelCarteraSeguimiento({
                 {t('Este activo ya está en la cartera; al guardar se actualizarán sus datos declarados.')}
               </p>
             )}
-            <label>
-              {t('Cantidad declarada')}
-              <input
-                inputMode="decimal"
-                value={cantidad}
-                onChange={(evento) => {
-                  setCantidad(evento.currentTarget.value)
-                  setErrorFormulario(null)
-                }}
-                placeholder="0,00"
+            <div className="seguimiento-form__campo">
+              <label>
+                {t('Cantidad declarada')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+                <input
+                  inputMode="decimal"
+                  required
+                  aria-required="true"
+                  aria-invalid={errorFormulario === 'cantidad'}
+                  aria-describedby="seguimiento-cantidad-error"
+                  value={cantidad}
+                  onChange={(evento) => {
+                    setCantidad(evento.currentTarget.value)
+                    setErrorFormulario(null)
+                    setErrorEnvio(null)
+                  }}
+                  placeholder="0,00"
+                />
+              </label>
+              <ErrorCampo
+                id="seguimiento-cantidad-error"
+                mensaje={errorFormulario === 'cantidad' ? t('La cantidad debe ser mayor que cero y tener hasta 12 decimales.') : null}
               />
-            </label>
-            <label>
-              {t('Costo promedio declarado (opcional)')}
-              <input
-                inputMode="decimal"
-                value={costoPromedio}
-                onChange={(evento) => {
-                  setCostoPromedio(evento.currentTarget.value)
-                  setErrorFormulario(null)
-                }}
-                placeholder={`0,00 ${portafolio.monedaBase}`}
+            </div>
+            <div className="seguimiento-form__campo">
+              <label>
+                {t('Costo promedio declarado (opcional)')}
+                <input
+                  inputMode="decimal"
+                  aria-invalid={errorFormulario === 'costo'}
+                  aria-describedby="seguimiento-costo-error"
+                  value={costoPromedio}
+                  onChange={(evento) => {
+                    setCostoPromedio(evento.currentTarget.value)
+                    setErrorFormulario(null)
+                    setErrorEnvio(null)
+                  }}
+                  placeholder={`0,00 ${portafolio.monedaBase}`}
+                />
+              </label>
+              <ErrorCampo
+                id="seguimiento-costo-error"
+                mensaje={errorFormulario === 'costo' ? t('El costo declarado debe ser cero o mayor y tener hasta 12 decimales.') : null}
               />
-            </label>
+            </div>
             <div className="seguimiento-form__actions">
               <button className="boton boton--primario" disabled={seguimiento.guardando}>
                 {seguimiento.guardando ? t('Guardando…') : t('Guardar activo declarado')}
@@ -265,12 +328,11 @@ export function PanelCarteraSeguimiento({
               )}
             </div>
             {errorFormulario !== null && (
-              <p className="seguimiento-error seguimiento-form__heading" role="alert">
-                {errorFormulario === 'cantidad'
-                  ? t('La cantidad debe ser mayor que cero y tener hasta 12 decimales.')
-                  : t('El costo declarado debe ser cero o mayor y tener hasta 12 decimales.')}
+              <p className="formulario-error-general" role="alert" aria-live="assertive">
+                {t('Revisa los campos marcados e inténtalo de nuevo.')}
               </p>
             )}
+            {errorEnvio !== null && <p className="formulario-error-general" role="alert" aria-live="assertive">{errorEnvio}</p>}
           </form>
 
           {portafolio.activos.length === 0 ? (

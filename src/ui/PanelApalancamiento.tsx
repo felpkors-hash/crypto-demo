@@ -36,6 +36,7 @@ import {
 } from './mensajes'
 import { traducirMensaje } from '../i18n'
 import { useIdioma } from './contextoIdioma'
+import { ErrorCampo } from './ErrorFormulario'
 
 type Props = {
   simbolo?: SimboloActivo
@@ -354,6 +355,7 @@ export function PanelApalancamiento({
     inicial?.apalancamiento ?? '10',
   )
   const [errorApertura, setErrorApertura] = useState<string | null>(null)
+  const [campoErrorApertura, setCampoErrorApertura] = useState<'margen' | 'apalancamiento' | null>(null)
   const [aviso, setAviso] = useState<Aviso | null>(null)
 
   const bloqueo = obtenerBloqueoOperacion(mark, ahora)
@@ -397,18 +399,21 @@ export function PanelApalancamiento({
       ? mensajeErrorApalancado(preview.error)
       : null
 
-  const mensajeError =
+  const errorMargenCampo =
     errorFormatoMargen ??
+    (preview !== null &&
+    !preview.ok &&
+    (preview.error === 'SALDO_INSUFICIENTE' ||
+      preview.error === 'MARGEN_INVALIDO')
+      ? errorPreview
+      : null) ??
+    (campoErrorApertura === 'margen' ? errorApertura : null)
+  const errorApalancamientoCampo =
     errorFormatoApalancamiento ??
-    errorPreview ??
-    errorApertura
-
-  const puedeConfirmar =
-    puedeOperarMark &&
-    preview !== null &&
-    preview.ok &&
-    errorFormatoMargen === null &&
-    errorFormatoApalancamiento === null
+    (preview !== null && !preview.ok && preview.error === 'LEVERAGE_INVALIDO'
+      ? errorPreview
+      : null) ??
+    (campoErrorApertura === 'apalancamiento' ? errorApertura : null)
 
   const textoVacioPreview =
     mark.precio === null
@@ -424,7 +429,7 @@ export function PanelApalancamiento({
   ): Promise<void> {
     evento.preventDefault()
 
-    if (!puedeConfirmar) {
+    if (ocupado) {
       return
     }
 
@@ -433,6 +438,7 @@ export function PanelApalancamiento({
 
     if (bloqueoActual !== null) {
       setErrorApertura(textoBloqueo(bloqueoActual, 'mark'))
+      setCampoErrorApertura(null)
       return
     }
 
@@ -440,6 +446,7 @@ export function PanelApalancamiento({
 
     if (precio === null) {
       setErrorApertura(textoBloqueo('sin-precio', 'mark'))
+      setCampoErrorApertura(null)
       return
     }
 
@@ -447,7 +454,13 @@ export function PanelApalancamiento({
     const apalancamientoActual = parsearNumeroDecimal(apalancamientoTexto)
 
     if (!margenActual.ok || !apalancamientoActual.ok) {
-      setErrorApertura(t('Revisa el margen y el apalancamiento.'))
+      const campo = !margenActual.ok ? 'margen' : 'apalancamiento'
+      setCampoErrorApertura(campo)
+      setErrorApertura(
+        campo === 'margen'
+          ? errorFormatoMargen ?? t('Este campo es obligatorio.')
+          : errorFormatoApalancamiento ?? t('Este campo es obligatorio.'),
+      )
       return
     }
 
@@ -461,25 +474,38 @@ export function PanelApalancamiento({
 
     if (!previewActual.ok) {
       setErrorApertura(mensajeErrorApalancado(previewActual.error))
+      setCampoErrorApertura(
+        previewActual.error === 'LEVERAGE_INVALIDO' ? 'apalancamiento' : 'margen',
+      )
       return
     }
 
-    const resultado = await abrir({
-      lado,
-      simbolo,
-      margin: margenActual.valor,
-      leverage: apalancamientoActual.valor,
-      precio,
-      timestamp,
-    })
+    try {
+      const resultado = await abrir({
+        lado,
+        simbolo,
+        margin: margenActual.valor,
+        leverage: apalancamientoActual.valor,
+        precio,
+        timestamp,
+      })
 
-    if (!resultado.ok) {
-      setErrorApertura(mensajeErrorApalancado(resultado.error))
+      if (!resultado.ok) {
+        setErrorApertura(mensajeErrorApalancado(resultado.error))
+        setCampoErrorApertura(
+          resultado.error === 'LEVERAGE_INVALIDO' ? 'apalancamiento' : 'margen',
+        )
+        return
+      }
+    } catch {
+      setErrorApertura(t('No se pudo completar la simulación. Inténtalo de nuevo.'))
+      setCampoErrorApertura(null)
       return
     }
 
     setMargenTexto('')
     setErrorApertura(null)
+    setCampoErrorApertura(null)
     setAviso(null)
   }
 
@@ -575,6 +601,14 @@ export function PanelApalancamiento({
           {traducirMensaje(textoBloqueo(bloqueo, 'mark'), idioma)}
         </p>
       )}
+      {errorApertura !== null &&
+        campoErrorApertura === null &&
+        bloqueo !== null && (
+        <ErrorCampo
+          id={`${idBase}-mark-error`}
+          mensaje={traducirMensaje(errorApertura, idioma)}
+        />
+      )}
 
       {aviso !== null && (
         <div
@@ -608,7 +642,7 @@ export function PanelApalancamiento({
           </p>
         </header>
 
-        <form className="operacion__formulario" onSubmit={(evento) => void confirmarApertura(evento)}>
+        <form className="operacion__formulario" noValidate onSubmit={(evento) => void confirmarApertura(evento)}>
           <div className="operacion__campo">
             <span className="operacion__etiqueta">
               {t('Lado de la posición')}
@@ -639,7 +673,9 @@ export function PanelApalancamiento({
 
           <div className="apalancamiento__campos">
             <div className="operacion__campo">
-              <label htmlFor={`${idBase}-margen`}>{t('Margen en USDT')}</label>
+              <label htmlFor={`${idBase}-margen`}>
+                {t('Margen en USDT')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+              </label>
               <div
                 className="operacion__control"
                 data-invalido={
@@ -654,14 +690,16 @@ export function PanelApalancamiento({
                   inputMode="decimal"
                   autoComplete="off"
                   spellCheck={false}
+                  required
+                  aria-required="true"
                   placeholder="0,00"
                   value={margenTexto}
-                  aria-invalid={
-                    errorFormatoMargen !== null || errorPreview !== null
-                  }
+                  aria-invalid={errorMargenCampo !== null}
+                  aria-describedby={`${idBase}-margen-error`}
                   onChange={(evento) => {
                     setMargenTexto(evento.target.value)
                     setErrorApertura(null)
+                    setCampoErrorApertura(null)
                   }}
                 />
                 <span className="operacion__sufijo">USDT</span>
@@ -671,11 +709,17 @@ export function PanelApalancamiento({
                   'Margen aislado que se descuenta del saldo junto con la comisión de apertura. Acepta coma o punto decimal.',
                 )}
               </p>
+              <ErrorCampo
+                id={`${idBase}-margen-error`}
+                mensaje={errorMargenCampo === null
+                  ? null
+                  : traducirMensaje(errorMargenCampo, idioma)}
+              />
             </div>
 
             <div className="operacion__campo">
               <label htmlFor={`${idBase}-apalancamiento`}>
-                {t('Apalancamiento (1x a 100x)')}
+                {t('Apalancamiento (1x a 100x)')} <span className="campo-obligatorio" aria-hidden="true">*</span>
               </label>
               <div
                 className="operacion__control"
@@ -691,15 +735,16 @@ export function PanelApalancamiento({
                   inputMode="decimal"
                   autoComplete="off"
                   spellCheck={false}
+                  required
+                  aria-required="true"
                   placeholder="10"
                   value={apalancamientoTexto}
-                  aria-invalid={
-                    errorFormatoApalancamiento !== null ||
-                    errorPreview !== null
-                  }
+                  aria-invalid={errorApalancamientoCampo !== null}
+                  aria-describedby={`${idBase}-apalancamiento-error`}
                   onChange={(evento) => {
                     setApalancamientoTexto(evento.target.value)
                     setErrorApertura(null)
+                    setCampoErrorApertura(null)
                   }}
                 />
                 <span className="operacion__sufijo">x</span>
@@ -707,6 +752,12 @@ export function PanelApalancamiento({
               <p className="operacion__ayuda">
                 {t('Multiplica el tamaño de la posición y el riesgo del margen.')}
               </p>
+              <ErrorCampo
+                id={`${idBase}-apalancamiento-error`}
+                mensaje={errorApalancamientoCampo === null
+                  ? null
+                  : traducirMensaje(errorApalancamientoCampo, idioma)}
+              />
             </div>
           </div>
 
@@ -716,12 +767,6 @@ export function PanelApalancamiento({
               'Con apalancamiento puedes perder todo el margen aislado y la comisión de apertura si el mark price alcanza el precio de liquidación. La liquidación es automática y nunca perderás más que ese margen y esa comisión.',
             )}
           </p>
-
-          {mensajeError !== null && (
-            <p className="operacion__error" role="alert">
-              {traducirMensaje(mensajeError, idioma)}
-            </p>
-          )}
 
           <div className="vista-previa" aria-live="polite">
             {preview?.ok === true ? (
@@ -791,10 +836,15 @@ export function PanelApalancamiento({
           <button
             type="submit"
             className="boton boton--primario"
-            disabled={!puedeConfirmar}
+            disabled={ocupado}
           >
             {guardando ? t('Guardando…') : t('Confirmar apertura')}
           </button>
+          {errorApertura !== null && (
+            <p className="formulario-error-general" role="alert" aria-live="assertive">
+              {traducirMensaje(errorApertura, idioma)}
+            </p>
+          )}
         </form>
       </section>
 

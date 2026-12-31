@@ -1936,3 +1936,25 @@
   .all-history li { grid-template-columns: 18px 1fr; }
   .all-history time { grid-column: 2; }
 }
+.formulario-error {
+  display: block;
+  color: #fca5a5;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.formulario-error[hidden] {
+  display: none;
+}
+
+.formulario-error-general {
+  margin: 0;
+  color: #fca5a5;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.campo-obligatorio {
+  color: #fca5a5;
+}

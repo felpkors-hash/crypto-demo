@@ -1,4 +1,5 @@
 import type { User } from '@supabase/supabase-js'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { comprarActivo } from '../engine'
@@ -108,6 +109,41 @@ describe('UI de acceso y sincronización', () => {
 
     expect(html).toContain('Iniciar sesión')
     expect(html).not.toContain('sincronizar tu cartera')
+  })
+
+  it('marca los campos requeridos y muestra errores accesibles al enviar el acceso vacío', () => {
+    render(
+      <Proveedores auth={crearAuth({ configurado: true })}>
+        <PanelAcceso />
+      </Proveedores>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+    const form = document.body.querySelector('form.auth-form')
+    if (form === null) throw new Error('No se encontró el formulario de acceso')
+    fireEvent.submit(form)
+
+    const correo = screen.getByLabelText(/Correo electrónico/)
+    expect(correo.getAttribute('required')).not.toBeNull()
+    expect(correo.getAttribute('aria-invalid')).toBe('true')
+    const erroresCampos = Array.from(
+      document.body.querySelectorAll('.auth-form .formulario-error'),
+    ).filter((elemento) => elemento.textContent === 'Este campo es obligatorio.')
+    expect(erroresCampos).toHaveLength(2)
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Revisa los campos marcados e inténtalo de nuevo.',
+    )
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Registrarse' }))
+    fireEvent.submit(form)
+    const camposRegistro = Array.from(
+      document.body.querySelectorAll('.auth-form input[required]'),
+    )
+    expect(camposRegistro).toHaveLength(8)
+    expect(
+      camposRegistro.every((campo) => campo.getAttribute('aria-invalid') === 'true'),
+    ).toBe(true)
+    expect(document.body.querySelectorAll('.auth-form .formulario-error')).toHaveLength(8)
   })
 
   it('muestra el correo y el botón de cerrar sesión cuando el usuario está conectado', () => {

@@ -1,5 +1,6 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { fireEvent, render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { traducir } from '../i18n'
 import type { EstadoAuth } from '../data/useAuth'
@@ -106,5 +107,80 @@ describe('integración visual de seguimiento y proyección', () => {
     )
     expect(html).toContain('Carteira de acompanhamento')
     expect(html).toContain('Entre para salvar e carregar sua carteira de acompanhamento.')
+  })
+
+  it('marca el nombre de la cartera y anuncia el error al intentar crearla vacía', () => {
+    const { container } = render(
+      createElement(
+        ContextoIdioma.Provider,
+        {
+          value: {
+            idioma: 'es',
+            cambiarIdioma: () => undefined,
+            t: (clave, parametros) => traducir(clave, 'es', parametros),
+          },
+        },
+        createElement(PanelCarteraSeguimiento, {
+          auth: {
+            ...auth,
+            usuario: { id: 'user-1', email: 'ana@ejemplo.com' } as NonNullable<
+              EstadoAuth['usuario']
+            >,
+          },
+          spot: precios,
+          ahora: 100_000,
+          seguimiento,
+        }),
+      ),
+    )
+
+    const form = container.querySelector('form')
+    if (form === null) throw new Error('No se encontró el formulario de cartera')
+    fireEvent.submit(form)
+
+    const nombre = container.querySelector<HTMLInputElement>(
+      'input[aria-describedby="seguimiento-nombre-error"]',
+    )
+    expect(nombre?.getAttribute('required')).not.toBeNull()
+    expect(nombre?.getAttribute('aria-invalid')).toBe('true')
+    expect(container.querySelector('.formulario-error')?.textContent).toBe(
+      'Este campo es obligatorio.',
+    )
+    expect(container.querySelector('[aria-live="assertive"]')?.textContent).toContain(
+      'Revisa los campos marcados e inténtalo de nuevo.',
+    )
+  })
+
+  it('expone el precio ausente y la falta de sesión en escenarios sin nombres técnicos', () => {
+    const preciosAusentes = Object.fromEntries(
+      Object.keys(precios).map((simbolo) => [
+        simbolo,
+        { ...precios[simbolo as keyof PreciosPorActivo], precio: null, actualizadoEn: null },
+      ]),
+    ) as PreciosPorActivo
+    const html = renderToStaticMarkup(
+      createElement(
+        ContextoIdioma.Provider,
+        {
+          value: {
+            idioma: 'es',
+            cambiarIdioma: () => undefined,
+            t: (clave, parametros) => traducir(clave, 'es', parametros),
+          },
+        },
+        createElement(PanelEscenariosCfd, {
+          auth,
+          spot: preciosAusentes,
+          ahora: 100_000,
+          seguimiento,
+        }),
+      ),
+    )
+
+    expect(html).toContain('Puedes preparar una proyección aquí; inicia sesión')
+    expect(html).toContain('Precio de referencia de Binance Spot no disponible')
+    expect(html).toContain('>Guardar</button>')
+    expect(html).not.toContain('Guardar escenario hipotético')
+    expect(html).not.toContain('Supabase')
   })
 })

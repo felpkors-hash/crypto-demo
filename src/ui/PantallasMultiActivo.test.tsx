@@ -199,7 +199,7 @@ describe('pantallas multi-activo', () => {
     expect(html).toContain('Cantidad en ETH')
     expect(html).toContain('Spot')
     expect(html).toContain('Apalancamiento')
-    expect(html).toContain('Modo local de desarrollo')
+    expect(html).toContain('Modo local: las simulaciones se guardan solo en este navegador.')
     expect(html).toContain('href="/operar/btcusdt"')
   })
 

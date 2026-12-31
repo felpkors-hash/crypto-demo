@@ -205,7 +205,7 @@ describe('Operar y Cartera', () => {
       </ConContextos>,
     )
 
-    expect(local).toContain('Modo local de desarrollo')
+    expect(local).toContain('Modo local: esta cartera se guarda solo en este navegador.')
     expect(local).toContain('Cartera')
     expect(local).toContain('Resumen')
     expect(local).toContain('Seguimiento')

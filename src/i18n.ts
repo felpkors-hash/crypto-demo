@@ -29,7 +29,7 @@ const ES = {
     'Las cotizaciones vienen del mercado; el saldo, las posiciones y los resultados generados por la simulación son hipotéticos. La cartera de seguimiento muestra datos guardados en la app y no verifica titularidad. No se conectan cuentas ni se envían órdenes a exchanges.',
   'Qué datos se guardan': 'Qué datos se guardan',
   'La cartera de simulación incluye saldo ficticio, activos Spot, posiciones simuladas e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y la fecha de nacimiento que declaras. La preferencia de idioma se guarda en el navegador.':
-    'La cartera de simulación incluye saldo ficticio, activos Spot, posiciones simuladas e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y la fecha de nacimiento que declaras. La preferencia de idioma se guarda en el navegador.',
+    'La cartera de simulación incluye saldo ficticio, activos Spot, posiciones simuladas e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con tu cuenta. El perfil incluye nombre, apellido, contacto y la fecha de nacimiento que declaras. La preferencia de idioma se guarda en el navegador.',
   'Navegación principal': 'Navegación principal',
   'Navegación móvil': 'Navegación móvil',
   'Cargando pantalla…': 'Cargando pantalla…',
@@ -193,6 +193,7 @@ const ES = {
   'No registrada': 'No registrada',
   'Perfil guardado.': 'Perfil guardado.',
   'Guardar perfil': 'Guardar perfil',
+  Guardar: 'Guardar',
   'Cargando…': 'Cargando…',
   'No se pudo cargar el perfil.': 'No se pudo cargar el perfil.',
   'No se pudo guardar el perfil.': 'No se pudo guardar el perfil.',
@@ -206,7 +207,15 @@ const ES = {
     'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.',
   'No se pudo completar la operación de sesión.':
     'No se pudo completar la operación de sesión.',
-  'Supabase no está configurado.': 'Supabase no está configurado.',
+  'Introduce un valor válido.': 'Introduce un valor válido.',
+  'Este campo es obligatorio.': 'Este campo es obligatorio.',
+  'Introduce un correo electrónico válido.':
+    'Introduce un correo electrónico válido.',
+  'Revisa los campos marcados e inténtalo de nuevo.':
+    'Revisa los campos marcados e inténtalo de nuevo.',
+  'No se pudo completar la simulación. Inténtalo de nuevo.':
+    'No se pudo completar la simulación. Inténtalo de nuevo.',
+  'Supabase no está configurado.': 'El servicio de cuenta no está disponible.',
   'La contraseña debe tener al menos 8 caracteres.':
     'La contraseña debe tener al menos 8 caracteres.',
   'Las contraseñas no coinciden.': 'Las contraseñas no coinciden.',
@@ -432,17 +441,17 @@ const ES = {
   'Inicia sesión para guardar y cargar tu cartera de seguimiento.':
     'Inicia sesión para guardar y cargar tu cartera de seguimiento.',
   'Configura Supabase e inicia sesión para sincronizar datos de seguimiento.':
-    'Configura Supabase e inicia sesión para sincronizar datos de seguimiento.',
+    'El guardado en línea no está disponible en este momento. Puedes consultar los precios; inicia sesión cuando el servicio esté disponible para sincronizar el seguimiento.',
   'Inicia sesión para guardar datos de seguimiento.':
     'Inicia sesión para guardar datos de seguimiento.',
   'No tienes permiso para acceder a estos datos.':
     'No tienes permiso para acceder a estos datos.',
   'Las tablas de seguimiento aún no están disponibles en Supabase.':
-    'Las tablas de seguimiento aún no están disponibles en Supabase.',
+    'El guardado del seguimiento aún no está disponible. Inténtalo más tarde.',
   'Los datos recibidos no tienen un formato válido.':
     'Los datos recibidos no tienen un formato válido.',
   'No se pudo conectar con Supabase. Inténtalo de nuevo.':
-    'No se pudo conectar con Supabase. Inténtalo de nuevo.',
+    'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.',
   'No se pudieron sincronizar los datos de seguimiento.':
     'No se pudieron sincronizar los datos de seguimiento.',
   'Nombre de la cartera': 'Nombre de la cartera',
@@ -492,7 +501,13 @@ const ES = {
   'Puedes preparar una proyección aquí; inicia sesión para guardar y cargar escenarios.':
     'Puedes preparar una proyección aquí; inicia sesión para guardar y cargar escenarios.',
   'Configura Supabase e inicia sesión para guardar escenarios hipotéticos.':
-    'Configura Supabase e inicia sesión para guardar escenarios hipotéticos.',
+    'El guardado en línea no está disponible. Puedes preparar escenarios, pero necesitas una cuenta para guardarlos.',
+  'Inicia sesión para guardar escenarios hipotéticos.':
+    'Inicia sesión para guardar escenarios hipotéticos.',
+  'El precio de referencia no está disponible o está desactualizado.':
+    'El precio de referencia no está disponible o está desactualizado.',
+  'Crea una cartera antes de añadir activos.':
+    'Crea una cartera antes de añadir activos.',
   'Nombre del escenario': 'Nombre del escenario',
   'Activo de referencia': 'Activo de referencia',
   'Dirección hipotética': 'Dirección hipotética',
@@ -543,11 +558,11 @@ const ES = {
   'Calcula un resultado hipotético con tus propios supuestos. No usa el saldo de la cartera ni ejecuta operaciones.':
     'Calcula un resultado hipotético con tus propios supuestos. No usa el saldo de la cartera ni ejecuta operaciones.',
   'Modo local de desarrollo: Supabase no está configurado; para guardar escenarios necesitas una cuenta.':
-    'Modo local de desarrollo: Supabase no está configurado; para guardar escenarios necesitas una cuenta.',
+    'Modo local: los escenarios no se pueden guardar en línea desde esta sesión.',
   'Modo local de desarrollo: Supabase no está configurado; las operaciones se guardan solo en este navegador.':
-    'Modo local de desarrollo: Supabase no está configurado; las operaciones se guardan solo en este navegador.',
+    'Modo local: las simulaciones se guardan solo en este navegador.',
   'Modo local de desarrollo: Supabase no está configurado, así que esta cartera se guarda solo en este navegador.':
-    'Modo local de desarrollo: Supabase no está configurado, así que esta cartera se guarda solo en este navegador.',
+    'Modo local: esta cartera se guarda solo en este navegador.',
   'Ver gráfico': 'Ver gráfico',
   'Datos públicos de Binance Spot y futuros':
     'Datos públicos de Binance Spot y futuros',
@@ -605,7 +620,7 @@ const ES = {
     'EyesFX es una aplicación educativa de simulación. Esta política describe qué datos guarda la app y con qué finalidad.',
   'Datos de la cuenta': 'Datos de la cuenta',
   'Al crear una cuenta se guardan el correo electrónico, el nombre, el apellido, el contacto declarado y la fecha de nacimiento. La autenticación la gestiona Supabase Auth; la contraseña no se almacena en esta aplicación.':
-    'Al crear una cuenta se guardan el correo electrónico, el nombre, el apellido, el contacto declarado y la fecha de nacimiento. La autenticación la gestiona Supabase Auth; la contraseña no se almacena en esta aplicación.',
+    'Al crear una cuenta se guardan el correo electrónico, el nombre, el apellido, el contacto declarado y la fecha de nacimiento. La cuenta gestiona el acceso y la contraseña no se almacena en esta aplicación.',
   'Datos de la simulación': 'Datos de la simulación',
   'La cartera ficticia, las posiciones, el historial, la cartera de seguimiento y los escenarios guardados se asocian a tu cuenta para sincronizarlos entre dispositivos. Los precios y gráficos públicos no requieren cuenta.':
     'La cartera ficticia, las posiciones, el historial, la cartera de seguimiento y los escenarios guardados se asocian a tu cuenta para sincronizarlos entre dispositivos. Los precios y gráficos públicos no requieren cuenta.',
@@ -614,7 +629,7 @@ const ES = {
     'La preferencia de idioma y, cuando no hay sesión o no se ha migrado, la cartera local se guardan en el almacenamiento local del navegador.',
   'Finalidad y terceros': 'Finalidad y terceros',
   'Estos datos se usan solo para prestar la simulación educativa y sincronizar tu cuenta. La app se aloja en Vercel y usa Supabase para autenticación y base de datos; no vende datos ni envía órdenes a exchanges.':
-    'Estos datos se usan solo para prestar la simulación educativa y sincronizar tu cuenta. La app se aloja en Vercel y usa Supabase para autenticación y base de datos; no vende datos ni envía órdenes a exchanges.',
+    'Estos datos se usan solo para prestar la simulación educativa y sincronizar tu cuenta. El servicio se aloja en la nube y no vende datos ni envía órdenes a exchanges.',
   'Tus opciones': 'Tus opciones',
   'Puedes cerrar sesión en cualquier momento. Para ejercer derechos de acceso, corrección o eliminación sobre tus datos, contacta a la persona responsable de esta aplicación. Esta versión no ofrece recuperación de contraseña por correo.':
     'Puedes cerrar sesión en cualquier momento. Para ejercer derechos de acceso, corrección o eliminación sobre tus datos, contacta a la persona responsable de esta aplicación. Esta versión no ofrece recuperación de contraseña por correo.',
@@ -680,7 +695,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'As cotações vêm do mercado; o saldo, as posições e os resultados gerados pela simulação são hipotéticos. A carteira de acompanhamento exibe dados salvos no app e não verifica titularidade. Nenhuma conta é conectada nem ordens são enviadas a exchanges.',
   'Qué datos se guardan': 'Quais dados são armazenados',
   'La cartera de simulación incluye saldo ficticio, activos Spot, posiciones simuladas e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y la fecha de nacimiento que declaras. La preferencia de idioma se guarda en el navegador.':
-    'A carteira de simulação inclui saldo fictício, ativos Spot, posições simuladas e histórico; fica armazenada no navegador e, ao entrar na conta, é sincronizada com o Supabase. Ao se cadastrar, o Supabase Auth gerencia o e-mail e a senha, e o perfil inclui nome, sobrenome, contato e a data de nascimento declarada por você. A preferência de idioma fica salva no navegador.',
+    'A carteira de simulação inclui saldo fictício, ativos Spot, posições simuladas e histórico; fica armazenada no navegador e, ao entrar na conta, é sincronizada com ela. O perfil inclui nome, sobrenome, contato e a data de nascimento declarada por você. A preferência de idioma fica salva no navegador.',
   'Navegación principal': 'Navegação principal',
   'Navegación móvil': 'Navegação móvel',
   'Cargando pantalla…': 'Carregando tela…',
@@ -843,6 +858,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'No registrada': 'Não cadastrada',
   'Perfil guardado.': 'Perfil salvo.',
   'Guardar perfil': 'Salvar perfil',
+  Guardar: 'Salvar',
   'Cargando…': 'Carregando…',
   'No se pudo cargar el perfil.': 'Não foi possível carregar o perfil.',
   'No se pudo guardar el perfil.': 'Não foi possível salvar o perfil.',
@@ -856,7 +872,15 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'Não foi possível conectar. Verifique sua conexão e tente novamente.',
   'No se pudo completar la operación de sesión.':
     'Não foi possível concluir a operação da sessão.',
-  'Supabase no está configurado.': 'O Supabase não está configurado.',
+  'Este campo es obligatorio.': 'Este campo é obrigatório.',
+  'Introduce un correo electrónico válido.':
+    'Digite um e-mail válido.',
+  'Revisa los campos marcados e inténtalo de nuevo.':
+    'Revise os campos indicados e tente novamente.',
+  'No se pudo completar la simulación. Inténtalo de nuevo.':
+    'Não foi possível concluir a simulação. Tente novamente.',
+  'Supabase no está configurado.': 'O serviço de conta não está disponível.',
+  'Introduce un valor válido.': 'Digite um valor válido.',
   'La contraseña debe tener al menos 8 caracteres.':
     'A senha deve ter pelo menos 8 caracteres.',
   'Las contraseñas no coinciden.': 'As senhas não coincidem.',
@@ -1082,17 +1106,19 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Inicia sesión para guardar y cargar tu cartera de seguimiento.':
     'Entre para salvar e carregar sua carteira de acompanhamento.',
   'Configura Supabase e inicia sesión para sincronizar datos de seguimiento.':
-    'Configure o Supabase e entre para sincronizar os dados de acompanhamento.',
+    'O salvamento on-line não está disponível no momento. Você pode consultar os preços; entre quando o serviço estiver disponível para sincronizar o acompanhamento.',
+  'Crea una cartera antes de añadir activos.':
+    'Crie uma carteira antes de adicionar ativos.',
   'Inicia sesión para guardar datos de seguimiento.':
     'Entre para salvar os dados de acompanhamento.',
   'No tienes permiso para acceder a estos datos.':
     'Você não tem permissão para acessar estes dados.',
   'Las tablas de seguimiento aún no están disponibles en Supabase.':
-    'As tabelas de acompanhamento ainda não estão disponíveis no Supabase.',
+    'O salvamento do acompanhamento ainda não está disponível. Tente novamente mais tarde.',
   'Los datos recibidos no tienen un formato válido.':
     'Os dados recebidos não têm um formato válido.',
   'No se pudo conectar con Supabase. Inténtalo de nuevo.':
-    'Não foi possível conectar ao Supabase. Tente novamente.',
+    'Não foi possível conectar. Verifique sua conexão e tente novamente.',
   'No se pudieron sincronizar los datos de seguimiento.':
     'Não foi possível sincronizar os dados de acompanhamento.',
   'Nombre de la cartera': 'Nome da carteira',
@@ -1142,7 +1168,11 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Puedes preparar una proyección aquí; inicia sesión para guardar y cargar escenarios.':
     'Você pode preparar uma projeção aqui; entre para salvar e carregar cenários.',
   'Configura Supabase e inicia sesión para guardar escenarios hipotéticos.':
-    'Configure o Supabase e entre para salvar cenários hipotéticos.',
+    'O salvamento on-line não está disponível. Você pode preparar cenários, mas precisa de uma conta para salvá-los.',
+  'Inicia sesión para guardar escenarios hipotéticos.':
+    'Entre para salvar cenários hipotéticos.',
+  'El precio de referencia no está disponible o está desactualizado.':
+    'O preço de referência não está disponível ou está desatualizado.',
   'Nombre del escenario': 'Nome do cenário',
   'Activo de referencia': 'Ativo de referência',
   'Dirección hipotética': 'Direção hipotética',
@@ -1193,11 +1223,11 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Calcula un resultado hipotético con tus propios supuestos. No usa el saldo de la cartera ni ejecuta operaciones.':
     'Calcula um resultado hipotético com suas próprias premissas. Não usa o saldo da carteira nem executa operações.',
   'Modo local de desarrollo: Supabase no está configurado; para guardar escenarios necesitas una cuenta.':
-    'Modo local de desenvolvimento: o Supabase não está configurado; para salvar cenários você precisa de uma conta.',
+    'Modo local: não é possível salvar cenários on-line nesta sessão.',
   'Modo local de desarrollo: Supabase no está configurado; las operaciones se guardan solo en este navegador.':
-    'Modo local de desenvolvimento: o Supabase não está configurado; as operações são salvas apenas neste navegador.',
+    'Modo local: as simulações são salvas apenas neste navegador.',
   'Modo local de desarrollo: Supabase no está configurado, así que esta cartera se guarda solo en este navegador.':
-    'Modo local de desenvolvimento: o Supabase não está configurado, então esta carteira é salva apenas neste navegador.',
+    'Modo local: esta carteira é salva apenas neste navegador.',
   'Ver gráfico': 'Ver gráfico',
   'Datos públicos de Binance Spot y futuros':
     'Dados públicos da Binance Spot e futuros',
@@ -1255,7 +1285,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'EyesFX é um aplicativo educativo de simulação. Esta política descreve quais dados o app armazena e com qual finalidade.',
   'Datos de la cuenta': 'Dados da conta',
   'Al crear una cuenta se guardan el correo electrónico, el nombre, el apellido, el contacto declarado y la fecha de nacimiento. La autenticación la gestiona Supabase Auth; la contraseña no se almacena en esta aplicación.':
-    'Ao criar uma conta, são armazenados o e-mail, o nome, o sobrenome, o contato declarado e a data de nascimento. A autenticação é gerenciada pelo Supabase Auth; a senha não é armazenada neste aplicativo.',
+    'Ao criar uma conta, são armazenados o e-mail, o nome, o sobrenome, o contato declarado e a data de nascimento. A conta gerencia o acesso e a senha não é armazenada neste aplicativo.',
   'Datos de la simulación': 'Dados da simulação',
   'La cartera ficticia, las posiciones, el historial, la cartera de seguimiento y los escenarios guardados se asocian a tu cuenta para sincronizarlos entre dispositivos. Los precios y gráficos públicos no requieren cuenta.':
     'A carteira fictícia, as posições, o histórico, a carteira de acompanhamento e os cenários salvos são associados à sua conta para sincronizá-los entre dispositivos. Os preços e gráficos públicos não exigem conta.',
@@ -1264,7 +1294,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'A preferência de idioma e, quando não há sessão ou a carteira ainda não foi migrada, a carteira local são armazenadas no armazenamento local do navegador.',
   'Finalidad y terceros': 'Finalidade e terceiros',
   'Estos datos se usan solo para prestar la simulación educativa y sincronizar tu cuenta. La app se aloja en Vercel y usa Supabase para autenticación y base de datos; no vende datos ni envía órdenes a exchanges.':
-    'Esses dados são usados apenas para oferecer a simulação educativa e sincronizar sua conta. O app é hospedado na Vercel e usa o Supabase para autenticação e banco de dados; não vende dados nem envia ordens a exchanges.',
+    'Esses dados são usados apenas para oferecer a simulação educativa e sincronizar sua conta. O serviço é hospedado na nuvem e não vende dados nem envia ordens a exchanges.',
   'Tus opciones': 'Suas opções',
   'Puedes cerrar sesión en cualquier momento. Para ejercer derechos de acceso, corrección o eliminación sobre tus datos, contacta a la persona responsable de esta aplicación. Esta versión no ofrece recuperación de contraseña por correo.':
     'Você pode sair da conta a qualquer momento. Para exercer direitos de acesso, correção ou eliminação sobre seus dados, contate a pessoa responsável por este aplicativo. Esta versão não oferece recuperação de senha por e-mail.',

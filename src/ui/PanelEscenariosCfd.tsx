@@ -14,6 +14,7 @@ import { parsearNumeroDecimal, porcentajeATasaDecimal } from './entradaNumerica'
 import { formatearFechaHora, formatearGanancia, formatearUsdt } from './formato'
 import { claseValor, claveErrorSeguimiento } from './mensajes'
 import { useIdioma } from './contextoIdioma'
+import { ErrorCampo } from './ErrorFormulario'
 import './CarteraSeguimiento.css'
 
 type Props = {
@@ -84,6 +85,8 @@ export function PanelEscenariosCfd({ auth, spot, ahora, seguimiento }: Props) {
   const [comisionAperturaPct, setComisionAperturaPct] = useState('0')
   const [comisionCierrePct, setComisionCierrePct] = useState('0')
   const [financiacionDiariaPct, setFinanciacionDiariaPct] = useState('0')
+  const [erroresCampos, setErroresCampos] = useState<Record<string, string>>({})
+  const [errorEnvio, setErrorEnvio] = useState<string | null>(null)
   const precioReferencia = obtenerPrecioVigente(spot[simbolo], ahora)
   const fechaPrecioReferencia = spot[simbolo].actualizadoEn
   const calculo = calcularBorrador(
@@ -102,16 +105,85 @@ export function PanelEscenariosCfd({ auth, spot, ahora, seguimiento }: Props) {
 
   async function guardar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
-    if (calculo === null || fechaPrecioReferencia === null) return
-    const resultado = await seguimiento.guardarEscenario(
-      nombre,
-      calculo.entrada,
-      {
-        fuente: 'binance_spot',
-        actualizadoEn: new Date(fechaPrecioReferencia).toISOString(),
-      },
-    )
-    if (resultado.ok) setNombre('')
+    const errores: Record<string, string> = {}
+    const salida = leerNumero(precioSalida)
+    const margenNumero = leerNumero(margen)
+    const apalancamientoNumero = leerNumero(apalancamiento)
+    const horizonteNumero = leerNumero(horizonte)
+    const comisionApertura = porcentajeATasaDecimal(comisionAperturaPct)
+    const comisionCierre = porcentajeATasaDecimal(comisionCierrePct)
+    const financiacion = porcentajeATasaDecimal(financiacionDiariaPct)
+    if (!nombre.trim()) errores.nombre = t('Este campo es obligatorio.')
+    if (salida === null || salida <= 0) {
+      errores.precioSalida = precioSalida.trim() === ''
+        ? t('Este campo es obligatorio.')
+        : t('Introduce un valor válido.')
+    }
+    if (margenNumero === null || margenNumero <= 0) {
+      errores.margen = margen.trim() === ''
+        ? t('Este campo es obligatorio.')
+        : t('Introduce un valor válido.')
+    }
+    if (
+      apalancamientoNumero === null ||
+      apalancamientoNumero < 1 ||
+      apalancamientoNumero > 100
+    ) {
+      errores.apalancamiento = t('Introduce un valor válido.')
+    }
+    if (horizonteNumero === null || horizonteNumero <= 0) {
+      errores.horizonte = t('Introduce un valor válido.')
+    }
+    if (comisionApertura === null || comisionApertura < 0) {
+      errores.comisionApertura = t('Introduce un valor válido.')
+    }
+    if (comisionCierre === null || comisionCierre < 0) {
+      errores.comisionCierre = t('Introduce un valor válido.')
+    }
+    if (financiacion === null || financiacion < 0) {
+      errores.financiacion = t('Introduce un valor válido.')
+    }
+    setErroresCampos(errores)
+    if (Object.keys(errores).length > 0) {
+      setErrorEnvio(t('Revisa los campos marcados e inténtalo de nuevo.'))
+      return
+    }
+    if (precioReferencia === null || fechaPrecioReferencia === null) {
+      setErrorEnvio(t('El precio de referencia no está disponible o está desactualizado.'))
+      return
+    }
+    if (auth.usuario === null) {
+      setErrorEnvio(t('Inicia sesión para guardar escenarios hipotéticos.'))
+      return
+    }
+    if (calculo === null) {
+      setErrorEnvio(t('Revisa los campos marcados e inténtalo de nuevo.'))
+      return
+    }
+    setErrorEnvio(null)
+    try {
+      const resultado = await seguimiento.guardarEscenario(
+        nombre,
+        calculo.entrada,
+        {
+          fuente: 'binance_spot',
+          actualizadoEn: new Date(fechaPrecioReferencia).toISOString(),
+        },
+      )
+      if (resultado.ok) {
+        setNombre('')
+        setErrorEnvio(null)
+      } else {
+        const clave = claveErrorSeguimiento(resultado.error)
+        setErrorEnvio(
+          clave === null
+            ? t('No se pudieron sincronizar los datos de seguimiento.')
+            : t(clave),
+        )
+      }
+    } catch {
+      setErrorEnvio(t('No se pudieron sincronizar los datos de seguimiento.'))
+    }
   }
 
   return (
@@ -147,19 +219,24 @@ export function PanelEscenariosCfd({ auth, spot, ahora, seguimiento }: Props) {
         </div>
       ) : null}
 
-      <form className="seguimiento-form escenario-form" onSubmit={(evento) => void guardar(evento)}>
+      <form className="seguimiento-form escenario-form" noValidate onSubmit={(evento) => void guardar(evento)}>
         <label>
-          {t('Nombre del escenario')}
-          <input value={nombre} maxLength={80} onChange={(evento) => setNombre(evento.currentTarget.value)} placeholder={t('Ejemplo: BTC a precio hipotético')} />
+          {t('Nombre del escenario')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+          <input value={nombre} maxLength={80} required aria-required="true" aria-invalid={Boolean(erroresCampos.nombre)} aria-describedby="escenario-nombre-error" onChange={(evento) => {
+            setNombre(evento.currentTarget.value)
+            setErroresCampos((actuales) => ({ ...actuales, nombre: '' }))
+            setErrorEnvio(null)
+          }} placeholder={t('Ejemplo: BTC a precio hipotético')} />
+          <ErrorCampo id="escenario-nombre-error" mensaje={erroresCampos.nombre || null} />
         </label>
         <label>
-          {t('Activo de referencia')}
-          <select value={simbolo} onChange={(evento) => setSimbolo(evento.currentTarget.value as typeof simbolo)}>
+          {t('Activo de referencia')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+          <select required aria-required="true" value={simbolo} onChange={(evento) => setSimbolo(evento.currentTarget.value as typeof simbolo)}>
             {ACTIVOS.map((activo) => <option key={activo.simbolo} value={activo.simbolo}>{activo.codigo} · {activo.par}</option>)}
           </select>
         </label>
-        <div className="escenario-side" role="group" aria-label={t('Dirección hipotética')}>
-          <span>{t('Dirección')}</span>
+        <div className="escenario-side" role="group" aria-label={t('Dirección hipotética')} aria-required="true">
+          <span>{t('Dirección')} <span className="campo-obligatorio" aria-hidden="true">*</span></span>
           <button type="button" className={direccion === 'long' ? 'is-active' : ''} aria-pressed={direccion === 'long'} onClick={() => setDireccion('long')}>Long</button>
           <button type="button" className={direccion === 'short' ? 'is-active' : ''} aria-pressed={direccion === 'short'} onClick={() => setDireccion('short')}>Short</button>
         </div>
@@ -171,35 +248,73 @@ export function PanelEscenariosCfd({ auth, spot, ahora, seguimiento }: Props) {
                 hora: fechaPrecioReferencia === null ? '—' : formatearFechaHora(fechaPrecioReferencia),
               })}
         </p>
+        {errorEnvio !== null && precioReferencia === null && (
+          <ErrorCampo id="escenario-precio-error" mensaje={t('El precio de referencia no está disponible o está desactualizado.')} />
+        )}
         <label>
-          {t('Precio de salida hipotético (USDT)')}
-          <input inputMode="decimal" value={precioSalida} onChange={(evento) => setPrecioSalida(evento.currentTarget.value)} placeholder="0,00" />
+          {t('Precio de salida hipotético (USDT)')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+          <input inputMode="decimal" required aria-required="true" aria-invalid={Boolean(erroresCampos.precioSalida)} aria-describedby="escenario-salida-error" value={precioSalida} onChange={(evento) => {
+            setPrecioSalida(evento.currentTarget.value)
+            setErroresCampos((actuales) => ({ ...actuales, precioSalida: '' }))
+            setErrorEnvio(null)
+          }} placeholder="0,00" />
+          <ErrorCampo id="escenario-salida-error" mensaje={erroresCampos.precioSalida || null} />
         </label>
         <label>
-          {t('Margen simulado (USDT)')}
-          <input inputMode="decimal" value={margen} onChange={(evento) => setMargen(evento.currentTarget.value)} placeholder="0,00" />
+          {t('Margen simulado (USDT)')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+          <input inputMode="decimal" required aria-required="true" aria-invalid={Boolean(erroresCampos.margen)} aria-describedby="escenario-margen-error" value={margen} onChange={(evento) => {
+            setMargen(evento.currentTarget.value)
+            setErroresCampos((actuales) => ({ ...actuales, margen: '' }))
+            setErrorEnvio(null)
+          }} placeholder="0,00" />
+          <ErrorCampo id="escenario-margen-error" mensaje={erroresCampos.margen || null} />
         </label>
         <label>
-          {t('Apalancamiento hipotético (1x a 100x)')}
-          <input inputMode="decimal" value={apalancamiento} onChange={(evento) => setApalancamiento(evento.currentTarget.value)} />
+          {t('Apalancamiento hipotético (1x a 100x)')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+          <input inputMode="decimal" required aria-required="true" aria-invalid={Boolean(erroresCampos.apalancamiento)} aria-describedby="escenario-apalancamiento-error" value={apalancamiento} onChange={(evento) => {
+            setApalancamiento(evento.currentTarget.value)
+            setErroresCampos((actuales) => ({ ...actuales, apalancamiento: '' }))
+            setErrorEnvio(null)
+          }} />
+          <ErrorCampo id="escenario-apalancamiento-error" mensaje={erroresCampos.apalancamiento || null} />
         </label>
         <label>
-          {t('Horizonte hipotético (horas)')}
-          <input inputMode="numeric" value={horizonte} onChange={(evento) => setHorizonte(evento.currentTarget.value)} />
+          {t('Horizonte hipotético (horas)')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+          <input inputMode="numeric" required aria-required="true" aria-invalid={Boolean(erroresCampos.horizonte)} aria-describedby="escenario-horizonte-error" value={horizonte} onChange={(evento) => {
+            setHorizonte(evento.currentTarget.value)
+            setErroresCampos((actuales) => ({ ...actuales, horizonte: '' }))
+            setErrorEnvio(null)
+          }} />
+          <ErrorCampo id="escenario-horizonte-error" mensaje={erroresCampos.horizonte || null} />
         </label>
         <fieldset className="escenario-costos">
-          <legend>{t('Costos declarados del modelo (%)')}</legend>
+          <legend>{t('Costos declarados del modelo (%)')} <span className="campo-obligatorio" aria-hidden="true">*</span></legend>
           <label>
-            {t('Comisión de apertura (%)')}
-            <input inputMode="decimal" value={comisionAperturaPct} onChange={(evento) => setComisionAperturaPct(evento.currentTarget.value)} />
+            {t('Comisión de apertura (%)')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+            <input inputMode="decimal" required aria-required="true" aria-invalid={Boolean(erroresCampos.comisionApertura)} aria-describedby="escenario-comision-apertura-error" value={comisionAperturaPct} onChange={(evento) => {
+              setComisionAperturaPct(evento.currentTarget.value)
+              setErroresCampos((actuales) => ({ ...actuales, comisionApertura: '' }))
+              setErrorEnvio(null)
+            }} />
+            <ErrorCampo id="escenario-comision-apertura-error" mensaje={erroresCampos.comisionApertura || null} />
           </label>
           <label>
-            {t('Comisión de cierre (%)')}
-            <input inputMode="decimal" value={comisionCierrePct} onChange={(evento) => setComisionCierrePct(evento.currentTarget.value)} />
+            {t('Comisión de cierre (%)')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+            <input inputMode="decimal" required aria-required="true" aria-invalid={Boolean(erroresCampos.comisionCierre)} aria-describedby="escenario-comision-cierre-error" value={comisionCierrePct} onChange={(evento) => {
+              setComisionCierrePct(evento.currentTarget.value)
+              setErroresCampos((actuales) => ({ ...actuales, comisionCierre: '' }))
+              setErrorEnvio(null)
+            }} />
+            <ErrorCampo id="escenario-comision-cierre-error" mensaje={erroresCampos.comisionCierre || null} />
           </label>
           <label>
-            {t('Financiación diaria (%)')}
-            <input inputMode="decimal" value={financiacionDiariaPct} onChange={(evento) => setFinanciacionDiariaPct(evento.currentTarget.value)} />
+            {t('Financiación diaria (%)')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+            <input inputMode="decimal" required aria-required="true" aria-invalid={Boolean(erroresCampos.financiacion)} aria-describedby="escenario-financiacion-error" value={financiacionDiariaPct} onChange={(evento) => {
+              setFinanciacionDiariaPct(evento.currentTarget.value)
+              setErroresCampos((actuales) => ({ ...actuales, financiacion: '' }))
+              setErrorEnvio(null)
+            }} />
+            <ErrorCampo id="escenario-financiacion-error" mensaje={erroresCampos.financiacion || null} />
           </label>
           <p>{t('Estos porcentajes son supuestos de esta simulación, no tarifas de un proveedor.')}</p>
         </fieldset>
@@ -224,16 +339,14 @@ export function PanelEscenariosCfd({ auth, spot, ahora, seguimiento }: Props) {
           </div>
         )}
 
-        <button className="boton boton--primario" disabled={
-          seguimiento.guardando ||
-          auth.usuario === null ||
-          seguimiento.error === 'ESQUEMA_NO_DISPONIBLE' ||
-          calculo === null ||
-          fechaPrecioReferencia === null ||
-          nombre.trim() === ''
-        }>
-          {seguimiento.guardando ? t('Guardando…') : t('Guardar escenario hipotético')}
+        <button className="boton boton--primario" disabled={seguimiento.guardando}>
+          {t('Guardar')}
         </button>
+        {errorEnvio !== null && (
+          <p className="formulario-error-general" role="alert" aria-live="assertive">
+            {errorEnvio}
+          </p>
+        )}
       </form>
 
       <section className="escenarios-guardados" aria-labelledby="escenarios-guardados-titulo">

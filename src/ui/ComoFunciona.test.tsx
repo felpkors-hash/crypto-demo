@@ -23,7 +23,12 @@ describe('sección Cómo funciona', () => {
       expect(html).toContain(
         idioma === 'es' ? 'Qué datos se guardan' : 'Quais dados são armazenados',
       )
-      expect(html).toContain('Supabase')
+      expect(html).toContain(
+        idioma === 'es'
+          ? 'se sincroniza con tu cuenta'
+          : 'é sincronizada com ela',
+      )
+      expect(html).not.toContain('Supabase')
       expect(html).toContain('Spot')
       expect(html).toContain(idioma === 'es' ? 'Apalancamiento' : 'Alavancagem')
     }

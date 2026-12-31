@@ -5,6 +5,7 @@ import { cargarPerfil, guardarPerfil } from '../data/perfil'
 import { traducirMensaje } from '../i18n'
 import { useIdioma } from './contextoIdioma'
 import { formatearFecha } from './formato'
+import { ErrorCampo } from './ErrorFormulario'
 
 type Props = {
   usuario: User
@@ -21,6 +22,7 @@ export function MiPerfil({ usuario }: Props) {
   const [contacto, setContacto] = useState('')
   const [fechaNacimiento, setFechaNacimiento] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [erroresCampos, setErroresCampos] = useState<Record<string, string>>({})
   const [guardado, setGuardado] = useState(false)
 
   async function abrirPerfil(): Promise<void> {
@@ -52,7 +54,17 @@ export function MiPerfil({ usuario }: Props) {
   async function guardar(evento: FormEvent<HTMLFormElement>): Promise<void> {
     evento.preventDefault()
     setError(null)
+    setErroresCampos({})
     setGuardado(false)
+    const errores: Record<string, string> = {}
+    if (!nombre.trim()) errores.nombre = t('Este campo es obligatorio.')
+    if (!apellido.trim()) errores.apellido = t('Este campo es obligatorio.')
+    if (!contacto.trim()) errores.contacto = t('Este campo es obligatorio.')
+    if (Object.keys(errores).length > 0) {
+      setErroresCampos(errores)
+      setError(t('Revisa los campos marcados e inténtalo de nuevo.'))
+      return
+    }
     setGuardando(true)
     try {
       const resultado = await guardarPerfil(usuario, { nombre, apellido, contacto })
@@ -115,43 +127,67 @@ export function MiPerfil({ usuario }: Props) {
                   : t('No registrada')}
               </strong>
             </p>
-            <form className="auth-form" onSubmit={(evento) => void guardar(evento)}>
+            <form className="auth-form" noValidate onSubmit={(evento) => void guardar(evento)}>
               <label htmlFor={`${idBase}-nombre`}>
-                {t('Nombre')}
+                {t('Nombre')} <span className="campo-obligatorio" aria-hidden="true">*</span>
                 <input
                   id={`${idBase}-nombre`}
                   autoComplete="given-name"
                   required
+                  aria-required="true"
+                  aria-invalid={Boolean(erroresCampos.nombre)}
+                  aria-describedby={`${idBase}-nombre-error`}
                   value={nombre}
                   disabled={cargando}
-                  onChange={(evento) => setNombre(evento.target.value)}
+                  onChange={(evento) => {
+                    setNombre(evento.target.value)
+                    setErroresCampos((actuales) => ({ ...actuales, nombre: '' }))
+                    setError(null)
+                  }}
                 />
               </label>
+              <ErrorCampo id={`${idBase}-nombre-error`} mensaje={erroresCampos.nombre || null} />
               <label htmlFor={`${idBase}-apellido`}>
-                {t('Apellido')}
+                {t('Apellido')} <span className="campo-obligatorio" aria-hidden="true">*</span>
                 <input
                   id={`${idBase}-apellido`}
                   autoComplete="family-name"
                   required
+                  aria-required="true"
+                  aria-invalid={Boolean(erroresCampos.apellido)}
+                  aria-describedby={`${idBase}-apellido-error`}
                   value={apellido}
                   disabled={cargando}
-                  onChange={(evento) => setApellido(evento.target.value)}
+                  onChange={(evento) => {
+                    setApellido(evento.target.value)
+                    setErroresCampos((actuales) => ({ ...actuales, apellido: '' }))
+                    setError(null)
+                  }}
                 />
               </label>
+              <ErrorCampo id={`${idBase}-apellido-error`} mensaje={erroresCampos.apellido || null} />
               <label htmlFor={`${idBase}-contacto`}>
-                {t('Contacto (teléfono o WhatsApp)')}
+                {t('Contacto (teléfono o WhatsApp)')} <span className="campo-obligatorio" aria-hidden="true">*</span>
                 <input
                   id={`${idBase}-contacto`}
                   type="tel"
                   autoComplete="tel"
                   required
+                  aria-required="true"
+                  aria-invalid={Boolean(erroresCampos.contacto)}
+                  aria-describedby={`${idBase}-contacto-error`}
                   value={contacto}
                   disabled={cargando}
-                  onChange={(evento) => setContacto(evento.target.value)}
+                  onChange={(evento) => {
+                    setContacto(evento.target.value)
+                    setErroresCampos((actuales) => ({ ...actuales, contacto: '' }))
+                    setError(null)
+                  }}
                 />
               </label>
+              <ErrorCampo id={`${idBase}-contacto-error`} mensaje={erroresCampos.contacto || null} />
               {error !== null && (
-                <p className="auth-feedback auth-feedback--error" role="alert">
+                <p className="formulario-error-general" role="alert" aria-live="assertive">
                   {traducirMensaje(error, idioma)}
                 </p>
               )}

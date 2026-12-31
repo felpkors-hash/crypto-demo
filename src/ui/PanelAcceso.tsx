@@ -10,6 +10,7 @@ import { traducirMensaje } from '../i18n'
 import { useIdioma } from './contextoIdioma'
 import { EVENTO_SOLICITAR_ACCESO } from './solicitarAcceso'
 import type { ModoAcceso } from './solicitarAcceso'
+import { ErrorCampo } from './ErrorFormulario'
 
 export function PanelAcceso() {
   const idBase = useId()
@@ -27,6 +28,7 @@ export function PanelAcceso() {
   const [aceptaAviso, setAceptaAviso] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [erroresCampos, setErroresCampos] = useState<Record<string, string>>({})
   const [mensaje, setMensaje] = useState<string | null>(null)
   const [errorCerrarSesion, setErrorCerrarSesion] = useState<string | null>(
     null,
@@ -50,6 +52,7 @@ export function PanelAcceso() {
       const detalle = (evento as CustomEvent<{ modo?: ModoAcceso }>).detail
       setModo(detalle?.modo === 'registro' ? 'registro' : 'entrar')
       setError(null)
+      setErroresCampos({})
       setMensaje(null)
       setErrorCerrarSesion(null)
       setAbierto(true)
@@ -105,42 +108,56 @@ export function PanelAcceso() {
   function cerrarModal(): void {
     setAbierto(false)
     setError(null)
+    setErroresCampos({})
     setMensaje(null)
   }
 
   async function manejarEnvio(evento: FormEvent<HTMLFormElement>): Promise<void> {
     evento.preventDefault()
     setError(null)
+    setErroresCampos({})
     setMensaje(null)
 
     const emailLimpio = correo.trim()
-    if (!emailLimpio || !contrasena) {
-      setError('Introduce tu correo y tu contraseña.')
-      return
+    const errores: Record<string, string> = {}
+    if (!emailLimpio) {
+      errores.correo = t('Este campo es obligatorio.')
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLimpio)) {
+      errores.correo = t('Introduce un correo electrónico válido.')
+    }
+    if (!contrasena) {
+      errores.contrasena = t('Este campo es obligatorio.')
     }
 
     if (modo === 'registro') {
+      if (!nombre.trim()) errores.nombre = t('Este campo es obligatorio.')
+      if (!apellido.trim()) errores.apellido = t('Este campo es obligatorio.')
+      if (!contacto.trim()) errores.contacto = t('Este campo es obligatorio.')
+      if (!fechaNacimiento) {
+        errores.fechaNacimiento = t('Este campo es obligatorio.')
+      }
+      if (!confirmarContrasena) {
+        errores.confirmarContrasena = t('Este campo es obligatorio.')
+      }
+      if (!aceptaAviso) errores.aceptaAviso = t('Este campo es obligatorio.')
+
       const errorRegistro = validarDatosRegistro(
         contrasena,
         confirmarContrasena,
         fechaNacimiento,
       )
-      if (errorRegistro !== null) {
-        setError(errorRegistro)
-        return
+      if (errorRegistro === 'La contraseña debe tener al menos 8 caracteres.') {
+        errores.contrasena = traducirMensaje(errorRegistro, idioma)
+      } else if (errorRegistro === 'Las contraseñas no coinciden.') {
+        errores.confirmarContrasena = traducirMensaje(errorRegistro, idioma)
+      } else if (errorRegistro !== null && fechaNacimiento) {
+        errores.fechaNacimiento = traducirMensaje(errorRegistro, idioma)
       }
     }
 
-    if (
-      modo === 'registro' &&
-      (!nombre.trim() || !apellido.trim() || !contacto.trim())
-    ) {
-      setError('Completa nombre, apellido y contacto.')
-      return
-    }
-
-    if (modo === 'registro' && !aceptaAviso) {
-      setError('Acepta el aviso de privacidad y simulación para continuar.')
+    if (Object.keys(errores).length > 0) {
+      setErroresCampos(errores)
+      setError(t('Revisa los campos marcados e inténtalo de nuevo.'))
       return
     }
 
@@ -157,7 +174,16 @@ export function PanelAcceso() {
             })
 
       if (!resultado.ok) {
-        setError(resultado.error)
+        const mensajeError = traducirMensaje(resultado.error, idioma)
+        setError(mensajeError)
+        if (modo === 'entrar') {
+          setErroresCampos({
+            correo: mensajeError,
+            contrasena: mensajeError,
+          })
+        } else if (resultado.error === 'Ese correo ya está registrado.') {
+          setErroresCampos({ correo: mensajeError })
+        }
         return
       }
 
@@ -173,6 +199,8 @@ export function PanelAcceso() {
       setContrasena('')
       setConfirmarContrasena('')
       setAbierto(false)
+    } catch {
+      setError(t('No se pudo completar la operación de sesión.'))
     } finally {
       setEnviando(false)
     }
@@ -191,6 +219,7 @@ export function PanelAcceso() {
         onClick={() => {
           setErrorCerrarSesion(null)
           setError(null)
+          setErroresCampos({})
           setMensaje(null)
           setAbierto(true)
         }}
@@ -251,6 +280,7 @@ export function PanelAcceso() {
                     onClick={() => {
                       setModo('entrar')
                       setError(null)
+                      setErroresCampos({})
                       setMensaje(null)
                     }}
                   >
@@ -268,6 +298,7 @@ export function PanelAcceso() {
                     onClick={() => {
                       setModo('registro')
                       setError(null)
+                      setErroresCampos({})
                       setMensaje(null)
                     }}
                   >
@@ -277,70 +308,104 @@ export function PanelAcceso() {
 
                 <form
                   className="auth-form"
+                  noValidate
                   onSubmit={(evento) => void manejarEnvio(evento)}
                 >
                   <label htmlFor={`${idBase}-correo`}>
-                    {t('Correo electrónico')}
+                    {t('Correo electrónico')} <span className="campo-obligatorio" aria-hidden="true">*</span>
                     <input
                       id={`${idBase}-correo`}
                       type="email"
                       autoComplete="email"
                       required
+                      aria-required="true"
+                      aria-invalid={Boolean(erroresCampos.correo)}
+                      aria-describedby={`${idBase}-correo-error`}
                       value={correo}
-                      onChange={(evento) => setCorreo(evento.target.value)}
+                      onChange={(evento) => {
+                        setCorreo(evento.target.value)
+                        setErroresCampos((actuales) => ({ ...actuales, correo: '' }))
+                      }}
                       placeholder={t('tu@correo.com')}
                     />
                   </label>
+                  <ErrorCampo id={`${idBase}-correo-error`} mensaje={erroresCampos.correo || null} />
                   {modo === 'registro' && (
                     <>
                       <label htmlFor={`${idBase}-nombre`}>
-                        {t('Nombre')}
+                        {t('Nombre')} <span className="campo-obligatorio" aria-hidden="true">*</span>
                         <input
                           id={`${idBase}-nombre`}
                           autoComplete="given-name"
                           required
+                          aria-required="true"
+                          aria-invalid={Boolean(erroresCampos.nombre)}
+                          aria-describedby={`${idBase}-nombre-error`}
                           value={nombre}
-                          onChange={(evento) => setNombre(evento.target.value)}
+                          onChange={(evento) => {
+                            setNombre(evento.target.value)
+                            setErroresCampos((actuales) => ({ ...actuales, nombre: '' }))
+                          }}
                         />
                       </label>
+                      <ErrorCampo id={`${idBase}-nombre-error`} mensaje={erroresCampos.nombre || null} />
                       <label htmlFor={`${idBase}-apellido`}>
-                        {t('Apellido')}
+                        {t('Apellido')} <span className="campo-obligatorio" aria-hidden="true">*</span>
                         <input
                           id={`${idBase}-apellido`}
                           autoComplete="family-name"
                           required
+                          aria-required="true"
+                          aria-invalid={Boolean(erroresCampos.apellido)}
+                          aria-describedby={`${idBase}-apellido-error`}
                           value={apellido}
-                          onChange={(evento) => setApellido(evento.target.value)}
+                          onChange={(evento) => {
+                            setApellido(evento.target.value)
+                            setErroresCampos((actuales) => ({ ...actuales, apellido: '' }))
+                          }}
                         />
                       </label>
+                      <ErrorCampo id={`${idBase}-apellido-error`} mensaje={erroresCampos.apellido || null} />
                       <label htmlFor={`${idBase}-contacto`}>
-                        {t('Contacto (teléfono o WhatsApp)')}
+                        {t('Contacto (teléfono o WhatsApp)')} <span className="campo-obligatorio" aria-hidden="true">*</span>
                         <input
                           id={`${idBase}-contacto`}
                           type="tel"
                           autoComplete="tel"
                           required
+                          aria-required="true"
+                          aria-invalid={Boolean(erroresCampos.contacto)}
+                          aria-describedby={`${idBase}-contacto-error`}
                           value={contacto}
-                          onChange={(evento) => setContacto(evento.target.value)}
+                          onChange={(evento) => {
+                            setContacto(evento.target.value)
+                            setErroresCampos((actuales) => ({ ...actuales, contacto: '' }))
+                          }}
                         />
                       </label>
+                      <ErrorCampo id={`${idBase}-contacto-error`} mensaje={erroresCampos.contacto || null} />
                       <label htmlFor={`${idBase}-fecha-nacimiento`}>
-                        {t('Fecha de nacimiento')}
+                        {t('Fecha de nacimiento')} <span className="campo-obligatorio" aria-hidden="true">*</span>
                         <input
                           id={`${idBase}-fecha-nacimiento`}
                           type="date"
                           autoComplete="bday"
                           required
+                          aria-required="true"
+                          aria-invalid={Boolean(erroresCampos.fechaNacimiento)}
+                          aria-describedby={`${idBase}-fecha-error`}
                           value={fechaNacimiento}
-                          onChange={(evento) =>
+                          onChange={(evento) => {
                             setFechaNacimiento(evento.target.value)
-                          }
+                            setErroresCampos((actuales) => ({ ...actuales, fechaNacimiento: '' }))
+                          }}
                         />
                       </label>
+                      <ErrorCampo id={`${idBase}-fecha-error`} mensaje={erroresCampos.fechaNacimiento || null} />
                     </>
                   )}
                   <label htmlFor={`${idBase}-contrasena`}>
-                    {t('Contraseña')}
+                    {t('Contraseña')} <span className="campo-obligatorio" aria-hidden="true">*</span>
                     <input
                       id={`${idBase}-contrasena`}
                       type="password"
@@ -348,8 +413,14 @@ export function PanelAcceso() {
                         modo === 'entrar' ? 'current-password' : 'new-password'
                       }
                       required
+                      aria-required="true"
+                      aria-invalid={Boolean(erroresCampos.contrasena)}
+                      aria-describedby={`${idBase}-contrasena-error`}
                       value={contrasena}
-                      onChange={(evento) => setContrasena(evento.target.value)}
+                      onChange={(evento) => {
+                        setContrasena(evento.target.value)
+                        setErroresCampos((actuales) => ({ ...actuales, contrasena: '' }))
+                      }}
                       placeholder={
                         modo === 'registro'
                           ? t('Mínimo 8 caracteres')
@@ -358,48 +429,55 @@ export function PanelAcceso() {
                       minLength={modo === 'registro' ? 8 : undefined}
                     />
                   </label>
+                  <ErrorCampo id={`${idBase}-contrasena-error`} mensaje={erroresCampos.contrasena || null} />
                   {modo === 'registro' && (
                     <label htmlFor={`${idBase}-confirmar-contrasena`}>
-                      {t('Confirmar contraseña')}
+                      {t('Confirmar contraseña')} <span className="campo-obligatorio" aria-hidden="true">*</span>
                       <input
                         id={`${idBase}-confirmar-contrasena`}
                         type="password"
                         autoComplete="new-password"
                         required
+                        aria-required="true"
+                        aria-invalid={Boolean(erroresCampos.confirmarContrasena)}
+                        aria-describedby={`${idBase}-confirmar-error`}
                         minLength={8}
                         value={confirmarContrasena}
-                        onChange={(evento) =>
+                        onChange={(evento) => {
                           setConfirmarContrasena(evento.target.value)
-                        }
+                          setErroresCampos((actuales) => ({ ...actuales, confirmarContrasena: '' }))
+                        }}
                         placeholder={t('Repite tu contraseña')}
                       />
                     </label>
                   )}
                   {modo === 'registro' && (
-                    <label className="auth-consent">
-                      <input
-                        type="checkbox"
-                        required
-                        checked={aceptaAviso}
-                        onChange={(evento) =>
-                          setAceptaAviso(evento.target.checked)
-                        }
-                      />
-                      <span>
-                        {t(
-                          'Acepto que se guarden mi nombre, apellido, correo y contacto. La app es una simulación: no maneja dinero ni órdenes reales.',
-                        )}
-                      </span>
-                    </label>
+                    <ErrorCampo id={`${idBase}-confirmar-error`} mensaje={erroresCampos.confirmarContrasena || null} />
                   )}
-
-                  {error !== null && (
-                    <p
-                      className="auth-feedback auth-feedback--error"
-                      role="alert"
-                    >
-                      {traducirMensaje(error, idioma)}
-                    </p>
+                  {modo === 'registro' && (
+                    <>
+                      <label className="auth-consent">
+                        <input
+                          type="checkbox"
+                          required
+                          aria-required="true"
+                          aria-invalid={Boolean(erroresCampos.aceptaAviso)}
+                          aria-describedby={`${idBase}-aviso-error`}
+                          checked={aceptaAviso}
+                          onChange={(evento) => {
+                          setAceptaAviso(evento.target.checked)
+                          setErroresCampos((actuales) => ({ ...actuales, aceptaAviso: '' }))
+                          }}
+                        />
+                        <span>
+                          <span className="campo-obligatorio" aria-hidden="true">* </span>
+                          {t(
+                            'Acepto que se guarden mi nombre, apellido, correo y contacto. La app es una simulación: no maneja dinero ni órdenes reales.',
+                          )}
+                        </span>
+                      </label>
+                      <ErrorCampo id={`${idBase}-aviso-error`} mensaje={erroresCampos.aceptaAviso || null} />
+                    </>
                   )}
 
                   {mensaje !== null && (
@@ -422,6 +500,11 @@ export function PanelAcceso() {
                         ? t('Entrar a mi cartera')
                         : t('Crear cuenta')}
                   </button>
+                  {error !== null && (
+                    <p className="formulario-error-general" role="alert" aria-live="assertive">
+                      {error}
+                    </p>
+                  )}
                   <p className="auth-legal">
                     {t('Al usar tu cuenta aceptas las condiciones de uso.')}{' '}
                     <Enlace
