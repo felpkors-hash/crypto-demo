@@ -118,13 +118,11 @@ export function PanelEscenariosCfd({ auth, spot, ahora, seguimiento }: Props) {
     <section className="seguimiento-card escenario-card" aria-labelledby="escenarios-cfd-titulo">
       <header className="seguimiento-card__header">
         <div>
-          <p className="screen-kicker">{t('Simulación educativa')}</p>
           <h2 id="escenarios-cfd-titulo">{t('Escenarios hipotéticos CFD')}</h2>
           <p className="seguimiento-card__description">
             {t('Explora un resultado condicional con precios y costos que declaras; no es una predicción.')}
           </p>
         </div>
-        <span className="seguimiento-badge seguimiento-badge--hipotetico">{t('Hipotético')}</span>
       </header>
 
       {auth.cargando || seguimiento.cargando ? (

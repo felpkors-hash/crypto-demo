@@ -69,6 +69,11 @@ export function PantallaTerminos() {
         ))}
         <p className="muted">{t('Última actualización: diciembre de 2026.')}</p>
       </section>
+      <p className="legal-note">
+        {t(
+          'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.',
+        )}
+      </p>
     </main>
   )
 }

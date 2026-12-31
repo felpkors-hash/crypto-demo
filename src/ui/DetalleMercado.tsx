@@ -31,9 +31,6 @@ export function DetalleMercado({ simbolo }: { simbolo: SimboloActivo }) {
         </Enlace>
       </p>
       <header className="screen-heading">
-        <p className="screen-kicker">
-          {t('Mercado cripto · datos públicos de Binance')}
-        </p>
         <div className="market-detail__title">
           <span
             className={`asset-mark asset-mark--${activo.codigo.toLowerCase()}`}

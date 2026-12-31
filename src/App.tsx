@@ -225,8 +225,7 @@ function App() {
                   <span className="app-brand__accent">EyesFX</span>
                 </Enlace>
                 <div className="app-topbar__context">
-                  <span>{t('EyesFX · Simulación y análisis educativo')}</span>
-                  <strong>{tituloDeRuta(ruta, t)}</strong>
+                  <span>{t('EyesFx · Ecosistema Financiero')}</span>
                 </div>
                 <div className="app-topbar__actions">
                   <SelectorIdioma />
@@ -244,23 +243,18 @@ function App() {
                 <ContenidoRuta ruta={ruta} />
               </Suspense>
               <footer className="app-footer">
-                <p className="app-footer__disclaimer">
-                  {t(
-                    'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.',
-                  )}
-                </p>
                 <nav
                   className="app-footer__nav"
                   aria-label={t('Navegación del pie de página')}
                 >
                   <Enlace ruta={{ nombre: 'informacion' }}>
-                    {t('Cómo funciona')}
+                    {t('How it works')}
                   </Enlace>
                   <Enlace ruta={{ nombre: 'privacidad' }}>
-                    {t('Política de privacidad')}
+                    {t('Privacy Policy')}
                   </Enlace>
                   <Enlace ruta={{ nombre: 'terminos' }}>
-                    {t('Términos de uso')}
+                    {t('Terms of Use')}
                   </Enlace>
                 </nav>
               </footer>

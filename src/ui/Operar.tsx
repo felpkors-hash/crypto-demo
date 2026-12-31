@@ -21,9 +21,12 @@ export function Operar({ simbolo }: { simbolo: SimboloActivo }) {
   const { spot, mark } = useMercadoApp()
   const ahora = useAhora()
   const [modo, setModo] = useState<'spot' | 'apalancamiento'>('spot')
+  const [menuAbierto, setMenuAbierto] = useState(false)
   const { t } = useIdioma()
 
   const activo = obtenerActivo(simbolo)
+  const precioSeleccionado = obtenerPrecioVigente(spot[simbolo], ahora)
+  const cambioSeleccionado = spot[simbolo]?.cambio24h
 
   return (
     <main className="app-content operating-screen">
@@ -31,95 +34,130 @@ export function Operar({ simbolo }: { simbolo: SimboloActivo }) {
         <p className="screen-kicker">{t('Precios de mercado en vivo')}</p>
         <h1>{t('Operar')}</h1>
         <p className="screen-description">
-          {t(
-            'Elige un activo, consulta su gráfico público y, con sesión, practica compras Spot o posiciones apalancadas simuladas.',
+          {t('Elige un activo, consulta su gráfico y')}{' '}
+          {cartera === null ? (
+            <button
+              type="button"
+              className="inline-action"
+              onClick={() => solicitarAcceso('entrar')}
+            >
+              {t('comienza')}
+            </button>
+          ) : (
+            t('comienza')
           )}
         </p>
       </header>
-      <div className="asset-picker" role="group" aria-label={t('Seleccionar activo')}>
-        {ACTIVOS_SOPORTADOS.map((opcion) => {
-          const precioOpcion = obtenerPrecioVigente(spot[opcion.simbolo], ahora)
-          const cambioOpcion = spot[opcion.simbolo]?.cambio24h
-          const activoSeleccionado = simbolo === opcion.simbolo
-          return (
-            <Enlace
-              key={opcion.simbolo}
-              ruta={{ nombre: 'operar', simbolo: opcion.simbolo }}
-              className={
-                activoSeleccionado
-                  ? 'asset-picker__button is-active'
-                  : 'asset-picker__button'
-              }
-              aria-current={activoSeleccionado ? 'page' : undefined}
-            >
-              <span className="asset-picker__top">
+      <div
+        className="asset-picker"
+        onKeyDown={(evento) => {
+          if (evento.key === 'Escape') {
+            setMenuAbierto(false)
+          }
+        }}
+      >
+        <button
+          type="button"
+          className="asset-picker__trigger"
+          aria-expanded={menuAbierto}
+          aria-controls="asset-picker-menu"
+          aria-label={`${t('Seleccionar activo')}: ${activo?.par ?? simbolo}`}
+          onClick={() => setMenuAbierto((abierto) => !abierto)}
+        >
+          <span
+            className={`asset-mark asset-mark--sm asset-mark--${(activo?.codigo ?? 'btc').toLowerCase()}`}
+            aria-hidden="true"
+          >
+            {(activo?.codigo ?? simbolo).slice(0, 1)}
+          </span>
+          <span className="asset-picker__selected">
+            <strong>{activo?.codigo ?? simbolo}</strong>
+            <span className="asset-picker__pair">{activo?.par ?? simbolo}</span>
+          </span>
+          <span className="asset-picker__meta">
+            <span>
+              {precioSeleccionado === null
+                ? '—'
+                : formatearPrecio(precioSeleccionado)}
+            </span>
+            {cambioSeleccionado !== undefined &&
+              cambioSeleccionado !== null && (
+                <small
+                  className={
+                    cambioSeleccionado >= 0
+                      ? 'value-positive'
+                      : 'value-negative'
+                  }
+                >
+                  {cambioSeleccionado >= 0 ? '+' : ''}
+                  {formatearPorcentaje(cambioSeleccionado)} %
+                </small>
+              )}
+          </span>
+          <span className="asset-picker__chevron" aria-hidden="true" />
+        </button>
+        <div
+          id="asset-picker-menu"
+          className="asset-picker__menu"
+          role="group"
+          aria-label={t('Seleccionar activo')}
+          hidden={!menuAbierto}
+        >
+          {ACTIVOS_SOPORTADOS.map((opcion) => {
+            const precioOpcion = obtenerPrecioVigente(spot[opcion.simbolo], ahora)
+            const cambioOpcion = spot[opcion.simbolo]?.cambio24h
+            const activoSeleccionado = simbolo === opcion.simbolo
+            return (
+              <Enlace
+                key={opcion.simbolo}
+                ruta={{ nombre: 'operar', simbolo: opcion.simbolo }}
+                className={
+                  activoSeleccionado
+                    ? 'asset-picker__option is-active'
+                    : 'asset-picker__option'
+                }
+                aria-current={activoSeleccionado ? 'page' : undefined}
+                onClick={() => setMenuAbierto(false)}
+              >
                 <span
                   className={`asset-mark asset-mark--sm asset-mark--${opcion.codigo.toLowerCase()}`}
                   aria-hidden="true"
                 >
                   {opcion.codigo.slice(0, 1)}
                 </span>
-                <strong>{opcion.codigo}</strong>
-                <span className="asset-picker__pair">{opcion.par}</span>
-              </span>
-              <span className="asset-picker__meta">
-                <span>
-                  {precioOpcion === null
-                    ? '—'
-                    : `${formatearPrecio(precioOpcion)}`}
+                <span className="asset-picker__option-name">
+                  <strong>{opcion.codigo}</strong>
+                  <span className="asset-picker__pair">{opcion.par}</span>
                 </span>
-                {cambioOpcion !== undefined && cambioOpcion !== null && (
-                  <small
-                    className={
-                      cambioOpcion >= 0 ? 'value-positive' : 'value-negative'
-                    }
-                  >
-                    {cambioOpcion >= 0 ? '+' : ''}
-                    {formatearPorcentaje(cambioOpcion)} %
-                  </small>
-                )}
-              </span>
-            </Enlace>
-          )
-        })}
+                <span className="asset-picker__meta">
+                  <span>
+                    {precioOpcion === null
+                      ? '—'
+                      : `${formatearPrecio(precioOpcion)}`}
+                  </span>
+                  {cambioOpcion !== undefined && cambioOpcion !== null && (
+                    <small
+                      className={
+                        cambioOpcion >= 0 ? 'value-positive' : 'value-negative'
+                      }
+                    >
+                      {cambioOpcion >= 0 ? '+' : ''}
+                      {formatearPorcentaje(cambioOpcion)} %
+                    </small>
+                  )}
+                </span>
+              </Enlace>
+            )
+          })}
+        </div>
       </div>
       <GraficoActivo simbolo={simbolo} idTitulo="operar-chart-title" />
-      {cartera === null ? (
-        auth.cargando ? (
-          <p className="screen-status" role="status">
-            {t('Comprobando tu sesión…')}
-          </p>
-        ) : (
-          <section
-            className="screen-card acceso-requerido__card"
-            aria-labelledby="operar-acceso-titulo"
-          >
-            <p className="screen-kicker">{t('Operar · simulación educativa')}</p>
-            <h2 id="operar-acceso-titulo">{t('Inicia sesión para operar')}</h2>
-            <p>
-              {t(
-                'Inicia sesión o crea una cuenta para practicar compras Spot y posiciones apalancadas simuladas. El gráfico y los precios siguen disponibles sin cuenta.',
-              )}
-            </p>
-            <div className="acceso-requerido__actions">
-              <button
-                type="button"
-                className="boton boton--primario"
-                onClick={() => solicitarAcceso('entrar')}
-              >
-                {t('Iniciar sesión')}
-              </button>
-              <button
-                type="button"
-                className="boton boton--secundario"
-                onClick={() => solicitarAcceso('registro')}
-              >
-                {t('Crear cuenta')}
-              </button>
-            </div>
-          </section>
-        )
-      ) : (
+      {cartera === null && auth.cargando && (
+        <p className="screen-status" role="status">
+          {t('Comprobando tu sesión…')}
+        </p>
+      )}
+      {cartera !== null && (
         <>
           {!auth.configurado && (
             <p className="dev-mode-banner" role="note">

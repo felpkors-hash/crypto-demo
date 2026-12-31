@@ -56,7 +56,6 @@ function ContenidoCartera({
   return (
     <main className="app-content cartera-screen">
       <header className="screen-heading">
-        <p className="screen-kicker">{t('Cartera privada de simulación')}</p>
         <h1>{t('Cartera')}</h1>
         <p className="screen-description">
           {t(

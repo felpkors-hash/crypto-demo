@@ -72,15 +72,11 @@ export function PantallaMercado() {
     <main className="app-content markets-screen">
       <header className="screen-heading markets-heading">
         <div>
-          <p className="screen-kicker">
-            {t('Mercado cripto · datos públicos de Binance')}
-          </p>
           <h1>{t('Mercados')}</h1>
           <p className="screen-description">
-            {t(
-              'Precios spot en vivo, cambio de las últimas 24 horas y mark price para las operaciones apalancadas.',
-            )}
+            {t('Precios spot en tiempo real')}
           </p>
+          <p className="markets-source">{t('Fuente: Binance')}</p>
         </div>
         <span className="market-live-pill">
           <span

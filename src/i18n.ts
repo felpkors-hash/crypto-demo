@@ -6,6 +6,7 @@ const ES = {
   'Português (Brasil)': 'Português (Brasil)',
   'EyesFX · Simulación y análisis educativo':
     'EyesFX · Simulación y análisis educativo',
+  'EyesFx · Ecosistema Financiero': 'EyesFx · Ecosistema Financiero',
   Inicio: 'Inicio',
   Mercados: 'Mercados',
   'Espacio de trabajo': 'Espacio de trabajo',
@@ -57,6 +58,8 @@ const ES = {
     'Mercado cripto · datos públicos de Binance',
   'Precios spot en vivo, cambio de las últimas 24 horas y mark price para las operaciones apalancadas.':
     'Precios spot en vivo, cambio de las últimas 24 horas y mark price para escenarios apalancados simulados.',
+  'Precios spot en tiempo real': 'Precios spot en tiempo real',
+  'Fuente: Binance': 'Fuente: Binance',
   'Precios de activos': 'Precios de activos',
   Activo: 'Activo',
   'Precio spot': 'Precio spot',
@@ -555,8 +558,16 @@ const ES = {
   'Operar · simulación educativa': 'Simular · simulación educativa',
   'Elige un activo, consulta su gráfico público y, con sesión, practica compras Spot o posiciones apalancadas simuladas.':
     'Elige un activo, consulta su gráfico público y, con sesión, practica compras Spot o posiciones apalancadas simuladas.',
+  'Elige un activo, consulta su gráfico y':
+    'Elige un activo, consulta su gráfico y',
+  comienza: 'comienza',
   'Comprobando tu sesión…': 'Comprobando tu sesión…',
   'Cartera privada de simulación': 'Cartera privada de simulación',
+  'Ingresa a tu cartera privada': 'Ingresa a tu cartera privada',
+  'Inicia sesión para ver o seguir tu cartera':
+    'Inicia sesión para ver o seguir tu cartera',
+  'Tu cartera, seguimiento y actividad son privados. Crea una cuenta gratuita para acceder':
+    'Tu cartera, seguimiento y actividad son privados. Crea una cuenta gratuita para acceder',
   'Inicia sesión para ver tu cartera': 'Inicia sesión para ver tu cartera',
   'Tu cartera, seguimiento y actividad son privados. Crea una cuenta gratuita o inicia sesión para practicar con saldo ficticio.':
     'Tu cartera, seguimiento y actividad son privados. Crea una cuenta gratuita o inicia sesión para practicar con saldo ficticio.',
@@ -575,6 +586,9 @@ const ES = {
     'La dirección que buscas no existe o cambió de lugar.',
   'Volver a mercados': 'Volver a mercados',
   'Navegación del pie de página': 'Navegación del pie de página',
+  'How it works': 'How it works',
+  'Privacy Policy': 'Privacy Policy',
+  'Terms of Use': 'Terms of Use',
   'Política de privacidad': 'Política de privacidad',
   'Términos de uso': 'Términos de uso',
   'Al usar tu cuenta aceptas las condiciones de uso.':
@@ -643,6 +657,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Português (Brasil)': 'Português (Brasil)',
   'EyesFX · Simulación y análisis educativo':
     'EyesFX · Simulação e análise educativa',
+  'EyesFx · Ecosistema Financiero': 'EyesFx · Ecossistema Financeiro',
   Inicio: 'Início',
   Mercados: 'Mercados',
   'Espacio de trabajo': 'Área de trabalho',
@@ -694,6 +709,8 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'Mercado cripto · dados públicos da Binance',
   'Precios spot en vivo, cambio de las últimas 24 horas y mark price para las operaciones apalancadas.':
     'Preços spot em tempo real, variação das últimas 24 horas e mark price para cenários alavancados simulados.',
+  'Precios spot en tiempo real': 'Preços spot em tempo real',
+  'Fuente: Binance': 'Fonte: Binance',
   'Precios de activos': 'Preços dos ativos',
   Activo: 'Ativo',
   'Precio spot': 'Preço spot',
@@ -1191,8 +1208,16 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Operar · simulación educativa': 'Simular · simulação educativa',
   'Elige un activo, consulta su gráfico público y, con sesión, practica compras Spot o posiciones apalancadas simuladas.':
     'Escolha um ativo, consulte seu gráfico público e, com sessão, pratique compras Spot ou posições alavancadas simuladas.',
+  'Elige un activo, consulta su gráfico y':
+    'Escolha um ativo, consulte o gráfico e',
+  comienza: 'comece',
   'Comprobando tu sesión…': 'Verificando sua sessão…',
   'Cartera privada de simulación': 'Carteira privada de simulação',
+  'Ingresa a tu cartera privada': 'Entre na sua carteira privada',
+  'Inicia sesión para ver o seguir tu cartera':
+    'Entre para ver ou acompanhar sua carteira',
+  'Tu cartera, seguimiento y actividad son privados. Crea una cuenta gratuita para acceder':
+    'Sua carteira, acompanhamento e atividade são privados. Crie uma conta gratuita para acessar',
   'Inicia sesión para ver tu cartera': 'Entre para ver sua carteira',
   'Tu cartera, seguimiento y actividad son privados. Crea una cuenta gratuita o inicia sesión para practicar con saldo ficticio.':
     'Sua carteira, acompanhamento e atividade são privados. Crie uma conta gratuita ou entre para praticar com saldo fictício.',
@@ -1211,6 +1236,9 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'O endereço que você procura não existe ou mudou de lugar.',
   'Volver a mercados': 'Voltar para mercados',
   'Navegación del pie de página': 'Navegação do rodapé',
+  'How it works': 'How it works',
+  'Privacy Policy': 'Privacy Policy',
+  'Terms of Use': 'Terms of Use',
   'Política de privacidad': 'Política de privacidade',
   'Términos de uso': 'Termos de uso',
   'Al usar tu cuenta aceptas las condiciones de uso.':

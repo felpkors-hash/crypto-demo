@@ -16,14 +16,16 @@ describe('navegación de la aplicación', () => {
     expect(html).not.toContain('demo-notice')
   })
 
-  it('ubica Cómo funciona y los enlaces legales en el pie de página', () => {
+  it('ubica los enlaces legales en el pie de página', () => {
     const html = renderToStaticMarkup(<App />)
 
     expect(html).toContain('class="app-footer"')
-    expect(html).toContain('class="app-footer__disclaimer"')
+    expect(html).not.toContain('class="app-footer__disclaimer"')
     expect(html).toContain('href="/informacion"')
     expect(html).toContain('href="/informacion/privacidad"')
     expect(html).toContain('href="/informacion/terminos"')
-    expect(html.match(/Cómo funciona/g)).toHaveLength(1)
+    expect(html).toContain('>How it works</a>')
+    expect(html).toContain('>Privacy Policy</a>')
+    expect(html).toContain('>Terms of Use</a>')
   })
 })

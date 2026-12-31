@@ -1,4 +1,3 @@
-import { Enlace } from './navegacion'
 import { solicitarAcceso } from './solicitarAcceso'
 import { useIdioma } from './contextoIdioma'
 
@@ -11,17 +10,14 @@ export function AccesoRequerido() {
         className="screen-card acceso-requerido__card"
         aria-labelledby="acceso-requerido-titulo"
       >
-        <p className="screen-kicker">{t('Cartera privada de simulación')}</p>
         <h1 id="acceso-requerido-titulo">
-          {t('Inicia sesión para ver tu cartera')}
+          {t('Ingresa a tu cartera privada')}
         </h1>
+        <p>{t('Inicia sesión para ver o seguir tu cartera')}</p>
         <p>
           {t(
-            'Tu cartera, seguimiento y actividad son privados. Crea una cuenta gratuita o inicia sesión para practicar con saldo ficticio.',
+            'Tu cartera, seguimiento y actividad son privados. Crea una cuenta gratuita para acceder',
           )}
-        </p>
-        <p className="muted">
-          {t('Los precios y gráficos de mercado siguen disponibles sin cuenta.')}
         </p>
         <div className="acceso-requerido__actions">
           <button
@@ -36,14 +32,8 @@ export function AccesoRequerido() {
             className="boton boton--secundario"
             onClick={() => solicitarAcceso('registro')}
           >
-            {t('Crear cuenta')}
+            {t('Registrarse')}
           </button>
-          <Enlace
-            ruta={{ nombre: 'mercados' }}
-            className="boton boton--secundario"
-          >
-            {t('Ver mercados')}
-          </Enlace>
         </div>
       </section>
     </main>

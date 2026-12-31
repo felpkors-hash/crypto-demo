@@ -182,7 +182,8 @@ describe('Operar y Cartera', () => {
       </ConContextos>,
     )
 
-    expect(sinSesion).toContain('Inicia sesión para ver tu cartera')
+    expect(sinSesion).toContain('Ingresa a tu cartera privada')
+    expect(sinSesion).toContain('Inicia sesión para ver o seguir tu cartera')
     expect(sinSesion).not.toContain('Valor total')
     expect(sinSesion).not.toContain('Reiniciar cartera')
 

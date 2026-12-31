@@ -23,11 +23,6 @@ const SECCIONES = [
       'La simulación permite explorar escenarios Long o Short con margen aislado. El mark price puede activar una liquidación simulada. La pérdida máxima que muestra la app se aplica solo dentro del modelo simplificado de esta simulación.',
   },
   {
-    titulo: 'Qué significa demo',
-    texto:
-      'Las cotizaciones vienen del mercado; el saldo, las posiciones y los resultados generados por la simulación son hipotéticos. La cartera de seguimiento muestra datos guardados en la app y no verifica titularidad. No se conectan cuentas ni se envían órdenes a exchanges.',
-  },
-  {
     titulo: 'Qué datos se guardan',
     texto:
       'La cartera de simulación incluye saldo ficticio, activos Spot, posiciones simuladas e historial; se conserva en el navegador y, al iniciar sesión, se sincroniza con Supabase. Al registrarte, Supabase Auth administra el correo y la contraseña, y el perfil incluye nombre, apellido, contacto y la fecha de nacimiento que declaras. La preferencia de idioma se guarda en el navegador.',
@@ -41,7 +36,7 @@ export function ComoFunciona() {
     <main className="app-content how-it-works">
       <header className="screen-heading">
         <p className="screen-kicker">
-          {t('EyesFX · Simulación y análisis educativo')}
+          {t('EyesFx · Ecosistema Financiero')}
         </p>
         <h1>{t('Cómo funciona EyesFX')}</h1>
         <p className="screen-description">
@@ -61,6 +56,11 @@ export function ComoFunciona() {
           </article>
         ))}
       </section>
+      <p className="legal-note">
+        {t(
+          'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.',
+        )}
+      </p>
       <section
         className="info-legal"
         aria-labelledby="informacion-legal-titulo"
