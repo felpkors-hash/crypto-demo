@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   esMayorDeEdad,
+  evaluarRequisitosContrasena,
   validarDatosRegistro,
 } from './validacionRegistro'
 
@@ -24,15 +25,29 @@ describe('esMayorDeEdad', () => {
     expect(esMayorDeEdad('2008-02-29', '2026-03-01')).toBe(true)
   })
 
-  it('valida mínimo de ocho caracteres y coincidencia de contraseñas', () => {
+  it('detecta cada requisito de contraseña y valida la coincidencia', () => {
+    expect(evaluarRequisitosContrasena('Abcdefg1!')).toEqual({
+      longitud: true,
+      mayuscula: true,
+      minuscula: true,
+      numero: true,
+      caracterEspecial: true,
+    })
+    expect(evaluarRequisitosContrasena('abcdefg1')).toEqual({
+      longitud: true,
+      mayuscula: false,
+      minuscula: true,
+      numero: true,
+      caracterEspecial: false,
+    })
     expect(
       validarDatosRegistro('corta7', 'corta7', '2000-01-01'),
-    ).toBe('La contraseña debe tener al menos 8 caracteres.')
+    ).toContain('carácter especial')
     expect(
-      validarDatosRegistro('contraseña8', 'contraseña9', '2000-01-01'),
+      validarDatosRegistro('Abcdefg1!', 'Abcdefg2!', '2000-01-01'),
     ).toBe('Las contraseñas no coinciden.')
     expect(
-      validarDatosRegistro('contraseña8', 'contraseña8', '2000-01-01'),
+      validarDatosRegistro('Abcdefg1!', 'Abcdefg1!', '2000-01-01'),
     ).toBe(null)
   })
 })

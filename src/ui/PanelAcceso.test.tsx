@@ -1,7 +1,13 @@
 import type { User } from '@supabase/supabase-js'
-import { fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { comprarActivo } from '../engine'
 import { ContextoAuth } from '../data/contextoAuth'
 import { ContextoCartera } from '../data/contextoCartera'
@@ -84,6 +90,8 @@ function Proveedores({
 }
 
 describe('UI de acceso y sincronización', () => {
+  afterEach(cleanup)
+
   it('no muestra controles de sesión cuando Supabase no está configurado', () => {
     const html = renderToStaticMarkup(
       <Proveedores auth={crearAuth()} cartera={crearCartera()}>
@@ -118,7 +126,7 @@ describe('UI de acceso y sincronización', () => {
       </Proveedores>,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Iniciar sesión' })[0]!)
     const form = document.body.querySelector('form.auth-form')
     if (form === null) throw new Error('No se encontró el formulario de acceso')
     fireEvent.submit(form)
@@ -146,7 +154,7 @@ describe('UI de acceso y sincronización', () => {
     expect(document.body.querySelectorAll('.auth-form .formulario-error')).toHaveLength(8)
   })
 
-  it('muestra el correo y el botón de cerrar sesión cuando el usuario está conectado', () => {
+  it('muestra el correo y cerrar sesión, sin una entrada antigua de edición de perfil', () => {
     const html = renderToStaticMarkup(
       <Proveedores
         auth={crearAuth({ configurado: true, usuario: usuarioFalso })}
@@ -156,8 +164,120 @@ describe('UI de acceso y sincronización', () => {
     )
 
     expect(html).toContain('ana@ejemplo.com')
-    expect(html).toContain('Mi perfil')
+    expect(html).not.toContain('Mi perfil')
     expect(html).toContain('Cerrar sesión')
+  })
+
+  it('muestra criterios accesibles de contraseña solo durante el registro', () => {
+    render(
+      <Proveedores auth={crearAuth({ configurado: true })}>
+        <PanelAcceso />
+      </Proveedores>,
+    )
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Iniciar sesión' })[0]!)
+    fireEvent.click(screen.getByRole('tab', { name: 'Registrarse' }))
+    fireEvent.change(screen.getByLabelText(/Contraseña/), {
+      target: { value: 'Abcd123!' },
+    })
+    fireEvent.change(screen.getByLabelText(/Confirmar contraseña/), {
+      target: { value: 'Abcd123?' },
+    })
+
+    const medidor = screen.getByRole('list', {
+      name: 'Requisitos de contraseña',
+    })
+    expect(medidor.classList.contains('is-complete')).toBe(true)
+    expect(screen.getAllByText(/Cumplido/)).toHaveLength(5)
+    expect(screen.getByText('Las contraseñas no coinciden.')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Entrar' }))
+    expect(
+      screen.queryByRole('list', { name: 'Requisitos de contraseña' }),
+    ).toBeNull()
+  })
+
+  it('crea la cuenta solo después de responder el cuestionario y conserva los datos al volver', async () => {
+    const registrarse = vi.fn<EstadoAuth['registrarse']>(async () => ({
+      ok: true,
+    }))
+    render(
+      <Proveedores
+        auth={crearAuth({ configurado: true, registrarse })}
+      >
+        <PanelAcceso />
+      </Proveedores>,
+    )
+    fireEvent.click(screen.getAllByRole('button', { name: 'Iniciar sesión' })[0]!)
+    fireEvent.click(screen.getByRole('tab', { name: 'Registrarse' }))
+
+    fireEvent.change(screen.getByLabelText(/Correo electrónico/), {
+      target: { value: 'ana@ejemplo.com' },
+    })
+    fireEvent.change(screen.getByLabelText(/^Nombre/), {
+      target: { value: 'Ana' },
+    })
+    fireEvent.change(screen.getByLabelText(/^Apellido/), {
+      target: { value: 'Pérez' },
+    })
+    fireEvent.change(screen.getByLabelText(/Contacto/), {
+      target: { value: '5551234' },
+    })
+    fireEvent.change(screen.getByLabelText(/Fecha de nacimiento/), {
+      target: { value: '1990-05-10' },
+    })
+    fireEvent.change(screen.getByLabelText(/^Contraseña/), {
+      target: { value: 'Abcd123!' },
+    })
+    fireEvent.change(screen.getByLabelText(/Confirmar contraseña/), {
+      target: { value: 'Abcd123!' },
+    })
+    const consentimiento = document.querySelector<HTMLInputElement>(
+      '.auth-consent input',
+    )
+    if (consentimiento === null) throw new Error('No se encontró el consentimiento')
+    fireEvent.click(consentimiento)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+    expect(screen.getAllByRole('group')).toHaveLength(5)
+    expect(registrarse).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+    expect(registrarse).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Responde todas las preguntas',
+    )
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Volver a datos de cuenta' }),
+    )
+    expect(screen.getByLabelText(/Correo electrónico/)).toHaveProperty(
+      'value',
+      'ana@ejemplo.com',
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    const respuestas = ['ninguna', 'uno-a-tres', 'aprender', 'media', 'basico']
+    const grupos = screen.getAllByRole('group')
+    grupos.forEach((grupo, indice) => {
+      const radio = grupo.querySelector<HTMLInputElement>(
+        `input[value="${respuestas[indice]}"]`,
+      )
+      if (radio === null) throw new Error(`No se encontró respuesta ${indice}`)
+      fireEvent.click(radio)
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+    await waitFor(() => expect(registrarse).toHaveBeenCalledTimes(1))
+    const metadata = registrarse.mock.calls[0]?.[2]
+    expect(metadata?.perfil_inversor).toEqual({
+      experiencia: 'ninguna',
+      horizonte: 'uno-a-tres',
+      objetivo: 'aprender',
+      tolerancia: 'media',
+      conocimiento: 'basico',
+    })
+    expect(metadata?.numero_cuenta).toMatch(/^EFX-[0-9A-F]{16}$/)
   })
 
   it('muestra el diálogo de confirmación para subir la cartera local sin sobrescribir automáticamente', () => {

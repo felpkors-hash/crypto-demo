@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useAuthApp } from './data/contextoAuth'
 import { useCarteraOpcional } from './data/contextoCartera'
@@ -41,6 +41,11 @@ const PantallaHerramientas = lazy(() =>
     default: modulo.PantallaHerramientas,
   })),
 )
+const PantallaPerfil = lazy(() =>
+  import('./ui/PantallaPerfil').then((modulo) => ({
+    default: modulo.PantallaPerfil,
+  })),
+)
 const ComoFunciona = lazy(() =>
   import('./ui/ComoFunciona').then((modulo) => ({
     default: modulo.ComoFunciona,
@@ -62,7 +67,12 @@ const PantallaNoEncontrada = lazy(() =>
   })),
 )
 
-type DestinoNav = 'mercados' | 'operar' | 'cartera' | 'herramientas'
+type DestinoNav =
+  | 'mercados'
+  | 'operar'
+  | 'cartera'
+  | 'herramientas'
+  | 'perfil'
 
 const NAVEGACION: readonly {
   id: DestinoNav
@@ -77,6 +87,7 @@ const NAVEGACION: readonly {
     ruta: { nombre: 'cartera', seccion: 'resumen' },
   },
   { id: 'herramientas', etiqueta: 'Herramientas', ruta: { nombre: 'herramientas' } },
+  { id: 'perfil', etiqueta: 'Perfil', ruta: { nombre: 'perfil' } },
 ]
 
 function esDestinoActivo(destino: DestinoNav, ruta: Ruta): boolean {
@@ -89,6 +100,8 @@ function esDestinoActivo(destino: DestinoNav, ruta: Ruta): boolean {
       return ruta.nombre === 'cartera'
     case 'herramientas':
       return ruta.nombre === 'herramientas'
+    case 'perfil':
+      return ruta.nombre === 'perfil'
   }
 }
 
@@ -103,6 +116,8 @@ function tituloDeRuta(ruta: Ruta, t: (clave: ClaveTraduccion) => string): string
       return t('Cartera')
     case 'herramientas':
       return t('Herramientas')
+    case 'perfil':
+      return t('Perfil')
     case 'informacion':
       return t('Cómo funciona')
     case 'privacidad':
@@ -135,7 +150,7 @@ function RutaPrivada({
         </main>
       )
     }
-    return <AccesoRequerido />
+    return <AccesoRequerido paraPerfil={ruta.nombre === 'perfil'} />
   }
 
   return <>{children}</>
@@ -157,6 +172,12 @@ function ContenidoRuta({ ruta }: { ruta: Ruta }) {
       )
     case 'herramientas':
       return <PantallaHerramientas />
+    case 'perfil':
+      return (
+        <RutaPrivada ruta={ruta}>
+          <PantallaPerfil />
+        </RutaPrivada>
+      )
     case 'informacion':
       return <ComoFunciona />
     case 'privacidad':
@@ -171,6 +192,7 @@ function ContenidoRuta({ ruta }: { ruta: Ruta }) {
 function App() {
   const { ruta, navegar } = useRuta()
   const { t } = useIdioma()
+  const [espacioAbierto, setEspacioAbierto] = useState(true)
 
   useEffect(() => {
     document.title = `${tituloDeRuta(ruta, t)} · EyesFX`
@@ -186,10 +208,21 @@ function App() {
                 <span className="app-brand__mark">E</span>
                 <span className="app-brand__accent">EyesFX</span>
               </Enlace>
-              <p className="app-sidebar__label">{t('Espacio de trabajo')}</p>
+              <button
+                type="button"
+                className="app-sidebar__label app-sidebar__toggle"
+                aria-expanded={espacioAbierto}
+                aria-controls="app-navigation"
+                onClick={() => setEspacioAbierto((abierto) => !abierto)}
+              >
+                <span>{t('Espacio de trabajo')}</span>
+                <span className="app-sidebar__chevron" aria-hidden="true" />
+              </button>
               <nav
+                id="app-navigation"
                 className="app-navigation"
                 aria-label={t('Navegación principal')}
+                hidden={!espacioAbierto}
               >
                 {NAVEGACION.map((item) => {
                   const activo = esDestinoActivo(item.id, ruta)

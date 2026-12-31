@@ -30,6 +30,7 @@ export default defineConfig({
     exclude: [...configDefaults.exclude, '.kilo/**'],
     isolate: false,
     environment: 'jsdom',
+    pool: 'forks',
     maxWorkers: 2,
   },
 })

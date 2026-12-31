@@ -18,13 +18,34 @@ function fechaLocalActualComoIso(): string {
   return `${anio}-${mes}-${dia}`
 }
 
+export type RequisitosContrasena = {
+  longitud: boolean
+  mayuscula: boolean
+  minuscula: boolean
+  numero: boolean
+  caracterEspecial: boolean
+}
+
+export function evaluarRequisitosContrasena(
+  contrasena: string,
+): RequisitosContrasena {
+  return {
+    longitud: contrasena.length >= 8,
+    mayuscula: /\p{Lu}/u.test(contrasena),
+    minuscula: /\p{Ll}/u.test(contrasena),
+    numero: /[0-9]/.test(contrasena),
+    caracterEspecial: /[^\p{L}\p{N}\s]/u.test(contrasena),
+  }
+}
+
 export function validarDatosRegistro(
   contrasena: string,
   confirmarContrasena: string,
   fechaNacimiento: string,
 ): string | null {
-  if (contrasena.length < 8) {
-    return 'La contraseña debe tener al menos 8 caracteres.'
+  const requisitos = evaluarRequisitosContrasena(contrasena)
+  if (Object.values(requisitos).some((cumplido) => !cumplido)) {
+    return 'La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.'
   }
 
   if (contrasena !== confirmarContrasena) {

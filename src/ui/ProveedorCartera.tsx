@@ -206,7 +206,11 @@ function CarteraPrivada({
   ])
 
   useEffect(() => {
-    if (cargandoCartera || migracionPendiente !== null) {
+    if (
+      cargandoCartera ||
+      migracionPendiente !== null ||
+      catchUpPendiente
+    ) {
       return
     }
 
@@ -217,11 +221,13 @@ function CarteraPrivada({
       versionSesion ?? 0,
       auth.obtenerVersionSesion ?? (() => versionSesion ?? 0),
       liquidarPorMark,
+      catchUpPendienteRef.current,
     )
   }, [
     ahora,
     auth.obtenerVersionSesion,
     cargandoCartera,
+    catchUpPendiente,
     liquidarPorMark,
     mark,
     migracionPendiente,

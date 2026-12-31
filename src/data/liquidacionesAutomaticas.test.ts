@@ -50,6 +50,26 @@ function soloMarkBtc(): PreciosPorActivo {
 }
 
 describe('liquidaciones automáticas multi-activo', () => {
+  it('no evalúa marks mientras el catch-up histórico está bloqueado', () => {
+    const mark = preciosMark()
+    const ultimos: UltimosMarksEvaluados = {}
+    const liquidar = vi.fn(async () => ({ estado: 'procesada' as const }))
+
+    expect(
+      evaluarMarksPendientes(
+        mark,
+        4500,
+        ultimos,
+        1,
+        () => 1,
+        liquidar,
+        true,
+      ),
+    ).toBe(0)
+    expect(liquidar).not.toHaveBeenCalled()
+    expect(ultimos).toEqual({})
+  })
+
   it('calcula una clave solo con precio y actualización presentes', () => {
     expect(claveMark(precio(50_000, 1000))).toBe('1000:50000')
     expect(claveMark(precio(null, null))).toBeNull()

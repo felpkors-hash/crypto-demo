@@ -22,6 +22,7 @@ describe('rutas de la aplicación', () => {
     expect(resolverRuta('/herramientas/proyeccion')).toEqual({
       ruta: { nombre: 'herramientas' },
     })
+    expect(resolverRuta('/perfil')).toEqual({ ruta: { nombre: 'perfil' } })
     expect(resolverRuta('/informacion/privacidad')).toEqual({
       ruta: { nombre: 'privacidad' },
     })
@@ -38,6 +39,7 @@ describe('rutas de la aplicación', () => {
       ruta: { nombre: 'cartera', seccion: 'actividad' },
     })
     expect(esRutaPrivada({ nombre: 'cartera', seccion: 'resumen' })).toBe(true)
+    expect(esRutaPrivada({ nombre: 'perfil' })).toBe(true)
     expect(esRutaPrivada({ nombre: 'mercados' })).toBe(false)
   })
 
@@ -78,6 +80,7 @@ describe('rutas de la aplicación', () => {
 
   it('construye URLs canónicas y normaliza símbolos', () => {
     expect(rutaAUrl({ nombre: 'mercados' })).toBe('/')
+    expect(rutaAUrl({ nombre: 'perfil' })).toBe('/perfil')
     expect(rutaAUrl({ nombre: 'mercado', simbolo: 'BNBUSDT' })).toBe(
       '/mercados/bnb',
     )

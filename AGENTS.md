@@ -8,9 +8,10 @@ Publicada en Vercel: cada `git push` a `main` se publica solo.
 Funciona:
 - Motor apalancado (isolated margin), motor de comprar y mantener y proyección hipotética CFD de un solo activo.
 - 9 activos contra USDT (BTC, ETH, SOL, BNB, ADA, DOT, DOGE, POL y PAXG): precios Spot en vivo, cambio de 24 h, mark price y gráfico de velas.
-- Navegación: Mercados, Operar, Cartera (Resumen, Seguimiento y Actividad) y Herramientas (proyección de escenarios); también Cómo funciona, Privacidad y Términos. Inicio e Historial redirigen a sus equivalentes actuales.
+- Navegación: Mercados, Operar, Cartera (Resumen, Seguimiento y Actividad), Herramientas (proyección de escenarios) y Perfil; el menú lateral de Espacio de trabajo se despliega. También están Cómo funciona, Privacidad y Términos. Inicio e Historial redirigen a sus equivalentes actuales.
 - Supabase: inicio de sesión, perfiles, cartera de simulación con RLS y control por `version`, y tablas de cartera de seguimiento y escenarios CFD con RLS. Sin sesión en modo remoto se ven precios y gráficos, pero no se puede operar; el modo local de desarrollo sin Supabase permite operar solo en el navegador.
-- Registro con nombre, apellido, contacto, fecha de nacimiento (mayores de 18) y confirmación de contraseña; "Mi perfil".
+- Registro en dos pasos con nombre, apellido, contacto, fecha de nacimiento (mayores de 18), contraseña con mayúscula, minúscula, número y carácter especial, confirmación y un cuestionario educativo de cinco preguntas.
+- Perfil con número público aleatorio, datos básicos de solo lectura y respuestas educativas editables.
 - Cartera de seguimiento declarada por el usuario y escenario CFD hipotético guardable; ninguno verifica titularidad ni ejecuta operaciones.
 - Español y portugués de Brasil, selector de idioma accesible, Cómo funciona, aviso de demo centralizado y páginas legales.
 - Rutas por URL, carga diferida de pantallas, manejo de errores de render y división de vendors; el build no supera actualmente el aviso de 500 kB.
@@ -18,7 +19,7 @@ Funciona:
 - Plan de evolución en la rama `docs/plan-upgrade` (`docs/PLAN_UPGRADE.md`, aún no unido a `main`); el `PLAN_UPGRADE.md` de la raíz es histórico.
 
 Pendiente:
-- Liquidaciones al abrir: falta impedir cierres mientras la revisión está pendiente, y tests de la recarga y del bloqueo en pantalla. No se probó con una sesión real de Supabase ni con dos dispositivos.
+- Liquidaciones al abrir: las aperturas y marks en vivo quedan bloqueados durante la revisión; faltan tests de la recarga y del bloqueo visual en pantalla. No se probó con una sesión real de Supabase ni con dos dispositivos.
 - Liquidaciones en el servidor (Fase 6b): EN PAUSA. La base está en EE. UU. y Binance puede rechazar consultas desde allí (sin comprobar). La función `supabase/functions/liquidaciones` es solo la plantilla.
 - Los `.sql` de normalización y endurecimiento del repositorio NO se dan por aplicados: no ejecutarlos.
 - Quitar `supabase/.temp/` del repositorio.
@@ -96,7 +97,7 @@ Pendiente:
 - `scripts/verificar-simbolos.mjs` contrasta el catálogo con `exchangeInfo` de Binance Spot y Futuros USDⓈ-M. No forma parte de `npm test`.
 
 ## Interfaz actual
-- La navegación de escritorio y móvil incluye Mercados, Operar, Cartera y Herramientas; en móvil se muestra como barra inferior fija. La cabecera tiene selector de idioma y acceso. `/inicio` redirige a `/` y `/historial` a `/cartera/actividad`.
+- La navegación de escritorio y móvil incluye Mercados, Operar, Cartera, Herramientas y Perfil; en escritorio se usa un menú lateral desplegable y en móvil una barra inferior fija. La cabecera tiene selector de idioma y acceso. `/inicio` redirige a `/` y `/historial` a `/cartera/actividad`.
 - Mercados (`/`) muestra precio Spot, cambio de 24 h y mark price de los nueve activos, con búsqueda y filtros por categoría. El detalle está en `/mercados/:codigo`.
 - Operar (`/operar/:simbolo`) permite seleccionar uno de los nueve activos y muestra sus velas Spot (1m, 15m, 1h y 1d), formulario Spot o apalancado y posiciones abiertas de ese símbolo. Cada formulario recibe el precio vigente de su símbolo; la liquidación continúa usando mark price.
 - Cartera requiere sesión en modo remoto. Resumen presenta valor total, saldo, distribución y posiciones abiertas; Seguimiento guarda activos declarados con cantidad y costo opcional; Actividad reúne compras y ventas Spot, aperturas, cierres totales y parciales y liquidaciones, filtrables por tipo y activo.

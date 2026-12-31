@@ -50,4 +50,21 @@ describe('traducciones de EyesFX', () => {
     expect(traducir(edad, 'es')).not.toContain('validación')
     expect(traducir(edad, 'pt-BR')).not.toContain('validação')
   })
+
+  it('no muestra nombres de proveedores técnicos en mensajes dirigidos al usuario', () => {
+    const mensajes = [
+      'Supabase no está configurado.',
+      'No se pudo conectar con Supabase. Inténtalo de nuevo.',
+      'Las tablas de seguimiento aún no están disponibles en Supabase.',
+      'Configura Supabase e inicia sesión para guardar escenarios hipotéticos.',
+      'Estos datos se usan solo para prestar la simulación educativa y sincronizar tu cuenta. La app se aloja en Vercel y usa Supabase para autenticación y base de datos; no vende datos ni envía órdenes a exchanges.',
+    ] as const
+
+    for (const idioma of ['es', 'pt-BR'] as const) {
+      for (const mensaje of mensajes) {
+        expect(traducir(mensaje, idioma)).not.toContain('Supabase')
+        expect(traducir(mensaje, idioma)).not.toContain('Vercel')
+      }
+    }
+  })
 })

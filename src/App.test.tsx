@@ -3,12 +3,18 @@ import { describe, expect, it } from 'vitest'
 import App from './App'
 
 describe('navegación de la aplicación', () => {
-  it('ofrece cuatro destinos en navegación de escritorio y móvil', () => {
+  it('ofrece cinco destinos en navegación de escritorio y móvil', () => {
     const html = renderToStaticMarkup(<App />)
 
-    expect(html.match(/class="app-navigation__link/g)).toHaveLength(4)
-    expect(html.match(/class="mobile-navigation__item/g)).toHaveLength(4)
-    for (const etiqueta of ['Mercados', 'Simular', 'Cartera', 'Herramientas']) {
+    expect(html.match(/class="app-navigation__link/g)).toHaveLength(5)
+    expect(html.match(/class="mobile-navigation__item/g)).toHaveLength(5)
+    for (const etiqueta of [
+      'Mercados',
+      'Simular',
+      'Cartera',
+      'Herramientas',
+      'Perfil',
+    ]) {
       expect(html).toContain(`>${etiqueta}</a>`)
     }
     expect(html).not.toContain('>Inicio</a>')

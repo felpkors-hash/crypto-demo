@@ -35,7 +35,12 @@ export function evaluarMarksPendientes(
     mark: PrecioEnVivo,
     ahora: number,
   ) => Promise<ResultadoEvaluacionMark>,
+  bloqueadoPorCatchUp = false,
 ): number {
+  if (bloqueadoPorCatchUp) {
+    return 0
+  }
+
   const pendientes = obtenerMarksPendientes(
     preciosMark,
     ahora,

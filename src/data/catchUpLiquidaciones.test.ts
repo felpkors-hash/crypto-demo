@@ -437,6 +437,36 @@ describe('reinicio y reintento', () => {
 })
 
 describe('errores de red', () => {
+  it('no confirma ni elimina una liquidación si falla su persistencia', async () => {
+    const posicion = crearPosicion({
+      timestamp: 1_000_000_000_000,
+      lado: 'long',
+    })
+    const precioLiq = precioLiquidacion(posicion, CONFIG_POR_DEFECTO)
+
+    const resultado = await ejecutarCatchUpLiquidaciones(
+      estadoConPosiciones([posicion]),
+      {
+        obtenerVelasMark: async () => [
+          vela(
+            1_000_000_000_000,
+            1_000_000_060_000,
+            50_100,
+            precioLiq,
+          ),
+        ],
+        ahora: 1_000_000_120_000,
+        persistir: true,
+        persistirLiquidacion: async () => false,
+      },
+    )
+
+    expect(resultado.completado).toBe(false)
+    expect(resultado.liquidadas).toHaveLength(0)
+    expect(resultado.estado.posiciones).toHaveLength(1)
+    expect(resultado.estado.posiciones[0]?.id).toBe('pos-test')
+  })
+
   it('persiste mediante el callback remoto sin consultar localStorage', async () => {
     const posicion = crearPosicion({
       timestamp: 1_000_000_000_000,

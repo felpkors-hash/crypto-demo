@@ -7,6 +7,7 @@ export type Ruta =
   | { nombre: 'operar'; simbolo?: SimboloActivo }
   | { nombre: 'cartera'; seccion: 'resumen' | 'seguimiento' | 'actividad' }
   | { nombre: 'herramientas' }
+  | { nombre: 'perfil' }
   | { nombre: 'informacion' }
   | { nombre: 'privacidad' }
   | { nombre: 'terminos' }
@@ -48,6 +49,8 @@ export function rutaAUrl(ruta: Ruta): string {
         : `/cartera/${ruta.seccion}`
     case 'herramientas':
       return '/herramientas/proyeccion'
+    case 'perfil':
+      return '/perfil'
     case 'informacion':
       return '/informacion'
     case 'privacidad':
@@ -61,8 +64,8 @@ export function rutaAUrl(ruta: Ruta): string {
 
 export function esRutaPrivada(
   ruta: Ruta,
-): ruta is Extract<Ruta, { nombre: 'cartera' }> {
-  return ruta.nombre === 'cartera'
+): ruta is Extract<Ruta, { nombre: 'cartera' | 'perfil' }> {
+  return ruta.nombre === 'cartera' || ruta.nombre === 'perfil'
 }
 
 function limpiarSegmentos(pathname: string): string[] {
@@ -94,6 +97,10 @@ export function resolverRuta(pathname: string): RutaResuelta {
 
   if (segmentos.length === 1 && primero === 'mercados') {
     return { ruta: { nombre: 'mercados' }, redirigirA: '/' }
+  }
+
+  if (segmentos.length === 1 && primero === 'perfil') {
+    return { ruta: { nombre: 'perfil' } }
   }
 
   if (primero === 'mercados' && segmentos.length === 2) {

@@ -246,6 +246,140 @@
   min-height: 44px;
 }
 
+.auth-form__back {
+  width: 100%;
+  min-height: 42px;
+}
+
+.auth-step-indicator {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  color: var(--texto-tenue);
+  font-size: 0.74rem;
+}
+
+.auth-step-indicator span {
+  color: var(--acento);
+  font-weight: 700;
+}
+
+.auth-password-requirements {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin: -4px 0 0;
+  padding: 11px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  list-style: none;
+  font-size: 0.72rem;
+}
+
+.auth-password-requirements li,
+.auth-password-match {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.auth-password-requirements li span {
+  width: 1em;
+  font-weight: 800;
+}
+
+.auth-password-requirements .is-valid,
+.auth-password-match.is-valid {
+  color: #86efac;
+}
+
+.auth-password-requirements .is-invalid,
+.auth-password-match.is-invalid {
+  color: #fca5a5;
+}
+
+.auth-password-requirements:has(.is-invalid) {
+  border-color: rgba(248, 113, 113, 0.38);
+}
+
+.auth-password-requirements:not(:has(.is-invalid)) {
+  border-color: rgba(134, 239, 172, 0.45);
+}
+
+.auth-password-match {
+  margin: -6px 0 0;
+  font-size: 0.74rem;
+}
+
+.auth-questionnaire {
+  display: grid;
+  gap: 5px;
+}
+
+.auth-question {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--borde);
+  border-radius: 11px;
+}
+
+.auth-question[aria-invalid='true'] {
+  border-color: rgba(248, 113, 113, 0.7);
+}
+
+.auth-question legend {
+  padding: 0 4px;
+  color: var(--texto);
+  font-size: 0.79rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.auth-question__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.auth-question__option {
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: rgba(13, 24, 20, 0.55);
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+  color: var(--texto-suave) !important;
+  cursor: pointer;
+  font-size: 0.74rem !important;
+}
+
+.auth-question__option:has(input:checked) {
+  border-color: rgba(189, 236, 214, 0.72);
+  background: rgba(189, 236, 214, 0.1);
+  color: var(--texto) !important;
+}
+
+.auth-question__option input {
+  width: 16px;
+  min-height: 16px;
+  margin: 0;
+  accent-color: #bdecd6;
+}
+
+.auth-question__option:focus-within {
+  outline: 2px solid rgba(189, 236, 214, 0.72);
+  outline-offset: 2px;
+}
+
 .auth-legal {
   color: var(--texto-tenue);
   font-size: 0.72rem;
@@ -323,5 +457,10 @@
   .auth-modal--registration {
     max-height: calc(100dvh - 24px);
     padding: 18px;
+  }
+
+  .auth-password-requirements,
+  .auth-question__options {
+    grid-template-columns: 1fr;
   }
 }

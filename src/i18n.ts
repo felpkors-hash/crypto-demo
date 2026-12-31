@@ -182,11 +182,78 @@ const ES = {
   'Confirmar contraseña': 'Confirmar contraseña',
   'Mínimo 8 caracteres': 'Mínimo 8 caracteres',
   'Repite tu contraseña': 'Repite tu contraseña',
-  'Acepto que se guarden mi nombre, apellido, correo y contacto. La app es una simulación: no maneja dinero ni órdenes reales.':
-    'Declaro que tengo al menos 18 años y que la fecha de nacimiento que proporciono es correcta. Acepto que se guarden mi nombre, apellido, correo y contacto. Entiendo que EyesFX es una simulación educativa: no maneja dinero ni envía órdenes reales.',
+  'Requisitos de contraseña': 'Requisitos de contraseña',
+  'Al menos 8 caracteres': 'Al menos 8 caracteres',
+  'Una letra mayúscula': 'Una letra mayúscula',
+  'Una letra minúscula': 'Una letra minúscula',
+  'Un número': 'Un número',
+  'Un carácter especial': 'Un carácter especial',
+  Cumplido: 'Cumplido',
+  Pendiente: 'Pendiente',
+  'Las contraseñas coinciden.': 'Las contraseñas coinciden.',
+  'Paso {actual} de {total}': 'Paso {actual} de {total}',
+  'Datos de cuenta': 'Datos de cuenta',
+  'Perfil educativo': 'Perfil educativo',
+  Continuar: 'Continuar',
+  'Volver a datos de cuenta': 'Volver a datos de cuenta',
+  'Acepto que se guarden mis datos.': 'Acepto que se guarden mis datos.',
+  'Al crear tu cuenta aceptas las condiciones de uso.':
+    'Al crear tu cuenta aceptas las condiciones de uso.',
+  'Al iniciar sesión aceptas las condiciones de uso.':
+    'Al iniciar sesión aceptas las condiciones de uso.',
+  'Selecciona una opción.': 'Selecciona una opción.',
+  'Responde todas las preguntas para continuar.':
+    'Responde todas las preguntas para continuar.',
+  'Cuestionario educativo; tus respuestas son declaradas y no son una recomendación financiera.':
+    'Cuestionario educativo; tus respuestas son declaradas y no son una recomendación financiera.',
+  '¿Cuánto tiempo llevas aprendiendo sobre inversiones?':
+    '¿Cuánto tiempo llevas aprendiendo sobre inversiones?',
+  'Aún no tengo experiencia': 'Aún no tengo experiencia',
+  'Menos de 1 año': 'Menos de 1 año',
+  'De 1 a 3 años': 'De 1 a 3 años',
+  'Más de 3 años': 'Más de 3 años',
+  '¿Cuál es tu horizonte de inversión?':
+    '¿Cuál es tu horizonte de inversión?',
+  'De 3 a 5 años': 'De 3 a 5 años',
+  'Más de 5 años': 'Más de 5 años',
+  '¿Cuál es tu objetivo principal al aprender?':
+    '¿Cuál es tu objetivo principal al aprender?',
+  'Aprender y explorar': 'Aprender y explorar',
+  'Preservar capital': 'Preservar capital',
+  'Buscar crecimiento': 'Buscar crecimiento',
+  'Generar ingresos': 'Generar ingresos',
+  '¿Cómo describirías tu tolerancia al riesgo?':
+    '¿Cómo describirías tu tolerancia al riesgo?',
+  'Prefiero poca variación': 'Prefiero poca variación',
+  'Acepto variación moderada': 'Acepto variación moderada',
+  'Acepto variación alta': 'Acepto variación alta',
+  '¿Cómo describirías tu conocimiento de productos financieros?':
+    '¿Cómo describirías tu conocimiento de productos financieros?',
+  Ninguno: 'Ninguno',
+  Básico: 'Básico',
+  Intermedio: 'Intermedio',
+  Avanzado: 'Avanzado',
+  'Información de cuenta y respuestas declaradas.':
+    'Información de cuenta y respuestas declaradas.',
+  'Número de cuenta': 'Número de cuenta',
+  'No disponible': 'No disponible',
+  'Nombre no registrado': 'Nombre no registrado',
+  Cuestionario: 'Cuestionario',
+  'Editar respuestas': 'Editar respuestas',
+  'Estas respuestas son declaradas, solo tienen fines educativos y no son una recomendación financiera.':
+    'Estas respuestas son declaradas, solo tienen fines educativos y no son una recomendación financiera.',
+  'Inicia sesión para ver tu perfil.': 'Inicia sesión para ver tu perfil.',
+  'Perfil privado': 'Perfil privado',
+  'Los datos de tu perfil solo están disponibles al iniciar sesión.':
+    'Los datos de tu perfil solo están disponibles al iniciar sesión.',
+  'No se pudo guardar el número de cuenta.':
+    'No se pudo guardar el número de cuenta.',
+  'No se pudo guardar el perfil de inversor.':
+    'No se pudo guardar el perfil de inversor.',
   'Procesando…': 'Procesando…',
   'Entrar a mi cartera': 'Entrar a mi cartera',
   'Mi perfil': 'Mi perfil',
+  Perfil: 'Perfil',
   Cuenta: 'Cuenta',
   'Código de usuario:': 'Código de usuario:',
   'Fecha de nacimiento:': 'Fecha de nacimiento:',
@@ -218,6 +285,8 @@ const ES = {
   'Supabase no está configurado.': 'El servicio de cuenta no está disponible.',
   'La contraseña debe tener al menos 8 caracteres.':
     'La contraseña debe tener al menos 8 caracteres.',
+  'La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.':
+    'La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.',
   'Las contraseñas no coinciden.': 'Las contraseñas no coinciden.',
   'Debes tener al menos 18 años para crear una cuenta.':
     'Debes tener al menos 18 años para crear una cuenta.',
@@ -847,11 +916,78 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Confirmar contraseña': 'Confirmar senha',
   'Mínimo 8 caracteres': 'Mínimo de 8 caracteres',
   'Repite tu contraseña': 'Digite sua senha novamente',
-  'Acepto que se guarden mi nombre, apellido, correo y contacto. La app es una simulación: no maneja dinero ni órdenes reales.':
-    'Declaro que tenho pelo menos 18 anos e que a data de nascimento informada é correta. Concordo com o armazenamento do meu nome, sobrenome, e-mail e contato. Entendo que o EyesFX é uma simulação educativa: não movimenta dinheiro nem envia ordens reais.',
+  'Requisitos de contraseña': 'Requisitos da senha',
+  'Al menos 8 caracteres': 'Pelo menos 8 caracteres',
+  'Una letra mayúscula': 'Uma letra maiúscula',
+  'Una letra minúscula': 'Uma letra minúscula',
+  'Un número': 'Um número',
+  'Un carácter especial': 'Um caractere especial',
+  Cumplido: 'Atendido',
+  Pendiente: 'Pendente',
+  'Las contraseñas coinciden.': 'As senhas coincidem.',
+  'Paso {actual} de {total}': 'Etapa {actual} de {total}',
+  'Datos de cuenta': 'Dados da conta',
+  'Perfil educativo': 'Perfil educativo',
+  Continuar: 'Continuar',
+  'Volver a datos de cuenta': 'Voltar aos dados da conta',
+  'Acepto que se guarden mis datos.': 'Aceito que meus dados sejam armazenados.',
+  'Al crear tu cuenta aceptas las condiciones de uso.':
+    'Ao criar sua conta, você aceita os termos de uso.',
+  'Al iniciar sesión aceptas las condiciones de uso.':
+    'Ao entrar, você aceita os termos de uso.',
+  'Selecciona una opción.': 'Selecione uma opção.',
+  'Responde todas las preguntas para continuar.':
+    'Responda a todas as perguntas para continuar.',
+  'Cuestionario educativo; tus respuestas son declaradas y no son una recomendación financiera.':
+    'Questionário educativo; suas respostas são autodeclaradas e não são uma recomendação financeira.',
+  '¿Cuánto tiempo llevas aprendiendo sobre inversiones?':
+    'Há quanto tempo você aprende sobre investimentos?',
+  'Aún no tengo experiencia': 'Ainda não tenho experiência',
+  'Menos de 1 año': 'Menos de 1 ano',
+  'De 1 a 3 años': 'De 1 a 3 anos',
+  'Más de 3 años': 'Mais de 3 anos',
+  '¿Cuál es tu horizonte de inversión?':
+    'Qual é o seu horizonte de investimento?',
+  'De 3 a 5 años': 'De 3 a 5 anos',
+  'Más de 5 años': 'Mais de 5 anos',
+  '¿Cuál es tu objetivo principal al aprender?':
+    'Qual é seu principal objetivo ao aprender?',
+  'Aprender y explorar': 'Aprender e explorar',
+  'Preservar capital': 'Preservar capital',
+  'Buscar crecimiento': 'Buscar crescimento',
+  'Generar ingresos': 'Gerar renda',
+  '¿Cómo describirías tu tolerancia al riesgo?':
+    'Como você descreveria sua tolerância ao risco?',
+  'Prefiero poca variación': 'Prefiro pouca variação',
+  'Acepto variación moderada': 'Aceito variação moderada',
+  'Acepto variación alta': 'Aceito alta variação',
+  '¿Cómo describirías tu conocimiento de productos financieros?':
+    'Como você descreveria seu conhecimento sobre produtos financeiros?',
+  Ninguno: 'Nenhum',
+  Básico: 'Básico',
+  Intermedio: 'Intermediário',
+  Avanzado: 'Avançado',
+  'Información de cuenta y respuestas declaradas.':
+    'Informações da conta e respostas autodeclaradas.',
+  'Número de cuenta': 'Número da conta',
+  'No disponible': 'Indisponível',
+  'Nombre no registrado': 'Nome não cadastrado',
+  Cuestionario: 'Questionário',
+  'Editar respuestas': 'Editar respostas',
+  'Estas respuestas son declaradas, solo tienen fines educativos y no son una recomendación financiera.':
+    'Estas respostas são autodeclaradas, têm finalidade apenas educativa e não são uma recomendação financeira.',
+  'Inicia sesión para ver tu perfil.': 'Entre para ver seu perfil.',
+  'Perfil privado': 'Perfil privado',
+  'Los datos de tu perfil solo están disponibles al iniciar sesión.':
+    'Os dados do seu perfil só ficam disponíveis após entrar na conta.',
+  'No se pudo guardar el número de cuenta.':
+    'Não foi possível salvar o número da conta.',
+  'No se pudo guardar el perfil de inversor.':
+    'Não foi possível salvar o perfil do investidor.',
   'Procesando…': 'Processando…',
   'Entrar a mi cartera': 'Acessar minha carteira',
   'Mi perfil': 'Meu perfil',
+  Perfil: 'Perfil',
   Cuenta: 'Conta',
   'Código de usuario:': 'Código do usuário:',
   'Fecha de nacimiento:': 'Data de nascimento:',
@@ -883,6 +1019,8 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Introduce un valor válido.': 'Digite um valor válido.',
   'La contraseña debe tener al menos 8 caracteres.':
     'A senha deve ter pelo menos 8 caracteres.',
+  'La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.':
+    'A senha deve ter pelo menos 8 caracteres, uma letra maiúscula, uma letra minúscula, um número e um caractere especial.',
   'Las contraseñas no coinciden.': 'As senhas não coincidem.',
   'Debes tener al menos 18 años para crear una cuenta.':
     'Você precisa ter pelo menos 18 anos para criar uma conta.',

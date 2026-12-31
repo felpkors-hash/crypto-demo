@@ -300,20 +300,26 @@ export async function ejecutarCatchUpLiquidaciones(
         )
 
         if (resultadoLiquidacion.liquidadas.length > 0) {
-          estadoActual = resultadoLiquidacion.estado
-          todasLiquidadas.push(...resultadoLiquidacion.liquidadas)
-
+          let guardado = true
           if (persistir) {
             const liquidacion = resultadoLiquidacion.liquidadas[0]
-            const guardado = opciones.persistirLiquidacion
+            guardado = opciones.persistirLiquidacion
               ? await opciones.persistirLiquidacion(liquidacion)
-              : guardarCarteraUnificada(estadoActual, almacenLocal)
-            if (!guardado) {
-              errores.push(
-                `No se pudo persistir la liquidación de ${posicion.id}`,
-              )
-            }
+              : guardarCarteraUnificada(
+                  resultadoLiquidacion.estado,
+                  almacenLocal,
+                )
           }
+
+          if (!guardado) {
+            errores.push(
+              `No se pudo persistir la liquidación de ${posicion.id}`,
+            )
+            continue
+          }
+
+          estadoActual = resultadoLiquidacion.estado
+          todasLiquidadas.push(...resultadoLiquidacion.liquidadas)
         }
       }
     }

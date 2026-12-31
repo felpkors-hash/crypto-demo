@@ -2,15 +2,73 @@ import { useEffect, useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useAuthApp } from '../data/contextoAuth'
+import {
+  crearNumeroCuenta,
+  type PerfilInversor,
+} from '../data/perfilInversor'
 import './Acceso.css'
 import { Enlace } from './navegacion'
-import { MiPerfil } from './MiPerfil'
-import { validarDatosRegistro } from '../data/validacionRegistro'
+import {
+  evaluarRequisitosContrasena,
+  validarDatosRegistro,
+} from '../data/validacionRegistro'
 import { traducirMensaje } from '../i18n'
 import { useIdioma } from './contextoIdioma'
 import { EVENTO_SOLICITAR_ACCESO } from './solicitarAcceso'
 import type { ModoAcceso } from './solicitarAcceso'
 import { ErrorCampo } from './ErrorFormulario'
+
+const PREGUNTAS_PERFIL = [
+  {
+    clave: 'experiencia',
+    pregunta: '¿Cuánto tiempo llevas aprendiendo sobre inversiones?',
+    opciones: [
+      ['ninguna', 'Aún no tengo experiencia'],
+      ['menos-un-ano', 'Menos de 1 año'],
+      ['uno-a-tres', 'De 1 a 3 años'],
+      ['mas-de-tres', 'Más de 3 años'],
+    ],
+  },
+  {
+    clave: 'horizonte',
+    pregunta: '¿Cuál es tu horizonte de inversión?',
+    opciones: [
+      ['menos-de-un-ano', 'Menos de 1 año'],
+      ['uno-a-tres', 'De 1 a 3 años'],
+      ['tres-a-cinco', 'De 3 a 5 años'],
+      ['mas-de-cinco', 'Más de 5 años'],
+    ],
+  },
+  {
+    clave: 'objetivo',
+    pregunta: '¿Cuál es tu objetivo principal al aprender?',
+    opciones: [
+      ['aprender', 'Aprender y explorar'],
+      ['preservar', 'Preservar capital'],
+      ['crecimiento', 'Buscar crecimiento'],
+      ['ingresos', 'Generar ingresos'],
+    ],
+  },
+  {
+    clave: 'tolerancia',
+    pregunta: '¿Cómo describirías tu tolerancia al riesgo?',
+    opciones: [
+      ['baja', 'Prefiero poca variación'],
+      ['media', 'Acepto variación moderada'],
+      ['alta', 'Acepto variación alta'],
+    ],
+  },
+  {
+    clave: 'conocimiento',
+    pregunta: '¿Cómo describirías tu conocimiento de productos financieros?',
+    opciones: [
+      ['ninguno', 'Ninguno'],
+      ['basico', 'Básico'],
+      ['intermedio', 'Intermedio'],
+      ['avanzado', 'Avanzado'],
+    ],
+  },
+] as const
 
 export function PanelAcceso() {
   const idBase = useId()
@@ -26,6 +84,9 @@ export function PanelAcceso() {
   const [contacto, setContacto] = useState('')
   const [fechaNacimiento, setFechaNacimiento] = useState('')
   const [aceptaAviso, setAceptaAviso] = useState(false)
+  const [pasoRegistro, setPasoRegistro] = useState<1 | 2>(1)
+  const [respuestasPerfil, setRespuestasPerfil] =
+    useState<Partial<PerfilInversor>>({})
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [erroresCampos, setErroresCampos] = useState<Record<string, string>>({})
@@ -51,6 +112,7 @@ export function PanelAcceso() {
     function alSolicitarAcceso(evento: Event): void {
       const detalle = (evento as CustomEvent<{ modo?: ModoAcceso }>).detail
       setModo(detalle?.modo === 'registro' ? 'registro' : 'entrar')
+      setPasoRegistro(1)
       setError(null)
       setErroresCampos({})
       setMensaje(null)
@@ -78,7 +140,6 @@ export function PanelAcceso() {
         <span className="auth-user__email" title={auth.usuario.email ?? ''}>
           {auth.usuario.email ?? t('Cuenta activa')}
         </span>
-        <MiPerfil usuario={auth.usuario} />
         {errorCerrarSesion !== null && (
           <span className="auth-feedback auth-feedback--error" role="alert">
             {traducirMensaje(errorCerrarSesion, idioma)}
@@ -110,6 +171,7 @@ export function PanelAcceso() {
     setError(null)
     setErroresCampos({})
     setMensaje(null)
+    setPasoRegistro(1)
   }
 
   async function manejarEnvio(evento: FormEvent<HTMLFormElement>): Promise<void> {
@@ -120,38 +182,55 @@ export function PanelAcceso() {
 
     const emailLimpio = correo.trim()
     const errores: Record<string, string> = {}
-    if (!emailLimpio) {
-      errores.correo = t('Este campo es obligatorio.')
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLimpio)) {
-      errores.correo = t('Introduce un correo electrónico válido.')
-    }
-    if (!contrasena) {
-      errores.contrasena = t('Este campo es obligatorio.')
-    }
 
-    if (modo === 'registro') {
-      if (!nombre.trim()) errores.nombre = t('Este campo es obligatorio.')
-      if (!apellido.trim()) errores.apellido = t('Este campo es obligatorio.')
-      if (!contacto.trim()) errores.contacto = t('Este campo es obligatorio.')
-      if (!fechaNacimiento) {
-        errores.fechaNacimiento = t('Este campo es obligatorio.')
+    if (modo === 'registro' && pasoRegistro === 2) {
+      for (const pregunta of PREGUNTAS_PERFIL) {
+        if (!respuestasPerfil[pregunta.clave]) {
+          errores[pregunta.clave] = t('Selecciona una opción.')
+        }
       }
-      if (!confirmarContrasena) {
-        errores.confirmarContrasena = t('Este campo es obligatorio.')
-      }
-      if (!aceptaAviso) errores.aceptaAviso = t('Este campo es obligatorio.')
 
-      const errorRegistro = validarDatosRegistro(
-        contrasena,
-        confirmarContrasena,
-        fechaNacimiento,
-      )
-      if (errorRegistro === 'La contraseña debe tener al menos 8 caracteres.') {
-        errores.contrasena = traducirMensaje(errorRegistro, idioma)
-      } else if (errorRegistro === 'Las contraseñas no coinciden.') {
-        errores.confirmarContrasena = traducirMensaje(errorRegistro, idioma)
-      } else if (errorRegistro !== null && fechaNacimiento) {
-        errores.fechaNacimiento = traducirMensaje(errorRegistro, idioma)
+      if (Object.keys(errores).length > 0) {
+        setErroresCampos(errores)
+        setError(t('Responde todas las preguntas para continuar.'))
+        return
+      }
+    } else {
+      if (!emailLimpio) {
+        errores.correo = t('Este campo es obligatorio.')
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLimpio)) {
+        errores.correo = t('Introduce un correo electrónico válido.')
+      }
+      if (!contrasena) {
+        errores.contrasena = t('Este campo es obligatorio.')
+      }
+
+      if (modo === 'registro') {
+        if (!nombre.trim()) errores.nombre = t('Este campo es obligatorio.')
+        if (!apellido.trim()) errores.apellido = t('Este campo es obligatorio.')
+        if (!contacto.trim()) errores.contacto = t('Este campo es obligatorio.')
+        if (!fechaNacimiento) {
+          errores.fechaNacimiento = t('Este campo es obligatorio.')
+        }
+        if (!confirmarContrasena) {
+          errores.confirmarContrasena = t('Este campo es obligatorio.')
+        }
+        if (!aceptaAviso) errores.aceptaAviso = t('Este campo es obligatorio.')
+
+        if (contrasena && confirmarContrasena && fechaNacimiento) {
+          const errorRegistro = validarDatosRegistro(
+            contrasena,
+            confirmarContrasena,
+            fechaNacimiento,
+          )
+          if (errorRegistro?.startsWith('La contraseña')) {
+            errores.contrasena = traducirMensaje(errorRegistro, idioma)
+          } else if (errorRegistro === 'Las contraseñas no coinciden.') {
+            errores.confirmarContrasena = traducirMensaje(errorRegistro, idioma)
+          } else if (errorRegistro !== null) {
+            errores.fechaNacimiento = traducirMensaje(errorRegistro, idioma)
+          }
+        }
       }
     }
 
@@ -161,16 +240,24 @@ export function PanelAcceso() {
       return
     }
 
+    if (modo === 'registro' && pasoRegistro === 1) {
+      setPasoRegistro(2)
+      setError(null)
+      return
+    }
+
     setEnviando(true)
     try {
       const resultado =
         modo === 'entrar'
           ? await auth.iniciarSesion(emailLimpio, contrasena)
           : await auth.registrarse(emailLimpio, contrasena, {
-              nombre,
-              apellido,
-              contacto,
+              nombre: nombre.trim(),
+              apellido: apellido.trim(),
+              contacto: contacto.trim(),
               fecha_nacimiento: fechaNacimiento,
+              numero_cuenta: crearNumeroCuenta(),
+              perfil_inversor: respuestasPerfil as PerfilInversor,
             })
 
       if (!resultado.ok) {
@@ -198,6 +285,8 @@ export function PanelAcceso() {
       setCorreo('')
       setContrasena('')
       setConfirmarContrasena('')
+      setPasoRegistro(1)
+      setRespuestasPerfil({})
       setAbierto(false)
     } catch {
       setError(t('No se pudo completar la operación de sesión.'))
@@ -221,6 +310,7 @@ export function PanelAcceso() {
           setError(null)
           setErroresCampos({})
           setMensaje(null)
+          setPasoRegistro(1)
           setAbierto(true)
         }}
       >
@@ -279,6 +369,7 @@ export function PanelAcceso() {
                     }
                     onClick={() => {
                       setModo('entrar')
+                      setPasoRegistro(1)
                       setError(null)
                       setErroresCampos({})
                       setMensaje(null)
@@ -297,6 +388,7 @@ export function PanelAcceso() {
                     }
                     onClick={() => {
                       setModo('registro')
+                      setPasoRegistro(1)
                       setError(null)
                       setErroresCampos({})
                       setMensaje(null)
@@ -311,26 +403,52 @@ export function PanelAcceso() {
                   noValidate
                   onSubmit={(evento) => void manejarEnvio(evento)}
                 >
-                  <label htmlFor={`${idBase}-correo`}>
-                    {t('Correo electrónico')} <span className="campo-obligatorio" aria-hidden="true">*</span>
-                    <input
-                      id={`${idBase}-correo`}
-                      type="email"
-                      autoComplete="email"
-                      required
-                      aria-required="true"
-                      aria-invalid={Boolean(erroresCampos.correo)}
-                      aria-describedby={`${idBase}-correo-error`}
-                      value={correo}
-                      onChange={(evento) => {
-                        setCorreo(evento.target.value)
-                        setErroresCampos((actuales) => ({ ...actuales, correo: '' }))
-                      }}
-                      placeholder={t('tu@correo.com')}
-                    />
-                  </label>
-                  <ErrorCampo id={`${idBase}-correo-error`} mensaje={erroresCampos.correo || null} />
                   {modo === 'registro' && (
+                    <p className="auth-step-indicator" aria-live="polite">
+                      {t('Paso {actual} de {total}', {
+                        actual: pasoRegistro,
+                        total: 2,
+                      })}
+                      <span>
+                        {pasoRegistro === 1
+                          ? t('Datos de cuenta')
+                          : t('Perfil educativo')}
+                      </span>
+                    </p>
+                  )}
+                  {(modo === 'entrar' || pasoRegistro === 1) && (
+                    <>
+                      <label htmlFor={`${idBase}-correo`}>
+                        {t('Correo electrónico')}{' '}
+                        <span className="campo-obligatorio" aria-hidden="true">
+                          *
+                        </span>
+                        <input
+                          id={`${idBase}-correo`}
+                          type="email"
+                          autoComplete="email"
+                          required
+                          aria-required="true"
+                          aria-invalid={Boolean(erroresCampos.correo)}
+                          aria-describedby={`${idBase}-correo-error`}
+                          value={correo}
+                          onChange={(evento) => {
+                            setCorreo(evento.target.value)
+                            setErroresCampos((actuales) => ({
+                              ...actuales,
+                              correo: '',
+                            }))
+                          }}
+                          placeholder={t('tu@correo.com')}
+                        />
+                      </label>
+                      <ErrorCampo
+                        id={`${idBase}-correo-error`}
+                        mensaje={erroresCampos.correo || null}
+                      />
+                    </>
+                  )}
+                  {modo === 'registro' && pasoRegistro === 1 && (
                     <>
                       <label htmlFor={`${idBase}-nombre`}>
                         {t('Nombre')} <span className="campo-obligatorio" aria-hidden="true">*</span>
@@ -404,7 +522,7 @@ export function PanelAcceso() {
                       <ErrorCampo id={`${idBase}-fecha-error`} mensaje={erroresCampos.fechaNacimiento || null} />
                     </>
                   )}
-                  <label htmlFor={`${idBase}-contrasena`}>
+                  {(modo === 'entrar' || pasoRegistro === 1) && <label htmlFor={`${idBase}-contrasena`}>
                     {t('Contraseña')} <span className="campo-obligatorio" aria-hidden="true">*</span>
                     <input
                       id={`${idBase}-contrasena`}
@@ -428,9 +546,47 @@ export function PanelAcceso() {
                       }
                       minLength={modo === 'registro' ? 8 : undefined}
                     />
-                  </label>
-                  <ErrorCampo id={`${idBase}-contrasena-error`} mensaje={erroresCampos.contrasena || null} />
-                  {modo === 'registro' && (
+                  </label>}
+                  {(modo === 'entrar' || pasoRegistro === 1) && <ErrorCampo id={`${idBase}-contrasena-error`} mensaje={erroresCampos.contrasena || null} />}
+                  {modo === 'registro' && pasoRegistro === 1 && (
+                    (() => {
+                      const requisitos = evaluarRequisitosContrasena(contrasena)
+                      const todosCumplidos = Object.values(requisitos).every(
+                        Boolean,
+                      )
+                      return (
+                        <ul
+                          className={`auth-password-requirements ${
+                            todosCumplidos ? 'is-complete' : ''
+                          }`}
+                          aria-label={t('Requisitos de contraseña')}
+                          aria-live="polite"
+                        >
+                      {(
+                        [
+                          ['longitud', 'Al menos 8 caracteres'],
+                          ['mayuscula', 'Una letra mayúscula'],
+                          ['minuscula', 'Una letra minúscula'],
+                          ['numero', 'Un número'],
+                          ['caracterEspecial', 'Un carácter especial'],
+                        ] as const
+                      ).map(([clave, etiqueta]) => {
+                        const valido = requisitos[clave]
+                        return (
+                          <li
+                            key={clave}
+                            className={valido ? 'is-valid' : 'is-invalid'}
+                          >
+                            <span aria-hidden="true">{valido ? '✓' : '×'}</span>
+                            {t(etiqueta)} — {valido ? t('Cumplido') : t('Pendiente')}
+                          </li>
+                        )
+                      })}
+                        </ul>
+                      )
+                    })()
+                  )}
+                  {modo === 'registro' && pasoRegistro === 1 && (
                     <label htmlFor={`${idBase}-confirmar-contrasena`}>
                       {t('Confirmar contraseña')} <span className="campo-obligatorio" aria-hidden="true">*</span>
                       <input
@@ -439,10 +595,14 @@ export function PanelAcceso() {
                         autoComplete="new-password"
                         required
                         aria-required="true"
-                        aria-invalid={Boolean(erroresCampos.confirmarContrasena)}
-                        aria-describedby={`${idBase}-confirmar-error`}
                         minLength={8}
                         value={confirmarContrasena}
+                        aria-invalid={Boolean(
+                          erroresCampos.confirmarContrasena ||
+                            (confirmarContrasena.length > 0 &&
+                              confirmarContrasena !== contrasena),
+                        )}
+                        aria-describedby={`${idBase}-confirmar-error ${idBase}-confirmar-status`}
                         onChange={(evento) => {
                           setConfirmarContrasena(evento.target.value)
                           setErroresCampos((actuales) => ({ ...actuales, confirmarContrasena: '' }))
@@ -451,10 +611,32 @@ export function PanelAcceso() {
                       />
                     </label>
                   )}
-                  {modo === 'registro' && (
-                    <ErrorCampo id={`${idBase}-confirmar-error`} mensaje={erroresCampos.confirmarContrasena || null} />
+                  {modo === 'registro' && pasoRegistro === 1 && confirmarContrasena.length > 0 && (
+                    <p
+                      id={`${idBase}-confirmar-status`}
+                      className={`auth-password-match ${
+                        confirmarContrasena === contrasena
+                          ? 'is-valid'
+                          : 'is-invalid'
+                      }`}
+                      aria-live="polite"
+                    >
+                      {confirmarContrasena === contrasena
+                        ? t('Las contraseñas coinciden.')
+                        : t('Las contraseñas no coinciden.')}
+                    </p>
                   )}
-                  {modo === 'registro' && (
+                  {modo === 'registro' && pasoRegistro === 1 && (
+                    <ErrorCampo
+                      id={`${idBase}-confirmar-error`}
+                      mensaje={
+                        confirmarContrasena.length === 0
+                          ? erroresCampos.confirmarContrasena || null
+                          : null
+                      }
+                    />
+                  )}
+                  {modo === 'registro' && pasoRegistro === 1 && (
                     <>
                       <label className="auth-consent">
                         <input
@@ -471,13 +653,65 @@ export function PanelAcceso() {
                         />
                         <span>
                           <span className="campo-obligatorio" aria-hidden="true">* </span>
-                          {t(
-                            'Acepto que se guarden mi nombre, apellido, correo y contacto. La app es una simulación: no maneja dinero ni órdenes reales.',
-                          )}
+                          {t('Acepto que se guarden mis datos.')}
                         </span>
                       </label>
                       <ErrorCampo id={`${idBase}-aviso-error`} mensaje={erroresCampos.aceptaAviso || null} />
                     </>
+                  )}
+                  {modo === 'registro' && pasoRegistro === 2 && (
+                    <div className="auth-questionnaire">
+                      <p className="auth-modal__text">
+                        {t('Cuestionario educativo; tus respuestas son declaradas y no son una recomendación financiera.')}
+                      </p>
+                      {PREGUNTAS_PERFIL.map((pregunta) => (
+                        <fieldset
+                          className="auth-question"
+                          key={pregunta.clave}
+                          aria-describedby={`${idBase}-${pregunta.clave}-error`}
+                          aria-invalid={Boolean(erroresCampos[pregunta.clave])}
+                        >
+                          <legend>
+                            {t(pregunta.pregunta)}{' '}
+                            <span className="campo-obligatorio" aria-hidden="true">*</span>
+                          </legend>
+                          <div className="auth-question__options">
+                            {pregunta.opciones.map(([valor, etiqueta]) => (
+                              <label
+                                className="auth-question__option"
+                                key={valor}
+                              >
+                                <input
+                                  type="radio"
+                                  name={`${idBase}-${pregunta.clave}`}
+                                  value={valor}
+                                  required
+                                  aria-required="true"
+                                  checked={
+                                    respuestasPerfil[pregunta.clave] === valor
+                                  }
+                                  onChange={() => {
+                                    setRespuestasPerfil((actual) => ({
+                                      ...actual,
+                                      [pregunta.clave]: valor,
+                                    }) as Partial<PerfilInversor>)
+                                    setErroresCampos((actuales) => ({
+                                      ...actuales,
+                                      [pregunta.clave]: '',
+                                    }))
+                                  }}
+                                />
+                                <span>{t(etiqueta)}</span>
+                              </label>
+                            ))}
+                          </div>
+                          <ErrorCampo
+                            id={`${idBase}-${pregunta.clave}-error`}
+                            mensaje={erroresCampos[pregunta.clave] || null}
+                          />
+                        </fieldset>
+                      ))}
+                    </div>
                   )}
 
                   {mensaje !== null && (
@@ -498,15 +732,34 @@ export function PanelAcceso() {
                       ? t('Procesando…')
                       : modo === 'entrar'
                         ? t('Entrar a mi cartera')
-                        : t('Crear cuenta')}
+                        : pasoRegistro === 1
+                          ? t('Continuar')
+                          : t('Crear cuenta')}
                   </button>
+                  {modo === 'registro' && pasoRegistro === 2 && (
+                    <button
+                      type="button"
+                      className="auth-button auth-button--ghost auth-form__back"
+                      onClick={() => {
+                        setPasoRegistro(1)
+                        setError(null)
+                        setErroresCampos({})
+                      }}
+                    >
+                      {t('Volver a datos de cuenta')}
+                    </button>
+                  )}
                   {error !== null && (
                     <p className="formulario-error-general" role="alert" aria-live="assertive">
                       {error}
                     </p>
                   )}
                   <p className="auth-legal">
-                    {t('Al usar tu cuenta aceptas las condiciones de uso.')}{' '}
+                    {t(
+                      modo === 'registro'
+                        ? 'Al crear tu cuenta aceptas las condiciones de uso.'
+                        : 'Al iniciar sesión aceptas las condiciones de uso.',
+                    )}{' '}
                     <Enlace
                       ruta={{ nombre: 'privacidad' }}
                       onClick={cerrarModal}

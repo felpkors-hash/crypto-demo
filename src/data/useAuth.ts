@@ -6,6 +6,7 @@ import {
   limpiarAlmacenLocalSesion,
 } from './sincronizacionCartera'
 import { supabase as clientePorDefecto } from './supabase'
+import type { PerfilInversor } from './perfilInversor'
 
 export type ResultadoAuth =
   | { ok: true; requiereConfirmacionCorreo?: boolean }
@@ -16,6 +17,8 @@ export type PerfilRegistro = {
   apellido: string
   contacto: string
   fecha_nacimiento: string
+  numero_cuenta: string
+  perfil_inversor: PerfilInversor
 }
 
 export function crearMetadataRegistro(perfil: PerfilRegistro): PerfilRegistro {
@@ -24,6 +27,8 @@ export function crearMetadataRegistro(perfil: PerfilRegistro): PerfilRegistro {
     apellido: perfil.apellido.trim(),
     contacto: perfil.contacto.trim(),
     fecha_nacimiento: perfil.fecha_nacimiento,
+    numero_cuenta: perfil.numero_cuenta,
+    perfil_inversor: perfil.perfil_inversor,
   }
 }
 
