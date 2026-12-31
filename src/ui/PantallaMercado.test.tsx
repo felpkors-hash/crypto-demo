@@ -1,11 +1,22 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, within } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ACTIVOS } from '../data/activos'
 import { ContextoMercado } from '../data/contextoMercado'
 import { ContextoReloj } from '../data/contextoReloj'
 import type { PreciosPorActivo } from '../data/tipos'
 import { PantallaMercado } from './PantallaMercado'
+
+vi.mock('../data/useVelas', () => ({
+  useVelas: () => ({
+    velas: [],
+    estadoCarga: 'cargando',
+    error: null,
+    estadoConexion: 'conectando',
+    intentosReconexion: 0,
+    reintentar: () => undefined,
+  }),
+}))
 
 function crearPrecios(
   precio: number | null,
@@ -74,7 +85,7 @@ describe('PantallaMercado', () => {
         </ContextoReloj.Provider>
       </ContextoMercado.Provider>,
     )
-    const marks = [...html.matchAll(/class="market-row__mark">([^<]+)<\/span>/g)]
+    const marks = [...html.matchAll(/class="market-row__mark"[^>]*>([^<]+)<\/span>/g)]
       .map((resultado) => resultado[1])
 
     expect(marks[0]).toBe('123,45 USDT')
@@ -84,16 +95,34 @@ describe('PantallaMercado', () => {
 
   it('mantiene los filtros por sector y el buscador', () => {
     const { container } = renderMercado()
+    const consultas = within(container)
+    const tabla = container.querySelector('.markets-list')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Materias primas' }))
-    expect(container.textContent).toContain('PAXG')
-    expect(container.textContent).not.toContain('BTC')
+    fireEvent.click(consultas.getByRole('button', { name: 'Materias primas' }))
+    expect(tabla?.textContent).toContain('PAXG')
+    expect(tabla?.textContent).not.toContain('BTC')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Todos los mercados' }))
-    fireEvent.change(screen.getByRole('searchbox'), {
+    fireEvent.click(consultas.getByRole('button', { name: 'Todos los mercados' }))
+    fireEvent.change(consultas.getByRole('searchbox'), {
       target: { value: 'POL' },
     })
-    expect(container.textContent).toContain('POL')
-    expect(container.textContent).not.toContain('PAXG')
+    expect(tabla?.textContent).toContain('POL')
+    expect(tabla?.textContent).not.toContain('PAXG')
+  })
+
+  it('filtra la tabla por activos en alza o en baja', () => {
+    const spot = crearPrecios(100, 1.5)
+    spot.BTCUSDT = { ...spot.BTCUSDT, cambio24h: -2.1 }
+    const { container } = renderMercado(spot)
+    const consultas = within(container)
+    const tabla = container.querySelector('.markets-list')
+
+    fireEvent.click(consultas.getByRole('button', { name: 'En baja' }))
+    expect(tabla?.textContent).toContain('BTC')
+    expect(tabla?.textContent).not.toContain('ETH')
+
+    fireEvent.click(consultas.getByRole('button', { name: 'En alza' }))
+    expect(tabla?.textContent).not.toContain('BTC')
+    expect(tabla?.textContent).toContain('ETH')
   })
 })

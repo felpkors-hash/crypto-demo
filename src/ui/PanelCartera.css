@@ -3,7 +3,7 @@
   border-radius: var(--radio);
   background: linear-gradient(
     180deg,
-    rgba(17, 28, 40, 0.92),
+    rgba(18, 29, 25, 0.92),
     var(--fondo-elevado)
   );
   box-shadow: var(--sombra);
@@ -38,7 +38,7 @@
 }
 
 .cartera__titulo h2 {
-  color: #f1f5f9;
+  color: var(--texto);
   font-size: clamp(1.2rem, 2.4vw, 1.45rem);
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -88,7 +88,7 @@
   padding: 11px 12px;
   border: 1px solid var(--borde);
   border-radius: 12px;
-  background: rgba(7, 11, 16, 0.38);
+  background: rgba(13, 24, 20, 0.38);
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -102,7 +102,7 @@
 
 .cartera__metrica dd {
   margin: 0;
-  color: #f8fafc;
+  color: var(--texto);
   font-size: 0.95rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -138,7 +138,7 @@
   padding: clamp(13px, 2vw, 16px);
   border: 1px solid var(--borde);
   border-radius: 14px;
-  background: rgba(7, 11, 16, 0.28);
+  background: rgba(13, 24, 20, 0.28);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -152,7 +152,7 @@
 
 .operacion__cabecera h3,
 .historial__cabecera-seccion h3 {
-  color: #f1f5f9;
+  color: var(--texto);
   font-size: 1rem;
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -197,7 +197,7 @@
   padding: 2px;
   border: 1px solid var(--borde-fuerte);
   border-radius: 999px;
-  background: rgba(7, 11, 16, 0.55);
+  background: rgba(13, 24, 20, 0.55);
 }
 
 .selector-unidad__boton {
@@ -228,7 +228,7 @@
 
 .selector-unidad__boton--activo,
 .selector-unidad__boton--activo:hover {
-  color: #04121c;
+  color: #0d1814;
   background: var(--acento);
 }
 
@@ -249,7 +249,7 @@
   min-width: 0;
   border: 1px solid var(--borde-fuerte);
   border-radius: 10px;
-  background: rgba(7, 11, 16, 0.55);
+  background: rgba(13, 24, 20, 0.55);
   overflow: hidden;
   transition: border-color 0.18s ease;
 }
@@ -270,7 +270,7 @@
   padding: 10px 11px;
   border: 0;
   background: transparent;
-  color: #f8fafc;
+  color: var(--texto);
   font: inherit;
   font-size: 0.98rem;
   font-variant-numeric: tabular-nums;
@@ -310,7 +310,7 @@
   padding: 11px 12px;
   border: 1px solid var(--borde);
   border-radius: 12px;
-  background: rgba(7, 11, 16, 0.38);
+  background: rgba(13, 24, 20, 0.38);
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -356,7 +356,7 @@
 
 .vista-previa__destacado dt,
 .vista-previa__destacado dd {
-  color: #f8fafc;
+  color: var(--texto);
   font-weight: 700;
 }
 
@@ -416,7 +416,7 @@
   padding: 11px 12px;
   border: 1px solid var(--borde);
   border-radius: 12px;
-  background: rgba(7, 11, 16, 0.34);
+  background: rgba(13, 24, 20, 0.34);
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -446,9 +446,9 @@
 }
 
 .historial__tipo--venta {
-  color: #bae6fd;
-  border-color: rgba(56, 189, 248, 0.35);
-  background: rgba(56, 189, 248, 0.09);
+  color: #bdecd6;
+  border-color: rgba(189, 236, 214, 0.35);
+  background: rgba(189, 236, 214, 0.09);
 }
 
 .historial__fecha {
@@ -517,7 +517,7 @@
   padding: 4px;
   border: 1px solid var(--borde);
   border-radius: 12px;
-  background: rgba(7, 11, 16, 0.42);
+  background: rgba(13, 24, 20, 0.42);
   overflow-x: auto;
 }
 
@@ -540,7 +540,7 @@
 }
 
 .cartera__pestana:hover {
-  color: #f1f5f9;
+  color: var(--texto);
 }
 
 .cartera__pestana:focus-visible {
@@ -550,9 +550,9 @@
 
 .cartera__pestana--activa,
 .cartera__pestana--activa:hover {
-  color: #f8fafc;
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.35);
+  color: var(--texto);
+  background: rgba(189, 236, 214, 0.14);
+  border-color: rgba(189, 236, 214, 0.35);
 }
 
 .cartera__panel {
@@ -578,14 +578,14 @@
   padding: 10px 12px;
   border: 1px solid var(--borde);
   border-radius: 10px;
-  background: rgba(7, 11, 16, 0.3);
+  background: rgba(13, 24, 20, 0.3);
   color: var(--texto-suave);
   font-size: 0.78rem;
   line-height: 1.4;
 }
 
 .apalancamiento__estado strong {
-  color: #f8fafc;
+  color: var(--texto);
   font-variant-numeric: tabular-nums;
 }
 
@@ -652,9 +652,9 @@
 }
 
 .apalancamiento__aviso--info {
-  border-color: rgba(56, 189, 248, 0.4);
-  background: rgba(56, 189, 248, 0.1);
-  color: #bae6fd;
+  border-color: rgba(189, 236, 214, 0.4);
+  background: rgba(189, 236, 214, 0.1);
+  color: #bdecd6;
 }
 
 .apalancamiento__aviso--error {
@@ -693,7 +693,7 @@
   padding: clamp(12px, 2vw, 16px);
   border: 1px solid var(--borde);
   border-radius: 14px;
-  background: rgba(7, 11, 16, 0.28);
+  background: rgba(13, 24, 20, 0.28);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -712,7 +712,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #f1f5f9;
+  color: var(--texto);
   font-size: 0.9rem;
   flex-wrap: wrap;
 }
@@ -772,9 +772,9 @@
 
 .historial__tipo--cierre,
 .historial__tipo--parcial {
-  color: #bae6fd;
-  border-color: rgba(56, 189, 248, 0.35);
-  background: rgba(56, 189, 248, 0.09);
+  color: #bdecd6;
+  border-color: rgba(189, 236, 214, 0.35);
+  background: rgba(189, 236, 214, 0.09);
 }
 
 .historial__tipo--liquidacion {

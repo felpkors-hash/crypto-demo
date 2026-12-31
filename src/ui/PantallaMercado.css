@@ -3,7 +3,7 @@
   padding: clamp(14px, 2.2vw, 20px);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
-  background: linear-gradient(180deg, rgba(17, 28, 40, 0.92), var(--fondo-elevado));
+  background: linear-gradient(180deg, rgba(18, 29, 25, 0.92), var(--fondo-elevado));
   box-shadow: var(--sombra);
 }
 
@@ -17,7 +17,7 @@
 }
 
 .grafico__cabecera h2 {
-  color: #f1f5f9;
+  color: var(--texto);
   font-size: clamp(1.02rem, 2vw, 1.18rem);
   font-weight: 650;
   letter-spacing: -0.015em;
@@ -43,7 +43,7 @@
   padding: 4px;
   border: 1px solid var(--borde);
   border-radius: 12px;
-  background: rgba(7, 11, 16, 0.45);
+  background: rgba(13, 24, 20, 0.45);
   max-width: 100%;
   overflow-x: auto;
 }
@@ -67,7 +67,7 @@
 
 .intervalos__boton:hover {
   color: var(--texto);
-  background: rgba(125, 153, 179, 0.1);
+  background: rgba(170, 184, 176, 0.1);
 }
 
 .intervalos__boton:focus-visible,
@@ -77,14 +77,14 @@
 }
 
 .intervalos__boton--activo {
-  color: #04121c;
+  color: #0d1814;
   background: var(--acento);
   border-color: rgba(255, 255, 255, 0.18);
 }
 
 .intervalos__boton--activo:hover {
-  color: #04121c;
-  background: #7dd3fc;
+  color: #0d1814;
+  background: #d4f2e2;
 }
 
 .grafico__cuerpo {
@@ -93,7 +93,7 @@
   border: 1px solid var(--borde);
   border-radius: 12px;
   overflow: hidden;
-  background: #0a1118;
+  background: #101a16;
 }
 
 .grafico__lienzo {
@@ -113,24 +113,24 @@
   padding: 20px;
   text-align: center;
   color: var(--texto-suave);
-  background: rgba(7, 11, 16, 0.72);
+  background: rgba(13, 24, 20, 0.72);
   backdrop-filter: blur(2px);
 }
 
 .grafico__reintentar {
   min-height: 38px;
   padding: 8px 16px;
-  border: 1px solid rgba(56, 189, 248, 0.5);
+  border: 1px solid rgba(189, 236, 214, 0.5);
   border-radius: 10px;
-  background: rgba(56, 189, 248, 0.14);
-  color: #bae6fd;
+  background: rgba(189, 236, 214, 0.14);
+  color: #bdecd6;
   font-size: 0.82rem;
   font-weight: 650;
   cursor: pointer;
 }
 
 .grafico__reintentar:hover {
-  background: rgba(56, 189, 248, 0.24);
+  background: rgba(189, 236, 214, 0.24);
 }
 
 @media (max-width: 640px) {

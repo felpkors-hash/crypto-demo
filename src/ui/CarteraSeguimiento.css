@@ -6,7 +6,7 @@
   padding: clamp(16px, 2.4vw, 22px);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
-  background: linear-gradient(180deg, rgba(17, 28, 40, 0.92), var(--fondo-elevado));
+  background: linear-gradient(180deg, rgba(18, 29, 25, 0.92), var(--fondo-elevado));
   box-shadow: var(--sombra);
 }
 
@@ -24,7 +24,7 @@
 
 .seguimiento-card__header h2,
 .escenarios-guardados h3 {
-  color: #f1f5f9;
+  color: var(--texto);
   font-size: clamp(1.05rem, 2vw, 1.3rem);
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -43,10 +43,10 @@
   align-items: center;
   min-height: 25px;
   padding: 4px 9px;
-  border: 1px solid rgba(56, 189, 248, 0.32);
+  border: 1px solid rgba(189, 236, 214, 0.32);
   border-radius: 999px;
-  background: rgba(56, 189, 248, 0.09);
-  color: #bae6fd;
+  background: rgba(189, 236, 214, 0.09);
+  color: #bdecd6;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.025em;
@@ -89,7 +89,7 @@
   padding: 13px;
   border: 1px solid var(--borde);
   border-radius: 13px;
-  background: rgba(7, 11, 16, 0.28);
+  background: rgba(13, 24, 20, 0.28);
 }
 
 .seguimiento-form--crear {
@@ -117,8 +117,8 @@
   padding: 8px 10px;
   border: 1px solid var(--borde-fuerte);
   border-radius: 9px;
-  background: rgba(7, 11, 16, 0.68);
-  color: #f8fafc;
+  background: rgba(13, 24, 20, 0.68);
+  color: var(--texto);
   font: inherit;
   font-size: 0.82rem;
 }
@@ -137,7 +137,7 @@
 }
 
 .seguimiento-form__heading h3 {
-  color: #f1f5f9;
+  color: var(--texto);
   font-size: 0.91rem;
   font-weight: 650;
 }
@@ -170,7 +170,7 @@
   padding: 10px 12px;
   border: 1px solid var(--borde);
   border-radius: 11px;
-  background: rgba(7, 11, 16, 0.34);
+  background: rgba(13, 24, 20, 0.34);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -182,7 +182,7 @@
 }
 
 .seguimiento-summary > div strong {
-  color: #f8fafc;
+  color: var(--texto);
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -203,11 +203,11 @@
   padding: 13px;
   border: 1px solid var(--borde);
   border-radius: 12px;
-  background: rgba(7, 11, 16, 0.3);
+  background: rgba(13, 24, 20, 0.3);
 }
 
 .seguimiento-asset h3 {
-  color: #f8fafc;
+  color: var(--texto);
   font-size: 0.92rem;
   font-weight: 700;
 }
@@ -243,7 +243,7 @@
 .seguimiento-asset dd,
 .escenario-result dd {
   margin: 3px 0 0;
-  color: #f8fafc;
+  color: var(--texto);
   font-size: 0.8rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -291,16 +291,16 @@
   padding: 6px 12px;
   border: 1px solid var(--borde-fuerte);
   border-radius: 9px;
-  background: rgba(7, 11, 16, 0.5);
+  background: rgba(13, 24, 20, 0.5);
   color: var(--texto-suave);
   font: inherit;
   cursor: pointer;
 }
 
 .escenario-side button.is-active {
-  border-color: rgba(56, 189, 248, 0.55);
-  background: rgba(56, 189, 248, 0.14);
-  color: #e0f2fe;
+  border-color: rgba(189, 236, 214, 0.55);
+  background: rgba(189, 236, 214, 0.14);
+  color: var(--acento);
 }
 
 .escenario-reference,
@@ -380,7 +380,7 @@
   padding: 11px 12px;
   border: 1px solid var(--borde);
   border-radius: 10px;
-  background: rgba(7, 11, 16, 0.28);
+  background: rgba(13, 24, 20, 0.28);
 }
 
 .escenarios-guardados__heading div {
@@ -390,7 +390,7 @@
 }
 
 .escenarios-guardados__heading strong {
-  color: #f1f5f9;
+  color: var(--texto);
   font-size: 0.82rem;
 }
 

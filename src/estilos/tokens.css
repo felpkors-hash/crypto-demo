@@ -1,18 +1,20 @@
 :root {
-  --fondo: #070b10;
-  --fondo-elevado: rgba(13, 22, 32, 0.88);
-  --fondo-control: rgba(20, 32, 46, 0.9);
-  --borde: rgba(125, 153, 179, 0.18);
-  --borde-fuerte: rgba(125, 153, 179, 0.32);
-  --texto: #dbe7f3;
-  --texto-suave: #8fa6bc;
-  --texto-tenue: #6d849a;
-  --acento: #38bdf8;
-  --verde: #22c55e;
-  --rojo: #ef4444;
-  --ambar: #f59e0b;
-  --radio: 18px;
-  --sombra: 0 18px 46px rgba(0, 0, 0, 0.36);
-  --ancho-contenido: 1120px;
-  --foco: rgba(56, 189, 248, 0.65);
+  --fondo: #0d1814;
+  --fondo-menu: #0c1713;
+  --fondo-elevado: #121d19;
+  --fondo-control: #101a16;
+  --fondo-seleccion: #263b33;
+  --borde: #2a3834;
+  --borde-fuerte: #3b4b45;
+  --texto: #edf3ef;
+  --texto-suave: #aab8b0;
+  --texto-tenue: #82928a;
+  --acento: #bdecd6;
+  --verde: #62c991;
+  --rojo: #ef7777;
+  --ambar: #dfb466;
+  --radio: 12px;
+  --sombra: 0 12px 32px rgba(0, 0, 0, 0.2);
+  --ancho-contenido: 1600px;
+  --foco: rgba(189, 236, 214, 0.75);
 }

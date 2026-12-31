@@ -170,21 +170,21 @@ export function GraficoVelas({
     const chart = createChart(contenedor, {
       autoSize: true,
       layout: {
-        background: { type: ColorType.Solid, color: '#0a1118' },
-        textColor: '#8fa6bc',
+        background: { type: ColorType.Solid, color: '#101a16' },
+        textColor: '#aab8b0',
         attributionLogo: true,
         fontFamily: "'Inter', system-ui, sans-serif",
         fontSize: 12,
       },
       grid: {
-        vertLines: { color: 'rgba(125, 153, 179, 0.08)' },
-        horzLines: { color: 'rgba(125, 153, 179, 0.08)' },
+        vertLines: { color: 'rgba(170, 184, 176, 0.08)' },
+        horzLines: { color: 'rgba(170, 184, 176, 0.08)' },
       },
       rightPriceScale: {
-        borderColor: 'rgba(125, 153, 179, 0.22)',
+        borderColor: 'rgba(170, 184, 176, 0.22)',
       },
       timeScale: {
-        borderColor: 'rgba(125, 153, 179, 0.22)',
+        borderColor: 'rgba(170, 184, 176, 0.22)',
         timeVisible: true,
         secondsVisible: false,
         tickMarkFormatter: (

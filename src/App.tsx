@@ -181,11 +181,12 @@ function App() {
       <ContextoNavegacion.Provider value={{ ruta, navegar }}>
         <ProveedorCartera>
           <div className="app-shell">
-            <header className="app-topbar">
+            <aside className="app-sidebar">
               <Enlace className="app-brand" ruta={{ nombre: 'mercados' }}>
                 <span className="app-brand__mark">E</span>
                 <span className="app-brand__accent">EyesFX</span>
               </Enlace>
+              <p className="app-sidebar__label">{t('Espacio de trabajo')}</p>
               <nav
                 className="app-navigation"
                 aria-label={t('Navegación principal')}
@@ -196,6 +197,7 @@ function App() {
                     <Enlace
                       key={item.id}
                       ruta={item.ruta}
+                      title={t(item.etiqueta)}
                       className={
                         activo
                           ? 'app-navigation__link is-active'
@@ -203,45 +205,66 @@ function App() {
                       }
                       aria-current={activo ? 'page' : undefined}
                     >
+                      <span
+                        className={`app-navigation__icon app-navigation__icon--${item.id}`}
+                        aria-hidden="true"
+                      />
                       {t(item.etiqueta)}
                     </Enlace>
                   )
                 })}
               </nav>
-              <SelectorIdioma />
-              <PanelAcceso />
-            </header>
-            <AvisoSincronizacion />
-            <Suspense
-              fallback={
-                <main className="app-content" role="status">
-                  {t('Cargando pantalla…')}
-                </main>
-              }
-            >
-              <ContenidoRuta ruta={ruta} />
-            </Suspense>
-            <footer className="app-footer">
-              <p className="app-footer__disclaimer">
-                {t(
-                  'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.',
-                )}
-              </p>
-              <nav
-                className="app-footer__nav"
-                aria-label={t('Navegación del pie de página')}
+              <div className="app-sidebar__status">
+                <span>{t('Datos de mercado')}</span>
+              </div>
+            </aside>
+            <div className="app-workspace">
+              <header className="app-topbar">
+                <Enlace className="app-topbar__mobile-brand" ruta={{ nombre: 'mercados' }}>
+                  <span className="app-brand__mark">E</span>
+                  <span className="app-brand__accent">EyesFX</span>
+                </Enlace>
+                <div className="app-topbar__context">
+                  <span>{t('EyesFX · Simulación y análisis educativo')}</span>
+                  <strong>{tituloDeRuta(ruta, t)}</strong>
+                </div>
+                <div className="app-topbar__actions">
+                  <SelectorIdioma />
+                  <PanelAcceso />
+                </div>
+              </header>
+              <AvisoSincronizacion />
+              <Suspense
+                fallback={
+                  <main className="app-content" role="status">
+                    {t('Cargando pantalla…')}
+                  </main>
+                }
               >
-                <Enlace ruta={{ nombre: 'informacion' }}>
-                  {t('Cómo funciona')}
-                </Enlace>
-                <Enlace ruta={{ nombre: 'privacidad' }}>
-                  {t('Política de privacidad')}
-                </Enlace>
-                <Enlace ruta={{ nombre: 'terminos' }}>
-                  {t('Términos de uso')}
-                </Enlace>
-              </nav>
-            </footer>
+                <ContenidoRuta ruta={ruta} />
+              </Suspense>
+              <footer className="app-footer">
+                <p className="app-footer__disclaimer">
+                  {t(
+                    'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.',
+                  )}
+                </p>
+                <nav
+                  className="app-footer__nav"
+                  aria-label={t('Navegación del pie de página')}
+                >
+                  <Enlace ruta={{ nombre: 'informacion' }}>
+                    {t('Cómo funciona')}
+                  </Enlace>
+                  <Enlace ruta={{ nombre: 'privacidad' }}>
+                    {t('Política de privacidad')}
+                  </Enlace>
+                  <Enlace ruta={{ nombre: 'terminos' }}>
+                    {t('Términos de uso')}
+                  </Enlace>
+                </nav>
+              </footer>
+            </div>
             <DialogoMigracion />
             <nav
               className="mobile-navigation"
