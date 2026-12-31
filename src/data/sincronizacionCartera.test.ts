@@ -20,6 +20,7 @@ import type { EstadoCartera } from './carteraUnificada'
 import {
   crearColaAsincrona,
   crearContadorSesion,
+  ejecutarLiquidacionCatchUpRemota,
   ejecutarLiquidacionRemota,
   ejecutarOperacionRemota,
   limpiarAlmacenLocalSesion,
@@ -149,6 +150,81 @@ function estadoConPosicionLong(): EstadoCartera {
 }
 
 describe('sincronizacionCartera', () => {
+  it('reintenta una liquidación de catch-up tras conflicto sin perderla ni duplicarla', async () => {
+    const { repositorio, filas } = crearRepositorioEnMemoria()
+    const creado = await repositorio.crear('u1', estadoConPosicionLong())
+    expect(creado.ok).toBe(true)
+    if (!creado.ok) return
+
+    const posicion = creado.valor.estado.posiciones[0]
+    if (!posicion) throw new Error('Falta posición de prueba')
+    const liquidacion = {
+      tipo: 'liquidacion' as const,
+      timestamp: 200,
+      posicion,
+      precioMark: 40_000,
+      precioLiquidacion: 45_000,
+      resultado: {
+        posicionId: posicion.id,
+        timestamp: 200,
+        montoDevuelto: 0,
+        pnlNeto: -1025,
+      },
+      origen: 'automatica' as const,
+    }
+
+    let provocarConflicto = true
+    const repositorioConConflicto: RepositorioCarteraRemota = {
+      ...repositorio,
+      async guardar(userId, estado, versionEsperada) {
+        if (provocarConflicto) {
+          provocarConflicto = false
+          const concurrente = await repositorio.guardar(
+            userId,
+            {
+              ...creado.valor.estado,
+              cartera: {
+                ...creado.valor.estado.cartera,
+                saldo: creado.valor.estado.cartera.saldo - 1,
+              },
+            },
+            versionEsperada,
+          )
+          expect(concurrente.ok).toBe(true)
+        }
+        return repositorio.guardar(userId, estado, versionEsperada)
+      },
+    }
+
+    const conflicto = await ejecutarLiquidacionCatchUpRemota(
+      repositorioConConflicto,
+      creado.valor,
+      liquidacion,
+    )
+    expect(conflicto.conflicto).toBe(true)
+
+    const guardado = await ejecutarLiquidacionCatchUpRemota(
+      repositorioConConflicto,
+      conflicto.registro,
+      liquidacion,
+    )
+    expect(guardado.guardado).toBe(true)
+
+    const repetido = await ejecutarLiquidacionCatchUpRemota(
+      repositorioConConflicto,
+      guardado.registro,
+      liquidacion,
+    )
+    expect(repetido.guardado).toBe(true)
+    expect(repetido.liquidadas).toHaveLength(0)
+    expect(filas.get('u1')?.estado.posiciones).toHaveLength(0)
+    expect(
+      filas.get('u1')?.estado.operacionesApalancadas.filter(
+        (operacion) => operacion.tipo === 'liquidacion',
+      ),
+    ).toHaveLength(1)
+  })
+
   it('detecta si una cartera tiene datos reales distintos del estado inicial', () => {
     expect(tieneDatosCartera(crearEstadoCarteraInicial())).toBe(false)
     expect(tieneDatosCartera(estadoConCompra())).toBe(true)

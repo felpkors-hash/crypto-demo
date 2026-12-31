@@ -190,6 +190,40 @@ describe('detección de cruce', () => {
 })
 
 describe('orden temporal y una sola liquidación', () => {
+  it('solo evalúa cada posición desde la vela de su apertura', async () => {
+    const aperturaAntigua = 1_000_000_000_000
+    const aperturaNueva = aperturaAntigua + 120_000
+    const antigua = crearPosicion({
+      id: 'pos-antigua',
+      timestamp: aperturaAntigua,
+    })
+    const nueva = crearPosicion({
+      id: 'pos-nueva',
+      timestamp: aperturaNueva,
+    })
+    const precioLiq = precioLiquidacion(antigua, CONFIG_POR_DEFECTO)
+    const velas = [
+      vela(aperturaAntigua, aperturaAntigua + 60_000, precioLiq, precioLiq),
+      vela(aperturaNueva, aperturaNueva + 60_000, 50_100, precioLiq + 1),
+    ]
+
+    const resultado = await ejecutarCatchUpLiquidaciones(
+      estadoConPosiciones([antigua, nueva]),
+      {
+        obtenerVelasMark: async () => velas,
+        ahora: aperturaNueva + 120_000,
+        persistir: false,
+      },
+    )
+
+    expect(resultado.liquidadas.map((op) => op.posicion.id)).toEqual([
+      'pos-antigua',
+    ])
+    expect(resultado.estado.posiciones.map((posicion) => posicion.id)).toEqual([
+      'pos-nueva',
+    ])
+  })
+
   it('procesa la primera vela que cruza y registra una sola liquidación', async () => {
     const posicion = crearPosicion({
       timestamp: 1_000_000_000_000,
@@ -403,6 +437,40 @@ describe('reinicio y reintento', () => {
 })
 
 describe('errores de red', () => {
+  it('persiste mediante el callback remoto sin consultar localStorage', async () => {
+    const posicion = crearPosicion({
+      timestamp: 1_000_000_000_000,
+      lado: 'long',
+    })
+    const precioLiq = precioLiquidacion(posicion, CONFIG_POR_DEFECTO)
+    let liquidacionesPersistidas = 0
+
+    vi.stubGlobal('localStorage', undefined)
+    const resultado = await ejecutarCatchUpLiquidaciones(
+      estadoConPosiciones([posicion]),
+      {
+        obtenerVelasMark: async () => [
+          vela(
+            1_000_000_000_000,
+            1_000_000_060_000,
+            50_100,
+            precioLiq,
+          ),
+        ],
+        ahora: 1_000_000_120_000,
+        persistir: true,
+        persistirLiquidacion: async () => {
+          liquidacionesPersistidas += 1
+          return true
+        },
+      },
+    )
+    vi.unstubAllGlobals()
+
+    expect(resultado.completado).toBe(true)
+    expect(liquidacionesPersistidas).toBe(1)
+  })
+
   it('fallo de HTTP deja el catch-up incompleto y no liquida con historial parcial', async () => {
     const posicion = crearPosicion({
       timestamp: 1_000_000_000_000,

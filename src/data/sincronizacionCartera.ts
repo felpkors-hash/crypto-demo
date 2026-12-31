@@ -315,13 +315,15 @@ export async function ejecutarLiquidacionRemota(
   simbolo: string,
   mark: PrecioEnVivo,
   ahora: number,
+  evaluar: (
+    estado: EstadoCartera,
+  ) => {
+    estado: EstadoCartera
+    liquidadas: OperacionLiquidacion[]
+    bloqueo: BloqueoOperacion | null
+  } = (estado) => liquidarConMarkPrice(estado, simbolo, mark, ahora),
 ): Promise<ResultadoLiquidacionRemota> {
-  const evaluacion = liquidarConMarkPrice(
-    registroActual.estado,
-    simbolo,
-    mark,
-    ahora,
-  )
+  const evaluacion = evaluar(registroActual.estado)
 
   if (evaluacion.liquidadas.length === 0) {
     return {
@@ -430,6 +432,61 @@ export async function ejecutarLiquidacionRemota(
     resultadoIncierto: false,
     error: guardado.error,
   }
+}
+
+export async function ejecutarLiquidacionCatchUpRemota(
+  repositorio: RepositorioCarteraRemota,
+  registroActual: RegistroCarteraRemota,
+  liquidacion: OperacionLiquidacion,
+): Promise<ResultadoLiquidacionRemota> {
+  const evaluador = (estado: EstadoCartera) => {
+    if (
+      estado.operacionesApalancadas.some(
+        (operacion) =>
+          operacion.tipo === 'liquidacion' &&
+          operacion.posicion.id === liquidacion.posicion.id,
+      )
+    ) {
+      return { estado, liquidadas: [], bloqueo: null }
+    }
+
+    if (!estado.posiciones.some((p) => p.id === liquidacion.posicion.id)) {
+      return { estado, liquidadas: [], bloqueo: null }
+    }
+
+    return {
+      estado: {
+        ...estado,
+        cartera: {
+          saldo: estado.cartera.saldo,
+          activos: estado.cartera.activos.map((activo) => ({ ...activo })),
+        },
+        posiciones: estado.posiciones
+          .filter((posicion) => posicion.id !== liquidacion.posicion.id)
+          .map((posicion) => ({ ...posicion })),
+        operacionesApalancadas: [
+          ...estado.operacionesApalancadas,
+          liquidacion,
+        ],
+      },
+      liquidadas: [liquidacion],
+      bloqueo: null,
+    }
+  }
+
+  return ejecutarLiquidacionRemota(
+    repositorio,
+    registroActual,
+    liquidacion.posicion.simbolo,
+    {
+      precio: liquidacion.precioMark,
+      actualizadoEn: liquidacion.timestamp,
+      estado: 'conectado',
+      intentosReconexion: 0,
+    },
+    liquidacion.timestamp,
+    evaluador,
+  )
 }
 
 export function crearColaAsincrona() {

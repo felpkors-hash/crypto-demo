@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ContextoAuth, useAuthApp } from '../data/contextoAuth'
 import { ContextoCartera } from '../data/contextoCartera'
@@ -21,7 +21,7 @@ import { usePreciosActivos } from '../data/usePreciosEnVivo'
 import { useReloj } from '../data/useReloj'
 import type { PreciosPorActivo } from '../data/tipos'
 import {
-  ejecutarCatchUpLiquidacionesPersistida,
+  ejecutarCatchUpLiquidaciones,
   obtenerVelasMarkHistoricas,
 } from '../data/catchUpLiquidaciones'
 import { CLAVE_ALMACEN_CARTERA_UNIFICADA } from '../data/almacenCarteraUnificada'
@@ -74,15 +74,48 @@ function CarteraPrivada({
   })
   const ultimosEvaluados = useRef<UltimosMarksEvaluados>({})
   const cargandoAnterior = useRef(cartera.cargandoCartera)
-  const catchUpEjecutado = useRef(false)
+  const intentoCatchUpActual = useRef(-1)
+  const catchUpEnCursoRef = useRef(false)
+  const catchUpPendienteRef = useRef(false)
+  const [intentoCatchUp, setIntentoCatchUp] = useState(0)
+  const [catchUpPendiente, setCatchUpPendiente] = useState(false)
+  const [catchUpEjecutando, setCatchUpEjecutando] = useState(false)
+  const [avisoCatchUp, setAvisoCatchUp] = useState(false)
   const {
     liquidarPorMark,
     cargandoCartera,
     migracionPendiente,
     estado,
     recargarCartera,
+    limpiarAvisoSincronizacion,
+    resultadoIncierto,
+    abrir: abrirCartera,
+    persistirLiquidacionCatchUp,
   } = cartera
   const versionSesion = auth.versionSesion
+  const reintentarCatchUp = useCallback(() => {
+    if (catchUpEnCursoRef.current) {
+      return
+    }
+    if (estado.posiciones.length === 0) {
+      catchUpPendienteRef.current = false
+      setCatchUpPendiente(false)
+      setAvisoCatchUp(false)
+      setCatchUpEjecutando(false)
+      return
+    }
+    limpiarAvisoSincronizacion()
+    if (resultadoIncierto) {
+      void recargarCartera()
+    }
+    setIntentoCatchUp((actual) => actual + 1)
+    setCatchUpEjecutando(true)
+  }, [
+    estado.posiciones.length,
+    limpiarAvisoSincronizacion,
+    recargarCartera,
+    resultadoIncierto,
+  ])
 
   useEffect(() => {
     ultimosEvaluados.current = {}
@@ -101,24 +134,35 @@ function CarteraPrivada({
     if (
       cargandoCartera ||
       migracionPendiente !== null ||
-      catchUpEjecutado.current
+      intentoCatchUpActual.current === intentoCatchUp
     ) {
       return
     }
 
     const posicionesAbiertas = estado.posiciones
     if (posicionesAbiertas.length === 0) {
-      catchUpEjecutado.current = true
+      catchUpPendienteRef.current = false
+      intentoCatchUpActual.current = intentoCatchUp
       return
     }
 
-    catchUpEjecutado.current = true
+    intentoCatchUpActual.current = intentoCatchUp
+    catchUpEnCursoRef.current = true
+    catchUpPendienteRef.current = true
 
-    void ejecutarCatchUpLiquidacionesPersistida(estado, {
-      obtenerVelasMark: obtenerVelasMarkHistoricas,
-      ahora,
-      persistir: true,
-    })
+    void Promise.resolve()
+      .then(() => {
+        setCatchUpPendiente(true)
+        setCatchUpEjecutando(true)
+        return ejecutarCatchUpLiquidaciones(estado, {
+          obtenerVelasMark: obtenerVelasMarkHistoricas,
+          ahora,
+          persistir: true,
+          persistirLiquidacion: repositorio
+            ? persistirLiquidacionCatchUp
+            : undefined,
+        })
+      })
       .then((resultado) => {
         if (resultado.liquidadas.length > 0) {
           // Forzar que useCartera recargue el estado desde la fuente de verdad
@@ -133,11 +177,33 @@ function CarteraPrivada({
             )
           }
         }
+        if (resultado.completado) {
+          catchUpPendienteRef.current = false
+          setCatchUpPendiente(false)
+          setAvisoCatchUp(false)
+        } else {
+          setAvisoCatchUp(true)
+        }
+        catchUpEnCursoRef.current = false
+        setCatchUpEjecutando(false)
       })
       .catch((error) => {
+        setAvisoCatchUp(true)
+        catchUpEnCursoRef.current = false
+        setCatchUpEjecutando(false)
         console.error('Error en catch-up de liquidaciones:', error)
       })
-  }, [ahora, cargandoCartera, migracionPendiente, estado, repositorio, usuarioId, recargarCartera])
+  }, [
+    ahora,
+    cargandoCartera,
+    migracionPendiente,
+    estado,
+    repositorio,
+    usuarioId,
+    recargarCartera,
+    intentoCatchUp,
+    persistirLiquidacionCatchUp,
+  ])
 
   useEffect(() => {
     if (cargandoCartera || migracionPendiente !== null) {
@@ -162,8 +228,34 @@ function CarteraPrivada({
     versionSesion,
   ])
 
+  const abrir = useCallback(
+    (solicitud: Parameters<typeof cartera.abrir>[0]) =>
+      catchUpPendienteRef.current
+        ? Promise.resolve({ ok: false as const, error: 'CARGANDO_CARTERA' as const })
+        : abrirCartera(solicitud),
+    [abrirCartera],
+  )
+  const carteraConCatchUp = useMemo(
+    () => ({
+      ...cartera,
+      abrir,
+      catchUpPendiente,
+      avisoCatchUp,
+      catchUpEjecutando,
+      reintentarCatchUp,
+    }),
+    [
+      cartera,
+      abrir,
+      catchUpPendiente,
+      avisoCatchUp,
+      catchUpEjecutando,
+      reintentarCatchUp,
+    ],
+  )
+
   return (
-    <ContextoCartera.Provider value={cartera}>
+    <ContextoCartera.Provider value={carteraConCatchUp}>
       {children}
     </ContextoCartera.Provider>
   )

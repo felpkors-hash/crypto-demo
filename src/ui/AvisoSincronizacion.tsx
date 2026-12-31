@@ -19,7 +19,32 @@ export function AvisoSincronizacion() {
     avisoSincronizacion,
     limpiarAvisoSincronizacion,
     recargarCartera,
+    avisoCatchUp,
+    catchUpEjecutando,
+    reintentarCatchUp,
   } = cartera
+
+  if (avisoCatchUp) {
+    return (
+      <div className="sync-banner sync-banner--alert" role="alert">
+        <p>
+          {t(
+            'No se pudieron comprobar las liquidaciones históricas. Las nuevas operaciones apalancadas están bloqueadas hasta completar la comprobación.',
+          )}
+        </p>
+        <div className="sync-banner__actions">
+          <button
+            type="button"
+            className="auth-button auth-button--ghost"
+            onClick={reintentarCatchUp}
+            disabled={catchUpEjecutando}
+          >
+            {t('Reintentar')}
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   if (avisoSincronizacion !== null) {
     return (

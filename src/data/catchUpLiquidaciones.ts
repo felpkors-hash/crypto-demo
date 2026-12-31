@@ -9,7 +9,6 @@ import type { Posicion } from '../engine'
 import type { EstadoCartera, OperacionLiquidacion } from './carteraUnificada'
 import type { MarkPriceVela } from './binance'
 import {
-  leerEstadoVigente,
   guardarCarteraUnificada,
 } from './almacenCarteraUnificada'
 
@@ -34,6 +33,10 @@ export type OpcionesCatchUp = {
   persistir?: boolean
   /** Almacenamiento local (por defecto localStorage del navegador). */
   almacen?: Storage | null
+  /** Persiste una liquidación en la fuente de verdad configurada. */
+  persistirLiquidacion?: (
+    liquidacion: OperacionLiquidacion,
+  ) => Promise<boolean>
 }
 
 export type ResultadoCatchUp = {
@@ -201,7 +204,9 @@ export async function ejecutarCatchUpLiquidaciones(
     almacen = null,
   } = opciones
 
-  const almacenLocal = almacen ?? obtenerAlmacenLocal()
+  const almacenLocal = opciones.persistirLiquidacion
+    ? null
+    : almacen ?? obtenerAlmacenLocal()
 
   let estadoActual = estadoInicial
   const todasLiquidadas: OperacionLiquidacion[] = []
@@ -277,6 +282,10 @@ export async function ejecutarCatchUpLiquidaciones(
       }
 
       for (const posicion of posicionesAunAbiertas) {
+        if (vela.openTime < posicion.timestamp) {
+          continue
+        }
+
         const evaluacion = evaluarPosicionContraVela(posicion, vela)
 
         if (!evaluacion?.liquida) {
@@ -295,10 +304,10 @@ export async function ejecutarCatchUpLiquidaciones(
           todasLiquidadas.push(...resultadoLiquidacion.liquidadas)
 
           if (persistir) {
-            const guardado = guardarCarteraUnificada(
-              estadoActual,
-              almacenLocal,
-            )
+            const liquidacion = resultadoLiquidacion.liquidadas[0]
+            const guardado = opciones.persistirLiquidacion
+              ? await opciones.persistirLiquidacion(liquidacion)
+              : guardarCarteraUnificada(estadoActual, almacenLocal)
             if (!guardado) {
               errores.push(
                 `No se pudo persistir la liquidación de ${posicion.id}`,
@@ -321,17 +330,14 @@ export async function ejecutarCatchUpLiquidaciones(
 }
 
 /**
- * Versión persistente del catch-up que lee el estado vigente de localStorage
- * antes de empezar, y guarda después de cada liquidación.
+ * Versión local del catch-up que guarda después de cada liquidación.
  */
 export async function ejecutarCatchUpLiquidacionesPersistida(
   estadoEnMemoria: EstadoCartera,
   opciones: OpcionesCatchUp,
 ): Promise<ResultadoCatchUp> {
   const almacen = opciones.almacen ?? obtenerAlmacenLocal()
-  const vigente = leerEstadoVigente(almacen, estadoEnMemoria)
-
-  return ejecutarCatchUpLiquidaciones(vigente, {
+  return ejecutarCatchUpLiquidaciones(estadoEnMemoria, {
     ...opciones,
     almacen,
     persistir: true,

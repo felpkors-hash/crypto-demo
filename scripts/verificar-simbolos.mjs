@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 
 const archivoCatalogo = new URL('../src/data/activos.ts', import.meta.url)
-const inicioCatalogo = 'export const ACTIVOS:'
+const inicioCatalogo = 'export const ACTIVOS ='
 const finCatalogo = '] as const'
 const codigoFuente = await readFile(archivoCatalogo, 'utf8')
 const inicio = codigoFuente.indexOf(inicioCatalogo)

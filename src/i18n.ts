@@ -87,6 +87,8 @@ const ES = {
   'Intervalo de velas': 'Intervalo de velas',
   'Cargando velas de {codigo}…': 'Cargando velas de {codigo}…',
   Reintentar: 'Reintentar',
+  'No se pudieron comprobar las liquidaciones históricas. Las nuevas operaciones apalancadas están bloqueadas hasta completar la comprobación.':
+    'No se pudieron comprobar las liquidaciones históricas. Las nuevas operaciones apalancadas están bloqueadas hasta completar la comprobación.',
   'Tipo de operación': 'Tipo de operación',
   Apalancamiento: 'Apalancamiento',
   'Gráfico de velas de {simbolo} spot': 'Gráfico de velas de {simbolo} spot',
@@ -709,6 +711,8 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Intervalo de velas': 'Intervalo dos candles',
   'Cargando velas de {codigo}…': 'Carregando candles de {codigo}…',
   Reintentar: 'Tentar novamente',
+  'No se pudieron comprobar las liquidaciones históricas. Las nuevas operaciones apalancadas están bloqueadas hasta completar la comprobación.':
+    'Não foi possível verificar as liquidações históricas. Novas operações alavancadas estão bloqueadas até que a verificação seja concluída.',
   'Tipo de operación': 'Tipo de operação',
   Apalancamiento: 'Alavancagem',
   'Gráfico de velas de {simbolo} spot': 'Gráfico de candles de {simbolo} spot',

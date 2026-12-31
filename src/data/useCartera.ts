@@ -37,6 +37,7 @@ import type {
 } from './carteraUnificada'
 import {
   crearColaAsincrona,
+  ejecutarLiquidacionCatchUpRemota,
   ejecutarLiquidacionRemota,
   ejecutarOperacionRemota,
   limpiarAlmacenLocalSesion,
@@ -87,6 +88,10 @@ export type OpcionesUseCartera = {
 export type UseCarteraResultado = {
   estado: EstadoCartera
   modoSincronizacion: 'local' | 'remoto'
+  catchUpPendiente?: boolean
+  catchUpEjecutando?: boolean
+  avisoCatchUp?: boolean
+  reintentarCatchUp?: () => void
   cargandoCartera: boolean
   guardando: boolean
   resultadoIncierto: boolean
@@ -133,6 +138,9 @@ export type UseCarteraResultado = {
     mark: PrecioEnVivo,
     ahora: number,
   ) => Promise<ResultadoLiquidacionAccion>
+  persistirLiquidacionCatchUp?: (
+    liquidacion: OperacionLiquidacion,
+  ) => Promise<boolean>
   reiniciar: () => Promise<ResultadoAccion<void, CodigoErrorUnificada>>
 }
 
@@ -972,6 +980,76 @@ export function useCartera(
     ],
   )
 
+  const persistirLiquidacionCatchUp = useCallback(
+    async (
+      liquidacion: OperacionLiquidacion,
+    ): Promise<boolean> => {
+      if (!modoRemoto || !repositorio || !usuarioId) {
+        return false
+      }
+
+      const sesion = obtenerVersionSesion?.() ?? versionSesion
+      return obtenerEncolar()(async () => {
+        if (!sesionVigente(sesion)) {
+          return false
+        }
+
+        let actual = registroRef.current
+        if (!actual || actual.userId !== usuarioId) {
+          return false
+        }
+
+        iniciarGuardado(sesion)
+        try {
+          for (let intento = 0; intento < 2; intento += 1) {
+            const resultado = await ejecutarLiquidacionCatchUpRemota(
+              repositorio,
+              actual,
+              liquidacion,
+            )
+            if (!sesionVigente(sesion)) {
+              return false
+            }
+            if (resultado.guardado) {
+              actualizarRegistro(resultado.registro)
+              setAvisoSincronizacion(null)
+              return true
+            }
+            if (!resultado.conflicto) {
+              if (resultado.resultadoIncierto) {
+                marcarResultadoIncierto()
+              } else {
+                actualizarRegistro(resultado.registro)
+                setAvisoSincronizacion(textoErrorRemoto(resultado.error ?? 'ERROR_DESCONOCIDO'))
+              }
+              return false
+            }
+            actual = resultado.registro
+            actualizarRegistro(actual)
+          }
+
+          setAvisoSincronizacion(textoErrorRemoto('CONFLICTO_VERSION'))
+          return false
+        } finally {
+          finalizarGuardado(sesion)
+        }
+      })
+    },
+    [
+      actualizarRegistro,
+      finalizarGuardado,
+      iniciarGuardado,
+      marcarResultadoIncierto,
+      modoRemoto,
+      obtenerEncolar,
+      obtenerVersionSesion,
+      repositorio,
+      sesionVigente,
+      usuarioId,
+      versionSesion,
+    ],
+  )
+
   const reiniciar = useCallback(async (): Promise<
     ResultadoAccion<void, CodigoErrorUnificada>
   > => {
@@ -1033,6 +1111,7 @@ export function useCartera(
     cerrar,
     cerrarParcial,
     liquidarPorMark,
+    persistirLiquidacionCatchUp,
     reiniciar,
   }
 }

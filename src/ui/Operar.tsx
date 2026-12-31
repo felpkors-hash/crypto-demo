@@ -180,7 +180,9 @@ export function Operar({ simbolo }: { simbolo: SimboloActivo }) {
                 simbolo={simbolo}
                 mostrarHistorial={false}
                 guardando={cartera.guardando}
-                cargandoCartera={cartera.cargandoCartera}
+                cargandoCartera={
+                  cartera.cargandoCartera || cartera.catchUpPendiente
+                }
                 estado={cartera.estado}
                 mark={mark[simbolo]}
                 ahora={ahora}
