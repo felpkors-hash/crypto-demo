@@ -1734,7 +1734,7 @@
   .mercados-buscador { flex: 1 1 auto; width: 100%; margin-left: 0; }
   .mercados-buscador__input { min-height: 44px; }
   .mercados-sector__boton { min-height: 44px; }
-  .mercados-sectores { flex-wrap: nowrap; margin-inline: -2px; padding: 2px 2px 6px; }
+  .mercados-sectores { flex-wrap: wrap; min-width: 0; max-width: 100%; overflow-x: visible; padding: 2px 2px 6px; }
   .market-row__status::before {
     content: attr(data-label);
     color: var(--texto-tenue);
