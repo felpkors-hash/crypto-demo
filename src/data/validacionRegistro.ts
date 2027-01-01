@@ -43,15 +43,34 @@ export function validarDatosRegistro(
   confirmarContrasena: string,
   fechaNacimiento: string,
 ): string | null {
+  return (
+    validarContrasenaRegistro(contrasena) ??
+    validarConfirmacionContrasena(confirmarContrasena, contrasena) ??
+    validarEdadRegistro(fechaNacimiento)
+  )
+}
+
+export function validarContrasenaRegistro(contrasena: string): string | null {
   const requisitos = evaluarRequisitosContrasena(contrasena)
   if (Object.values(requisitos).some((cumplido) => !cumplido)) {
     return 'La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.'
   }
 
-  if (contrasena !== confirmarContrasena) {
+  return null
+}
+
+export function validarConfirmacionContrasena(
+  confirmarContrasena: string,
+  contrasena: string,
+): string | null {
+  if (confirmarContrasena !== contrasena) {
     return 'Las contraseñas no coinciden.'
   }
 
+  return null
+}
+
+export function validarEdadRegistro(fechaNacimiento: string): string | null {
   if (!esMayorDeEdad(fechaNacimiento)) {
     return 'Debes tener al menos 18 años para crear una cuenta.'
   }

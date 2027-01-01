@@ -100,7 +100,11 @@ describe('PantallaPerfil', () => {
     expect(await screen.findByText('EFX-0123456789ABCDEF')).toBeTruthy()
     expect(screen.getByText('Ana Pérez')).toBeTruthy()
     expect(screen.getByText('ana@ejemplo.com')).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Formulario' })).toBeTruthy()
+    expect(
+      screen.getByRole('heading', { name: 'Perfil de inversor' }),
+    ).toBeTruthy()
+    expect(screen.getByText('Nivel de experiencia')).toBeTruthy()
+    expect(screen.getByText('Horizonte de inversión')).toBeTruthy()
     expect(screen.getByText('Aún no tengo experiencia')).toBeTruthy()
     expect(screen.getByText('De 1 a 3 años')).toBeTruthy()
     expect(screen.getByText('Aprender y explorar')).toBeTruthy()
@@ -113,7 +117,7 @@ describe('PantallaPerfil', () => {
     expect(screen.queryByLabelText(/^Nombre/)).toBeNull()
   })
 
-  it('muestra perfiles históricos sin respuesta esperada y cuentas sin formulario', async () => {
+  it('muestra perfiles históricos sin respuesta esperada y cuentas sin respuestas', async () => {
     mocks.leerDatosPerfilInversor.mockReturnValue({
       numero_cuenta: 'EFX-0123456789ABCDEF',
       perfil_inversor: {
@@ -136,7 +140,7 @@ describe('PantallaPerfil', () => {
     })
     renderPerfil()
     expect(
-      await screen.findByText('No hay respuestas educativas registradas.'),
+      await screen.findByText('Sin respuestas'),
     ).toBeTruthy()
   })
 

@@ -152,7 +152,8 @@ describe('Operar y Cartera', () => {
     expect(htmlOperar).toContain('>Spot</button>')
     expect(htmlOperar).toContain('>Apalancamiento</button>')
     expect(htmlOperar).toContain('aria-selected="true"')
-    expect(htmlOperar).toContain('Compra-Venta de BTC')
+    expect(htmlOperar).toContain('>Comprar BTC</h3>')
+    expect(htmlOperar).toContain('>Vender BTC</h3>')
     expect(htmlOperar).toContain('>Comprar</button>')
 
     const htmlResumen = renderToStaticMarkup(

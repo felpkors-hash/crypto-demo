@@ -44,7 +44,7 @@ function obtenerRespuestasFormulario(
 
   const respuestas: RespuestaFormulario[] = [
     {
-      etiqueta: 'Experiencia',
+      etiqueta: 'Nivel de experiencia',
       respuesta: traducirRespuesta(perfil.experiencia, {
         ninguna: 'Aún no tengo experiencia',
         'menos-un-ano': 'Menos de 1 año',
@@ -53,7 +53,7 @@ function obtenerRespuestasFormulario(
       }),
     },
     {
-      etiqueta: 'Horizonte',
+      etiqueta: 'Horizonte de inversión',
       respuesta: traducirRespuesta(perfil.horizonte, {
         'menos-de-un-ano': 'Menos de 1 año',
         'uno-a-tres': 'De 1 a 3 años',
@@ -258,7 +258,7 @@ export function PantallaPerfil() {
               className="perfil-formulario"
               aria-labelledby={`${idBase}-formulario`}
             >
-              <h3 id={`${idBase}-formulario`}>{t('Formulario')}</h3>
+              <h3 id={`${idBase}-formulario`}>{t('Perfil de inversor')}</h3>
               {respuestasFormulario.length > 0 ? (
                 <dl className="perfil-formulario__respuestas">
                   {respuestasFormulario.map(({ etiqueta, respuesta }) => (
@@ -269,7 +269,7 @@ export function PantallaPerfil() {
                   ))}
                 </dl>
               ) : (
-                <p>{t('No hay respuestas educativas registradas.')}</p>
+                <p>{t('Sin respuestas')}</p>
               )}
             </section>
           </section>

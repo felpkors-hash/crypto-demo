@@ -106,6 +106,10 @@ const ES = {
   Reintentar: 'Reintentar',
   'No se pudieron comprobar las liquidaciones históricas. Las nuevas operaciones apalancadas están bloqueadas hasta completar la comprobación.':
     'No se pudieron comprobar las liquidaciones históricas. Las nuevas operaciones apalancadas están bloqueadas hasta completar la comprobación.',
+  'No se pudieron comprobar las liquidaciones históricas. Las nuevas operaciones apalancadas están bloqueadas hasta completar la comprobación. Los cierres y las liquidaciones en vivo también están detenidos.':
+    'No se pudieron comprobar las liquidaciones históricas. Las nuevas operaciones apalancadas están bloqueadas hasta completar la comprobación. Los cierres y las liquidaciones en vivo también están detenidos.',
+  'Demo educativa: saldo ficticio; no se ejecutan operaciones reales.':
+    'Demo educativa: saldo ficticio; no se ejecutan operaciones reales.',
   'Tipo de operación': 'Tipo de operación',
   Apalancamiento: 'Apalancamiento',
   'Gráfico de velas de {simbolo} spot': 'Gráfico de velas de {simbolo} spot',
@@ -202,14 +206,17 @@ const ES = {
   'Paso {actual} de {total}': 'Paso {actual} de {total}',
   'Datos de cuenta': 'Datos de cuenta',
   Formulario: 'Formulario',
+  'Perfil de inversor': 'Perfil de inversor',
   'Perfil educativo': 'Perfil educativo',
   Experiencia: 'Experiencia',
   'Nivel de experiencia': 'Nivel de experiencia',
   Horizonte: 'Horizonte',
+  'Horizonte de inversión': 'Horizonte de inversión',
   Objetivo: 'Objetivo',
   'Tolerancia al riesgo': 'Tolerancia al riesgo',
   'Conocimiento financiero': 'Conocimiento financiero',
   'No hay respuestas educativas registradas.': 'No hay respuestas educativas registradas.',
+  'Sin respuestas': 'Sin respuestas',
   Continuar: 'Continuar',
   'Volver a datos de cuenta': 'Volver a datos de cuenta',
   'Acepto que se guarden mis datos.': 'Acepto que se guarden mis datos.',
@@ -299,6 +306,13 @@ const ES = {
     'No se pudo completar la operación de sesión.',
   'Introduce un valor válido.': 'Introduce un valor válido.',
   'Este campo es obligatorio.': 'Este campo es obligatorio.',
+  'Escribe tu correo electrónico.': 'Escribe tu correo electrónico.',
+  'Escribe tu nombre.': 'Escribe tu nombre.',
+  'Escribe tu apellido.': 'Escribe tu apellido.',
+  'Escribe tu contacto.': 'Escribe tu contacto.',
+  'Elige tu fecha de nacimiento.': 'Elige tu fecha de nacimiento.',
+  'Escribe tu contraseña.': 'Escribe tu contraseña.',
+  'Confirma tu contraseña.': 'Confirma tu contraseña.',
   'Introduce un correo electrónico válido.':
     'Introduce un correo electrónico válido.',
   'Revisa los campos marcados e inténtalo de nuevo.':
@@ -382,7 +396,7 @@ const ES = {
   'Abrir posición apalancada': 'Abrir posición',
   'Abrir posición': 'Abrir posición',
   'Opera {simbolo} con margen aislado. La posición se abre con orden de mercado y comisión taker.':
-    'Simula un escenario hipotético de {simbolo} con margen aislado, usando precio de referencia de mercado y comisión taker simulada.',
+    'Explora un escenario hipotético de {simbolo} con margen aislado y costos taker simulados.',
   'Lado de la posición': 'Lado de la posición',
   'Margen en USDT': 'Margen en USDT',
   'Margen aislado que se descuenta del saldo junto con la comisión de apertura. Acepta coma o punto decimal.':
@@ -484,7 +498,8 @@ const ES = {
   'No tienes {activo} para vender.': 'No tienes {activo} para vender.',
   'Revisa la vista previa para vender todo tu {activo}.':
     'Revisa la vista previa para vender todo tu {activo}.',
-  'Comprar {activo}': 'Compra-Venta de {activo}',
+  'Comprar {activo}': 'Comprar {activo}',
+  Comprar: 'Comprar',
   'Escribe en USDT o {activo} y revisa la conversión al precio spot.':
     'Escribe en USDT o {activo} y revisa la conversión al precio spot.',
   'Monto en USDT': 'Monto en USDT',
@@ -497,7 +512,8 @@ const ES = {
   Recibes: 'Recibes',
   'Total a pagar': 'Total a pagar',
   'Confirmar compra': 'Comprar',
-  'Vender {activo}': 'Compra-Venta de {activo}',
+  'Vender {activo}': 'Vender {activo}',
+  Vender: 'Vender',
   'Escribe en {activo} o USDT y revisa la conversión al precio spot.':
     'Escribe en {activo} o USDT y revisa la conversión al precio spot.',
   'Importe en USDT': 'Importe en USDT',
@@ -865,6 +881,10 @@ const PT_BR: Record<keyof typeof ES, string> = {
   Reintentar: 'Tentar novamente',
   'No se pudieron comprobar las liquidaciones históricas. Las nuevas operaciones apalancadas están bloqueadas hasta completar la comprobación.':
     'Não foi possível verificar as liquidações históricas. Novas operações alavancadas estão bloqueadas até que a verificação seja concluída.',
+  'No se pudieron comprobar las liquidaciones históricas. Las nuevas operaciones apalancadas están bloqueadas hasta completar la comprobación. Los cierres y las liquidaciones en vivo también están detenidos.':
+    'Não foi possível verificar as liquidações históricas. Novas operações alavancadas estão bloqueadas até concluir a verificação. Os fechamentos e as liquidações em tempo real também estão suspensos.',
+  'Demo educativa: saldo ficticio; no se ejecutan operaciones reales.':
+    'Demonstração educativa: saldo fictício; nenhuma operação real é executada.',
   'Tipo de operación': 'Tipo de operação',
   Apalancamiento: 'Alavancagem',
   'Gráfico de velas de {simbolo} spot': 'Gráfico de candles de {simbolo} spot',
@@ -960,14 +980,17 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Paso {actual} de {total}': 'Etapa {actual} de {total}',
   'Datos de cuenta': 'Dados da conta',
   Formulario: 'Formulário',
+  'Perfil de inversor': 'Perfil do investidor',
   'Perfil educativo': 'Perfil educativo',
   Experiencia: 'Experiência',
   'Nivel de experiencia': 'Nível de experiência',
   Horizonte: 'Horizonte',
+  'Horizonte de inversión': 'Horizonte de investimento',
   Objetivo: 'Objetivo',
   'Tolerancia al riesgo': 'Tolerância ao risco',
   'Conocimiento financiero': 'Conhecimento financeiro',
   'No hay respuestas educativas registradas.': 'Não há respostas educativas registradas.',
+  'Sin respuestas': 'Sem respostas',
   Continuar: 'Continuar',
   'Volver a datos de cuenta': 'Voltar aos dados da conta',
   'Acepto que se guarden mis datos.': 'Aceito que meus dados sejam armazenados.',
@@ -1056,6 +1079,13 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'No se pudo completar la operación de sesión.':
     'Não foi possível concluir a operação da sessão.',
   'Este campo es obligatorio.': 'Este campo é obrigatório.',
+  'Escribe tu correo electrónico.': 'Digite seu e-mail.',
+  'Escribe tu nombre.': 'Digite seu nome.',
+  'Escribe tu apellido.': 'Digite seu sobrenome.',
+  'Escribe tu contacto.': 'Digite seu contato.',
+  'Elige tu fecha de nacimiento.': 'Escolha sua data de nascimento.',
+  'Escribe tu contraseña.': 'Digite sua senha.',
+  'Confirma tu contraseña.': 'Confirme sua senha.',
   'Introduce un correo electrónico válido.':
     'Digite um e-mail válido.',
   'Revisa los campos marcados e inténtalo de nuevo.':
@@ -1140,7 +1170,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Abrir posición apalancada': 'Abrir posição',
   'Abrir posición': 'Abrir posição',
   'Opera {simbolo} con margen aislado. La posición se abre con orden de mercado y comisión taker.':
-    'Simule um cenário hipotético de {simbolo} com margem isolada, usando preço de referência de mercado e taxa taker simulada.',
+    'Explore um cenário hipotético de {simbolo} com margem isolada e custos taker simulados.',
   'Lado de la posición': 'Direção da posição',
   'Margen en USDT': 'Margem em USDT',
   'Margen aislado que se descuenta del saldo junto con la comisión de apertura. Acepta coma o punto decimal.':
@@ -1242,7 +1272,8 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'No tienes {activo} para vender.': 'Você não tem {activo} para vender.',
   'Revisa la vista previa para vender todo tu {activo}.':
     'Confira a prévia para vender todo o seu {activo}.',
-  'Comprar {activo}': 'Compra e venda de {activo}',
+  'Comprar {activo}': 'Comprar {activo}',
+  Comprar: 'Comprar',
   'Escribe en USDT o {activo} y revisa la conversión al precio spot.':
     'Informe o valor em USDT ou {activo} e confira a conversão pelo preço spot.',
   'Monto en USDT': 'Valor em USDT',
@@ -1255,7 +1286,8 @@ const PT_BR: Record<keyof typeof ES, string> = {
   Recibes: 'Você recebe',
   'Total a pagar': 'Total a pagar',
   'Confirmar compra': 'Comprar',
-  'Vender {activo}': 'Compra e venda de {activo}',
+  'Vender {activo}': 'Vender {activo}',
+  Vender: 'Vender',
   'Escribe en {activo} o USDT y revisa la conversión al precio spot.':
     'Informe o valor em {activo} ou USDT e confira a conversão pelo preço spot.',
   'Importe en USDT': 'Valor em USDT',

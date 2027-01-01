@@ -29,7 +29,7 @@ export function AvisoSincronizacion() {
       <div className="sync-banner sync-banner--alert" role="alert">
         <p>
           {t(
-            'No se pudieron comprobar las liquidaciones históricas. Las nuevas operaciones apalancadas están bloqueadas hasta completar la comprobación.',
+            'No se pudieron comprobar las liquidaciones históricas. Las nuevas operaciones apalancadas están bloqueadas hasta completar la comprobación. Los cierres y las liquidaciones en vivo también están detenidos.',
           )}
         </p>
         <div className="sync-banner__actions">

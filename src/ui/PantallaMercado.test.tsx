@@ -70,6 +70,22 @@ describe('PantallaMercado', () => {
     expect(html).not.toContain('>Simular</a>')
   })
 
+  it('ofrece comprar para cada activo y deshabilita vender sin tenencia', () => {
+    const { container } = renderMercado()
+    const consultas = within(container)
+    const compras = consultas.getAllByRole('link', { name: 'Comprar' })
+    const ventas = consultas.getAllByRole('button', { name: 'Vender' })
+
+    expect(compras).toHaveLength(ACTIVOS.length)
+    expect(compras[0].getAttribute('href')).toBe(
+      '/operar/btcusdt?accion=comprar',
+    )
+    expect(ventas).toHaveLength(ACTIVOS.length)
+    expect(ventas.every((boton) => (boton as HTMLButtonElement).disabled)).toBe(
+      true,
+    )
+  })
+
   it('muestra Mark price solo desde el feed de futuros, nunca copia Spot', () => {
     const spot = crearPrecios(100)
     const mark = crearPrecios(null, null)

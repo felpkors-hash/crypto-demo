@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ACTIVOS, obtenerSectores } from '../data/activos'
 import type { ActivoCatalogoLiteral } from '../data/activos'
 import { useMercadoApp } from '../data/contextoMercado'
+import { useCarteraOpcional } from '../data/contextoCartera'
 import { useAhora } from '../data/contextoReloj'
 import { useVelas } from '../data/useVelas'
 import type { PrecioEnVivo, Vela } from '../data/tipos'
@@ -20,6 +21,7 @@ const SIMBOLOS_DESTACADOS = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'] as const
 
 export function PantallaMercado() {
   const { spot, mark } = useMercadoApp()
+  const cartera = useCarteraOpcional()
   const ahora = useAhora()
   const { idioma, t } = useIdioma()
   const [sectorSeleccionado, setSectorSeleccionado] = useState<string | null>(
@@ -240,6 +242,11 @@ export function PantallaMercado() {
             const vigenteSpot = obtenerPrecioVigente(precioSpot, ahora)
             const vigenteMark = obtenerPrecioVigente(precioMark, ahora)
             const cambio = precioSpot.cambio24h
+            const tieneActivo =
+              cartera?.estado.cartera.activos.some(
+                (tenencia) =>
+                  tenencia.simbolo === activo.simbolo && tenencia.cantidad > 0,
+              ) ?? false
 
             return (
               <article className="market-row" key={activo.simbolo}>
@@ -297,11 +304,35 @@ export function PantallaMercado() {
                     {t('Ver gráfico')}
                   </Enlace>
                   <Enlace
-                    ruta={{ nombre: 'operar', simbolo: activo.simbolo }}
-                    className="market-row__action"
+                    ruta={{
+                      nombre: 'operar',
+                      simbolo: activo.simbolo,
+                      accion: 'comprar',
+                    }}
+                    className="market-row__action market-row__action--compra"
                   >
-                    {t('Abrir posición')}
+                    {t('Comprar')}
                   </Enlace>
+                  {tieneActivo ? (
+                    <Enlace
+                      ruta={{
+                        nombre: 'operar',
+                        simbolo: activo.simbolo,
+                        accion: 'vender',
+                      }}
+                      className="market-row__action market-row__action--venta"
+                    >
+                      {t('Vender')}
+                    </Enlace>
+                  ) : (
+                    <button
+                      type="button"
+                      className="market-row__action market-row__action--venta"
+                      disabled
+                    >
+                      {t('Vender')}
+                    </button>
+                  )}
                 </div>
               </article>
             )

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { SIMBOLO, obtenerActivo } from '../data/activos'
 import type { SimboloActivo } from '../data/activos'
@@ -42,6 +42,7 @@ import { ErrorCampo } from './ErrorFormulario'
 
 type Props = {
   simbolo?: SimboloActivo
+  accionInicial?: 'comprar' | 'vender'
   mostrarHistorial?: boolean
   guardando?: boolean
   cargandoCartera?: boolean
@@ -211,6 +212,7 @@ function DetalleOperacion({ operacion }: { operacion: Operacion }) {
 
 export function PanelSpot({
   simbolo = SIMBOLO,
+  accionInicial,
   mostrarHistorial = true,
   guardando = false,
   cargandoCartera = false,
@@ -221,6 +223,8 @@ export function PanelSpot({
   vender,
 }: Props) {
   const idBase = useId()
+  const compraRef = useRef<HTMLElement>(null)
+  const ventaRef = useRef<HTMLElement>(null)
   const { idioma, t } = useIdioma()
   const { cartera, operaciones } = estado
   const catalogo = obtenerActivo(simbolo)
@@ -235,6 +239,13 @@ export function PanelSpot({
   const [venderTodo, setVenderTodo] = useState(false)
   const [errorCompra, setErrorCompra] = useState<string | null>(null)
   const [errorVenta, setErrorVenta] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!accionInicial) return
+    const destino = accionInicial === 'vender' ? ventaRef.current : compraRef.current
+    destino?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+    destino?.focus()
+  }, [accionInicial])
 
   const activoBtc = cartera.activos.find(
     (activo) => activo.simbolo === simbolo,
@@ -573,6 +584,8 @@ export function PanelSpot({
 
       <div className="cartera__formularios">
         <section
+          ref={compraRef}
+          tabIndex={-1}
           className="operacion"
           aria-labelledby={`${idBase}-compra-titulo`}
         >
@@ -711,6 +724,8 @@ export function PanelSpot({
         </section>
 
         <section
+          ref={ventaRef}
+          tabIndex={-1}
           className="operacion"
           aria-labelledby={`${idBase}-venta-titulo`}
         >

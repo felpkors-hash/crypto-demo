@@ -153,6 +153,52 @@ describe('UI de acceso y sincronización', () => {
     expect(document.body.querySelectorAll('.auth-form .formulario-error')).toHaveLength(8)
   })
 
+  it('muestra a la vez los errores de contraseña, confirmación y edad', () => {
+    render(
+      <Proveedores auth={crearAuth({ configurado: true })}>
+        <PanelAcceso />
+      </Proveedores>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Registrarse' }))
+    fireEvent.change(screen.getByLabelText(/Correo electrónico/), {
+      target: { value: 'ana@ejemplo.com' },
+    })
+    fireEvent.change(screen.getByLabelText(/^Nombre/), {
+      target: { value: 'Ana' },
+    })
+    fireEvent.change(screen.getByLabelText(/^Apellido/), {
+      target: { value: 'Pérez' },
+    })
+    fireEvent.change(screen.getByLabelText(/Contacto/), {
+      target: { value: '5551234' },
+    })
+    fireEvent.change(screen.getByLabelText(/Fecha de nacimiento/), {
+      target: { value: '2015-01-01' },
+    })
+    fireEvent.change(screen.getByLabelText(/^Contraseña/), {
+      target: { value: 'weak' },
+    })
+    fireEvent.change(screen.getByLabelText(/Confirmar contraseña/), {
+      target: { value: 'different' },
+    })
+    fireEvent.click(screen.getByLabelText(/Acepto que se guarden/))
+    const form = document.body.querySelector('form.auth-form')
+    if (form === null) throw new Error('No se encontró el formulario de registro')
+    fireEvent.submit(form)
+
+    expect(
+      screen.getByText(
+        'La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.',
+      ),
+    ).toBeTruthy()
+    expect(screen.getByText('Las contraseñas no coinciden.')).toBeTruthy()
+    expect(
+      screen.getByText('Debes tener al menos 18 años para crear una cuenta.'),
+    ).toBeTruthy()
+  })
+
   it('mantiene el modal abierto al clicar el fondo y lo cierra con la X', () => {
     render(
       <Proveedores auth={crearAuth({ configurado: true })}>

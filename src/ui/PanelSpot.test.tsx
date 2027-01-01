@@ -22,6 +22,23 @@ const vender: UseCarteraResultado['vender'] = async () => ({
 })
 
 describe('validación del formulario Spot', () => {
+  it('enfoca el formulario solicitado desde Mercados', () => {
+    const { container } = render(
+      <PanelSpot
+        accionInicial="vender"
+        estado={crearEstadoCarteraInicial()}
+        spot={precioAusente}
+        ahora={1000}
+        comprar={comprar}
+        vender={vender}
+      />,
+    )
+
+    expect(document.activeElement).toBe(
+      container.querySelectorAll('.operacion')[1],
+    )
+  })
+
   it('explica el precio ausente al enviar y lo anuncia junto al campo y al final del formulario', () => {
     const { container } = render(
       <PanelSpot

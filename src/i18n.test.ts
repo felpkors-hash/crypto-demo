@@ -40,6 +40,19 @@ describe('traducciones de EyesFX', () => {
     expect(traducir(aviso, 'pt-BR')).toContain('Não oferece previsões nem promessas')
   })
 
+  it('distingue compra y venta spot y traduce las etiquetas de perfil', () => {
+    expect(traducir('Comprar {activo}', 'es', { activo: 'BTC' })).toBe(
+      'Comprar BTC',
+    )
+    expect(traducir('Vender {activo}', 'pt-BR', { activo: 'BTC' })).toBe(
+      'Vender BTC',
+    )
+    expect(traducir('Horizonte de inversión', 'pt-BR')).toBe(
+      'Horizonte de investimento',
+    )
+    expect(traducir('Sin respuestas', 'pt-BR')).toBe('Sem respostas')
+  })
+
   it('presenta la navegación y el acceso como operación educativa en ambos idiomas', () => {
     expect(traducir('Operar', 'es')).toBe('Operar')
     expect(traducir('Operar', 'pt-BR')).toBe('Operar')

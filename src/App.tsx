@@ -110,12 +110,38 @@ type PropsMarcoAplicacion = {
   children: ReactNode
 }
 
+const CLAVE_MENU_CONTRAIDO = 'eyesfx:menu-contraido:v1'
+
+function leerMenuContraido(): boolean {
+  if (typeof window === 'undefined') return false
+
+  try {
+    return window.localStorage.getItem(CLAVE_MENU_CONTRAIDO) === 'true'
+  } catch (error) {
+    console.error('No se pudo leer la preferencia del menú lateral.', error)
+    return false
+  }
+}
+
 function MarcoAplicacionConEstado({
   ruta,
   children,
 }: PropsMarcoAplicacion) {
   const { t } = useIdioma()
-  const [espacioAbierto, setEspacioAbierto] = useState(true)
+  const [espacioAbierto, setEspacioAbierto] = useState(
+    () => !leerMenuContraido(),
+  )
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        CLAVE_MENU_CONTRAIDO,
+        String(!espacioAbierto),
+      )
+    } catch (error) {
+      console.error('No se pudo guardar la preferencia del menú lateral.', error)
+    }
+  }, [espacioAbierto])
 
   return (
     <div
@@ -172,8 +198,7 @@ function MarcoAplicacionConEstado({
 }
 
 export function MarcoAplicacion(props: PropsMarcoAplicacion) {
-  const claveReinicio = props.ruta.nombre === 'perfil' ? 'perfil' : 'general'
-  return <MarcoAplicacionConEstado key={claveReinicio} {...props} />
+  return <MarcoAplicacionConEstado {...props} />
 }
 
 function tituloDeRuta(ruta: Ruta, t: (clave: ClaveTraduccion) => string): string {
@@ -234,7 +259,12 @@ function ContenidoRuta({ ruta }: { ruta: Ruta }) {
     case 'mercado':
       return <DetalleMercado simbolo={ruta.simbolo} />
     case 'operar':
-      return <Operar simbolo={ruta.simbolo ?? 'BTCUSDT'} />
+      return (
+        <Operar
+          simbolo={ruta.simbolo ?? 'BTCUSDT'}
+          accion={ruta.accion}
+        />
+      )
     case 'cartera':
       return (
         <RutaPrivada ruta={ruta}>
@@ -284,6 +314,9 @@ function App() {
                 </div>
               </header>
               <AvisoSincronizacion />
+              <p className="demo-brief" role="note">
+                {t('Demo educativa: saldo ficticio; no se ejecutan operaciones reales.')}
+              </p>
               <Suspense
                 fallback={
                   <main className="app-content" role="status">

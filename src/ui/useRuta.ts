@@ -10,7 +10,9 @@ function leerRutaInicial(): Ruta {
   if (typeof window === 'undefined') {
     return { nombre: 'mercados' }
   }
-  const resuelta = resolverRuta(window.location.pathname)
+  const resuelta = resolverRuta(
+    `${window.location.pathname}${window.location.search}${window.location.hash}`,
+  )
   if (resuelta.redirigirA !== undefined && window.history?.replaceState) {
     window.history.replaceState(null, '', resuelta.redirigirA)
   }
@@ -25,7 +27,9 @@ export function useRuta(): {
 
   useEffect(() => {
     function alCambiarHistorial(): void {
-      const resuelta = resolverRuta(window.location.pathname)
+      const resuelta = resolverRuta(
+        `${window.location.pathname}${window.location.search}${window.location.hash}`,
+      )
       if (resuelta.redirigirA !== undefined) {
         window.history.replaceState(null, '', resuelta.redirigirA)
       }

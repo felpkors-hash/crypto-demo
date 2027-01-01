@@ -3,6 +3,9 @@ import {
   esMayorDeEdad,
   evaluarRequisitosContrasena,
   validarDatosRegistro,
+  validarContrasenaRegistro,
+  validarConfirmacionContrasena,
+  validarEdadRegistro,
 } from './validacionRegistro'
 
 describe('esMayorDeEdad', () => {
@@ -49,5 +52,14 @@ describe('esMayorDeEdad', () => {
     expect(
       validarDatosRegistro('Abcdefg1!', 'Abcdefg1!', '2000-01-01'),
     ).toBe(null)
+  })
+
+  it('valida contraseña, confirmación y edad por separado', () => {
+    expect(validarContrasenaRegistro('corta7')).toContain('carácter especial')
+    expect(
+      validarConfirmacionContrasena('Abcdefg2!', 'Abcdefg1!'),
+    ).toBe('Las contraseñas no coinciden.')
+    expect(validarEdadRegistro('2015-01-01')).toContain('18 años')
+    expect(validarEdadRegistro('1990-01-01')).toBeNull()
   })
 })

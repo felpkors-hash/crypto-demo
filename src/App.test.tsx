@@ -6,6 +6,7 @@ import App, { MarcoAplicacion } from './App'
 describe('navegación de la aplicación', () => {
   afterEach(() => {
     window.history.replaceState(null, '', '/')
+    window.localStorage.removeItem('eyesfx:menu-contraido:v1')
   })
 
   it('muestra la marca en la cabecera y un control lateral de menú accesible', () => {
@@ -34,11 +35,14 @@ describe('navegación de la aplicación', () => {
     }
     expect(html).not.toContain('>Inicio</a>')
     expect(html).not.toContain('>Historial</a>')
-    expect(html).not.toContain('demo-notice')
+    expect(html).toContain(
+      'Demo educativa: saldo ficticio; no se ejecutan operaciones reales.',
+    )
   })
 
-  it('mantiene visibles los cinco destinos del lateral al entrar en Perfil', () => {
+  it('mantiene el estado del menú lateral al entrar en Perfil', () => {
     window.history.pushState(null, '', '/perfil')
+    window.localStorage.removeItem('eyesfx:menu-contraido:v1')
     const html = renderToStaticMarkup(<App />)
     const navegacionLateral = html.match(
       /<nav id="app-navigation"[\s\S]*?<\/nav>/,
@@ -65,13 +69,15 @@ describe('navegación de la aplicación', () => {
     expect(html).toContain('>Terms of Use</a>')
   })
 
-  it('conserva el lateral abierto al entrar y salir de Perfil', () => {
-    const { container, rerender } = render(
+  it('recuerda el menú contraído al cambiar de ruta', () => {
+    window.localStorage.removeItem('eyesfx:menu-contraido:v1')
+    const { container, rerender, unmount } = render(
       <MarcoAplicacion ruta={{ nombre: 'mercados' }}>
         <div />
       </MarcoAplicacion>,
     )
     const boton = () => container.querySelector('.app-sidebar__toggle')
+    const navegacion = () => container.querySelector('.app-navigation')
     const enlaces = () => container.querySelectorAll('.app-navigation__link')
 
     expect(boton()?.getAttribute('aria-expanded')).toBe('true')
@@ -84,25 +90,34 @@ describe('navegación de la aplicación', () => {
         <div />
       </MarcoAplicacion>,
     )
-    expect(
-      container.querySelector('.app-shell')?.classList.contains(
-        'app-shell--nav-collapsed',
-      ),
-    ).toBe(false)
-    expect(boton()?.getAttribute('aria-expanded')).toBe('true')
-    expect(enlaces()).toHaveLength(5)
+    expect(container.querySelector('.app-shell')?.classList.contains('app-shell--nav-collapsed')).toBe(true)
+    expect(boton()?.getAttribute('aria-expanded')).toBe('false')
+    expect(navegacion()?.hasAttribute('hidden')).toBe(true)
 
     rerender(
       <MarcoAplicacion ruta={{ nombre: 'mercados' }}>
         <div />
       </MarcoAplicacion>,
     )
+    expect(container.querySelector('.app-shell')?.classList.contains('app-shell--nav-collapsed')).toBe(true)
+    expect(boton()?.getAttribute('aria-expanded')).toBe('false')
+    expect(navegacion()?.hasAttribute('hidden')).toBe(true)
+
+    fireEvent.click(boton() as HTMLButtonElement)
+    expect(window.localStorage.getItem('eyesfx:menu-contraido:v1')).toBe('false')
+
+    fireEvent.click(boton() as HTMLButtonElement)
+    expect(window.localStorage.getItem('eyesfx:menu-contraido:v1')).toBe('true')
+    unmount()
+    const vueltoAMontar = render(
+      <MarcoAplicacion ruta={{ nombre: 'mercados' }}>
+        <div />
+      </MarcoAplicacion>,
+    )
     expect(
-      container.querySelector('.app-shell')?.classList.contains(
-        'app-shell--nav-collapsed',
-      ),
-    ).toBe(false)
-    expect(boton()?.getAttribute('aria-expanded')).toBe('true')
-    expect(enlaces()).toHaveLength(5)
+      vueltoAMontar.container
+        .querySelector('.app-shell')
+        ?.classList.contains('app-shell--nav-collapsed'),
+    ).toBe(true)
   })
 })

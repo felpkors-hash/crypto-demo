@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import vercel from '../../vercel.json'
 import { SIMBOLOS_ACTIVOS, SIMBOLOS_FUTUROS } from './activos'
 import {
   INTERVALOS_VELA,
@@ -21,7 +22,41 @@ import {
   urlStreamsSpot,
 } from './binance'
 
+const politica = vercel.headers[0]?.headers.find(
+  (cabecera) => cabecera.key === 'Content-Security-Policy',
+)?.value
+
 describe('endpoints de Binance', () => {
+  it('permite en connect-src todos los orígenes usados por las URLs de Binance', () => {
+    if (!politica) throw new Error('No se encontró Content-Security-Policy')
+    const connectSrc = politica
+      .split(';')
+      .map((directiva) => directiva.trim())
+      .find((directiva) => directiva.startsWith('connect-src '))
+      ?.split(/\s+/)
+      .slice(1)
+
+    if (!connectSrc) throw new Error('No se encontró connect-src')
+
+    const urls = [
+      URL_KLINES_REST,
+      URL_MARK_PRICE_KLINES,
+      URL_WS_SPOT_COMBINADO,
+      URL_WS_MARK_COMBINADO,
+      ...SIMBOLOS_ACTIVOS.flatMap((simbolo) => [
+        urlKlines('1m', 10, simbolo),
+        urlKlineWs('1m', simbolo),
+      ]),
+      ...SIMBOLOS_FUTUROS.map((simbolo) => urlMarkPriceKlines(simbolo)),
+    ]
+
+    for (const url of urls) {
+      expect(connectSrc, `origen no permitido para ${url}`).toContain(
+        new URL(url).origin,
+      )
+    }
+  })
+
   it('construye la URL REST de klines con símbolo, intervalo y límite', () => {
     const url = new URL(urlKlines('15m'))
 

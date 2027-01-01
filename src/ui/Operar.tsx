@@ -15,7 +15,13 @@ import { formatearPorcentaje, formatearPrecio } from './formato'
 import { useIdioma } from './contextoIdioma'
 import './PanelCartera.css'
 
-export function Operar({ simbolo }: { simbolo: SimboloActivo }) {
+export function Operar({
+  simbolo,
+  accion,
+}: {
+  simbolo: SimboloActivo
+  accion?: 'comprar' | 'vender'
+}) {
   const cartera = useCarteraOpcional()
   const auth = useAuthApp()
   const { spot, mark } = useMercadoApp()
@@ -203,8 +209,9 @@ export function Operar({ simbolo }: { simbolo: SimboloActivo }) {
           <section className="screen-card trade-card" role="tabpanel">
             {modo === 'spot' || !activo?.apalancable ? (
               <PanelSpot
-                key={simbolo}
+                key={`${simbolo}-${accion ?? 'comprar'}`}
                 simbolo={simbolo}
+                accionInicial={accion}
                 mostrarHistorial={false}
                 guardando={cartera.guardando}
                 cargandoCartera={cartera.cargandoCartera}

@@ -19,6 +19,12 @@ describe('rutas de la aplicación', () => {
     expect(resolverRuta('/operar/sol')).toEqual({
       ruta: { nombre: 'operar', simbolo: 'SOLUSDT' },
     })
+    expect(resolverRuta('/operar/sol?accion=vender')).toEqual({
+      ruta: { nombre: 'operar', simbolo: 'SOLUSDT', accion: 'vender' },
+    })
+    expect(resolverRuta('/operar/sol?accion=desconocida')).toEqual({
+      ruta: { nombre: 'operar', simbolo: 'SOLUSDT' },
+    })
     expect(resolverRuta('/herramientas/proyeccion')).toEqual({
       ruta: { nombre: 'herramientas' },
     })
@@ -87,6 +93,9 @@ describe('rutas de la aplicación', () => {
     expect(rutaAUrl({ nombre: 'operar', simbolo: 'ETHUSDT' })).toBe(
       '/operar/ethusdt',
     )
+    expect(
+      rutaAUrl({ nombre: 'operar', simbolo: 'ETHUSDT', accion: 'comprar' }),
+    ).toBe('/operar/ethusdt?accion=comprar')
     expect(rutaAUrl({ nombre: 'cartera', seccion: 'actividad' })).toBe(
       '/cartera/actividad',
     )

@@ -10,7 +10,9 @@ import './Acceso.css'
 import { Enlace } from './navegacion'
 import {
   evaluarRequisitosContrasena,
-  validarDatosRegistro,
+  validarContrasenaRegistro,
+  validarConfirmacionContrasena,
+  validarEdadRegistro,
 } from '../data/validacionRegistro'
 import { traducirMensaje } from '../i18n'
 import { useIdioma } from './contextoIdioma'
@@ -210,38 +212,53 @@ export function PanelAcceso() {
       }
     } else {
       if (!emailLimpio) {
-        errores.correo = t('Este campo es obligatorio.')
+        errores.correo =
+          modo === 'registro'
+            ? t('Escribe tu correo electrónico.')
+            : t('Este campo es obligatorio.')
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLimpio)) {
         errores.correo = t('Introduce un correo electrónico válido.')
       }
-      if (!contrasena) {
+      if (!contrasena && modo === 'entrar') {
         errores.contrasena = t('Este campo es obligatorio.')
       }
 
       if (modo === 'registro') {
-        if (!nombre.trim()) errores.nombre = t('Este campo es obligatorio.')
-        if (!apellido.trim()) errores.apellido = t('Este campo es obligatorio.')
-        if (!contacto.trim()) errores.contacto = t('Este campo es obligatorio.')
+        if (!nombre.trim()) errores.nombre = t('Escribe tu nombre.')
+        if (!apellido.trim()) errores.apellido = t('Escribe tu apellido.')
+        if (!contacto.trim()) errores.contacto = t('Escribe tu contacto.')
         if (!fechaNacimiento) {
-          errores.fechaNacimiento = t('Este campo es obligatorio.')
+          errores.fechaNacimiento = t('Elige tu fecha de nacimiento.')
         }
         if (!confirmarContrasena) {
-          errores.confirmarContrasena = t('Este campo es obligatorio.')
+          errores.confirmarContrasena = t('Confirma tu contraseña.')
         }
         if (!aceptaAviso) errores.aceptaAviso = t('Este campo es obligatorio.')
 
-        if (contrasena && confirmarContrasena && fechaNacimiento) {
-          const errorRegistro = validarDatosRegistro(
-            contrasena,
+        if (contrasena) {
+          const errorContrasena = validarContrasenaRegistro(contrasena)
+          if (errorContrasena) {
+            errores.contrasena = traducirMensaje(errorContrasena, idioma)
+          }
+        } else {
+          errores.contrasena = t('Escribe tu contraseña.')
+        }
+        if (confirmarContrasena) {
+          const errorConfirmacion = validarConfirmacionContrasena(
             confirmarContrasena,
-            fechaNacimiento,
+            contrasena,
           )
-          if (errorRegistro?.startsWith('La contraseña')) {
-            errores.contrasena = traducirMensaje(errorRegistro, idioma)
-          } else if (errorRegistro === 'Las contraseñas no coinciden.') {
-            errores.confirmarContrasena = traducirMensaje(errorRegistro, idioma)
-          } else if (errorRegistro !== null) {
-            errores.fechaNacimiento = traducirMensaje(errorRegistro, idioma)
+          if (errorConfirmacion) {
+            errores.confirmarContrasena = traducirMensaje(
+              errorConfirmacion,
+              idioma,
+            )
+          }
+        }
+        if (fechaNacimiento) {
+          const errorEdad = validarEdadRegistro(fechaNacimiento)
+          if (errorEdad) {
+            errores.fechaNacimiento = traducirMensaje(errorEdad, idioma)
           }
         }
       }
@@ -455,40 +472,46 @@ export function PanelAcceso() {
                   )}
                   {modo === 'registro' && pasoRegistro === 1 && (
                     <>
-                      <label htmlFor={`${idBase}-nombre`}>
-                        {t('Nombre')}
-                        <input
-                          id={`${idBase}-nombre`}
-                          autoComplete="given-name"
-                          required
-                          aria-required="true"
-                          aria-invalid={Boolean(erroresCampos.nombre)}
-                          aria-describedby={`${idBase}-nombre-error`}
-                          value={nombre}
-                          onChange={(evento) => {
-                            setNombre(evento.target.value)
-                            setErroresCampos((actuales) => ({ ...actuales, nombre: '' }))
-                          }}
-                        />
-                      </label>
-                      <ErrorCampo id={`${idBase}-nombre-error`} mensaje={erroresCampos.nombre || null} />
-                      <label htmlFor={`${idBase}-apellido`}>
-                        {t('Apellido')}
-                        <input
-                          id={`${idBase}-apellido`}
-                          autoComplete="family-name"
-                          required
-                          aria-required="true"
-                          aria-invalid={Boolean(erroresCampos.apellido)}
-                          aria-describedby={`${idBase}-apellido-error`}
-                          value={apellido}
-                          onChange={(evento) => {
-                            setApellido(evento.target.value)
-                            setErroresCampos((actuales) => ({ ...actuales, apellido: '' }))
-                          }}
-                        />
-                      </label>
-                      <ErrorCampo id={`${idBase}-apellido-error`} mensaje={erroresCampos.apellido || null} />
+                      <div className="auth-name-fields">
+                        <div>
+                          <label htmlFor={`${idBase}-nombre`}>
+                            {t('Nombre')}
+                            <input
+                              id={`${idBase}-nombre`}
+                              autoComplete="given-name"
+                              required
+                              aria-required="true"
+                              aria-invalid={Boolean(erroresCampos.nombre)}
+                              aria-describedby={`${idBase}-nombre-error`}
+                              value={nombre}
+                              onChange={(evento) => {
+                                setNombre(evento.target.value)
+                                setErroresCampos((actuales) => ({ ...actuales, nombre: '' }))
+                              }}
+                            />
+                          </label>
+                          <ErrorCampo id={`${idBase}-nombre-error`} mensaje={erroresCampos.nombre || null} />
+                        </div>
+                        <div>
+                          <label htmlFor={`${idBase}-apellido`}>
+                            {t('Apellido')}
+                            <input
+                              id={`${idBase}-apellido`}
+                              autoComplete="family-name"
+                              required
+                              aria-required="true"
+                              aria-invalid={Boolean(erroresCampos.apellido)}
+                              aria-describedby={`${idBase}-apellido-error`}
+                              value={apellido}
+                              onChange={(evento) => {
+                                setApellido(evento.target.value)
+                                setErroresCampos((actuales) => ({ ...actuales, apellido: '' }))
+                              }}
+                            />
+                          </label>
+                          <ErrorCampo id={`${idBase}-apellido-error`} mensaje={erroresCampos.apellido || null} />
+                        </div>
+                      </div>
                       <label htmlFor={`${idBase}-contacto`}>
                         {t('Contacto (teléfono o WhatsApp)')}
                         <input
@@ -527,7 +550,7 @@ export function PanelAcceso() {
                       <ErrorCampo id={`${idBase}-fecha-error`} mensaje={erroresCampos.fechaNacimiento || null} />
                     </>
                   )}
-                  {(modo === 'entrar' || pasoRegistro === 1) && <label htmlFor={`${idBase}-contrasena`}>
+                  {(modo === 'entrar' || pasoRegistro === 1) &&                   <label htmlFor={`${idBase}-contrasena`}>
                     {t('Contraseña')}
                     <div className="auth-password-field">
                     <input
@@ -586,24 +609,25 @@ export function PanelAcceso() {
                       ).length
                       return (
                         <>
-                          <div className="auth-password-meter" aria-hidden="true">
-                            {Object.values(requisitos).map((cumplido, indice) => (
-                              <span
-                                key={indice}
-                                className={cumplido ? 'is-valid' : ''}
-                              />
-                            ))}
-                            <span className="auth-password-meter__count">
-                              {cantidadCumplida}/5
-                            </span>
-                          </div>
-                          <ul
-                            className={`auth-password-requirements ${
-                              todosCumplidos ? 'is-complete' : ''
-                            }`}
-                            aria-label={t('Requisitos de contraseña')}
-                            aria-live="polite"
-                          >
+                          <div className="auth-password-guidance">
+                            <div className="auth-password-meter" aria-hidden="true">
+                              {Object.values(requisitos).map((cumplido, indice) => (
+                                <span
+                                  key={indice}
+                                  className={cumplido ? 'is-valid' : ''}
+                                />
+                              ))}
+                              <span className="auth-password-meter__count">
+                                {cantidadCumplida}/5
+                              </span>
+                            </div>
+                            <ul
+                              className={`auth-password-requirements ${
+                                todosCumplidos ? 'is-complete' : ''
+                              }`}
+                              aria-label={t('Requisitos de contraseña')}
+                              aria-live="polite"
+                            >
                             {(
                               [
                                 ['longitud', '8 caracteres'],
@@ -627,7 +651,8 @@ export function PanelAcceso() {
                                 </li>
                               )
                             })}
-                          </ul>
+                            </ul>
+                          </div>
                         </>
                       )
                     })()
