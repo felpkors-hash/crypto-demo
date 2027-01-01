@@ -123,8 +123,14 @@ function crearAlmacenSimple(inicial: Record<string, string> = {}) {
   return { almacen, mapa }
 }
 
+function crearEstadoPruebaRemota(): EstadoCartera {
+  const creada = crearEstadoCarteraInicial()
+  return { ...creada, cartera: { ...creada.cartera, saldo: 10_000 } }
+}
+
 function estadoConCompra(monto = 1000, precio = 50_000): EstadoCartera {
-  const inicial = crearEstadoCarteraInicial()
+  const creada = crearEstadoCarteraInicial()
+  const inicial = { ...creada, cartera: { ...creada.cartera, saldo: 10_000 } }
   const compra = comprarActivo(inicial.cartera, 'BTCUSDT', monto, precio, 100)
   if (!compra.ok) {
     throw new Error('Compra de prueba inválida')
@@ -133,7 +139,8 @@ function estadoConCompra(monto = 1000, precio = 50_000): EstadoCartera {
 }
 
 function estadoConPosicionLong(): EstadoCartera {
-  const inicial = crearEstadoCarteraInicial()
+  const creada = crearEstadoCarteraInicial()
+  const inicial = { ...creada, cartera: { ...creada.cartera, saldo: 10_000 } }
   const apertura = abrirPosicionEnCartera(inicial, {
     id: 'pos-liq',
     simbolo: 'BTCUSDT',
@@ -261,7 +268,7 @@ describe('sincronizacionCartera', () => {
 
   it('incrementa version al guardar y evita que dos dispositivos se pisen o dupliquen operaciones', async () => {
     const { repositorio } = crearRepositorioEnMemoria()
-    const creado = await repositorio.crear('u1', crearEstadoCarteraInicial())
+    const creado = await repositorio.crear('u1', crearEstadoPruebaRemota())
     expect(creado.ok).toBe(true)
     if (!creado.ok) return
 
@@ -305,7 +312,7 @@ describe('sincronizacionCartera', () => {
 
   it('reconoce un guardado correcto aunque se pierda la respuesta', async () => {
     const { repositorio, filas } = crearRepositorioEnMemoria()
-    const creado = await repositorio.crear('u1', crearEstadoCarteraInicial())
+    const creado = await repositorio.crear('u1', crearEstadoPruebaRemota())
     expect(creado.ok).toBe(true)
     if (!creado.ok) return
 
@@ -346,7 +353,7 @@ describe('sincronizacionCartera', () => {
       fallarGuardar: () => 'ERROR_RED',
       fallarCargar: () => (falloRecarga ? 'ERROR_RED' : null),
     })
-    const creado = await repositorio.crear('u1', crearEstadoCarteraInicial())
+    const creado = await repositorio.crear('u1', crearEstadoPruebaRemota())
     expect(creado.ok).toBe(true)
     if (!creado.ok) return
     falloRecarga = true
@@ -490,7 +497,7 @@ describe('sincronizacionCartera', () => {
     const { repositorio, filas } = crearRepositorioEnMemoria({
       fallarGuardar: () => 'ERROR_RED',
     })
-    const creado = await repositorio.crear('u1', crearEstadoCarteraInicial())
+    const creado = await repositorio.crear('u1', crearEstadoPruebaRemota())
     expect(creado.ok).toBe(true)
     if (!creado.ok) return
 
@@ -521,7 +528,7 @@ describe('sincronizacionCartera', () => {
 
   it('no llama al servidor si la validación del motor rechaza la operación', async () => {
     const { repositorio, obtenerLlamadasGuardar } = crearRepositorioEnMemoria()
-    const creado = await repositorio.crear('u1', crearEstadoCarteraInicial())
+    const creado = await repositorio.crear('u1', crearEstadoPruebaRemota())
     expect(creado.ok).toBe(true)
     if (!creado.ok) return
 

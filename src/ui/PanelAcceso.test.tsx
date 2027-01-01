@@ -61,7 +61,6 @@ function crearCartera(
     cerrar: async () => ({ ok: false, error: 'POSICION_NO_ENCONTRADA' }),
     cerrarParcial: async () => ({ ok: false, error: 'POSICION_NO_ENCONTRADA' }),
     liquidarPorMark: async () => ({ estado: 'procesada', liquidadas: [] }),
-    reiniciar: async () => ({ ok: true, valor: undefined }),
     ...sobreescritura,
   }
 }
@@ -281,7 +280,8 @@ describe('UI de acceso y sincronización', () => {
   })
 
   it('muestra el diálogo de confirmación para subir la cartera local sin sobrescribir automáticamente', () => {
-    const inicial = crearEstadoCarteraInicial()
+    const creada = crearEstadoCarteraInicial()
+    const inicial = { ...creada, cartera: { ...creada.cartera, saldo: 10_000 } }
     const compra = comprarActivo(inicial.cartera, 'BTCUSDT', 1000, 50_000, 100)
     if (!compra.ok) {
       throw new Error('No se pudo crear cartera local')

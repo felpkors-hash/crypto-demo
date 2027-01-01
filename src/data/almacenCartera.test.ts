@@ -53,7 +53,8 @@ function crearAlmacen(datosIniciales: Record<string, string> = {}) {
 }
 
 function estadoConOperaciones(): EstadoCarteraSpot {
-  const inicial = crearEstadoInicial()
+  const creada = crearEstadoInicial()
+  const inicial = { ...creada, cartera: { ...creada.cartera, saldo: 10_000 } }
   const compra = desenvolver(
     comprarActivo(inicial.cartera, 'BTCUSDT', 1000, 50_000, 100),
   )
@@ -66,7 +67,7 @@ function estadoConOperaciones(): EstadoCarteraSpot {
 }
 
 describe('cargarCarteraSpot', () => {
-  it('empieza con 10000 USDT cuando el almacenamiento está vacío', () => {
+  it('empieza con 500 USDT cuando el almacenamiento está vacío', () => {
     const { almacen } = crearAlmacen()
 
     const estado = cargarCarteraSpot(almacen)

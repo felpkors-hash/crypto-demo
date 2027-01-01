@@ -296,7 +296,9 @@ describe('liquidaciones automáticas multi-activo', () => {
   })
 
   it('no bloquea una liquidación real válida en sesión autenticada', async () => {
-    const apertura = abrirPosicionEnCartera(crearEstadoCarteraInicial(), {
+    const creada = crearEstadoCarteraInicial()
+    const inicialPrueba = { ...creada, cartera: { ...creada.cartera, saldo: 10_000 } }
+    const apertura = abrirPosicionEnCartera(inicialPrueba, {
       id: 'posicion-regresion',
       simbolo: 'BTCUSDT',
       lado: 'long',

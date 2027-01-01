@@ -86,7 +86,6 @@ function crearContextoCartera(
     cerrar: async () => ({ ok: false, error: 'POSICION_NO_ENCONTRADA' }),
     cerrarParcial: async () => ({ ok: false, error: 'POSICION_NO_ENCONTRADA' }),
     liquidarPorMark: async () => ({ estado: 'procesada', liquidadas: [] }),
-    reiniciar: async () => ({ ok: true, valor: undefined }),
     ...sobreescritura,
   }
 }
@@ -153,8 +152,8 @@ describe('Operar y Cartera', () => {
     expect(htmlOperar).toContain('>Spot</button>')
     expect(htmlOperar).toContain('>Apalancamiento</button>')
     expect(htmlOperar).toContain('aria-selected="true"')
-    expect(htmlOperar).toContain('Simular compra de BTC')
-    expect(htmlOperar).toContain('Confirmar simulación')
+    expect(htmlOperar).toContain('Compra-Venta de BTC')
+    expect(htmlOperar).toContain('>Comprar</button>')
 
     const htmlResumen = renderToStaticMarkup(
       <ConContextos>
@@ -165,12 +164,11 @@ describe('Operar y Cartera', () => {
     expect(htmlResumen).toContain('Resumen de la cartera')
     expect(htmlResumen).toContain('Valor total')
     expect(htmlResumen).toContain('Saldo disponible')
-    expect(htmlResumen).toContain('10.000,00')
+    expect(htmlResumen).toContain('500,00')
     expect(htmlResumen).toContain('Valor Spot')
     expect(htmlResumen).toContain('Valor apalancado')
     expect(htmlResumen).toContain('PnL no realizado')
     expect(htmlResumen).toContain('Distribución por activo')
-    expect(htmlResumen).toContain('Reiniciar cartera')
     expect(htmlResumen).not.toContain('Ganancia / pérdida no realizada')
     expect(htmlResumen).not.toContain('PnL de las posiciones')
   })
@@ -185,7 +183,6 @@ describe('Operar y Cartera', () => {
     expect(sinSesion).toContain('Ingresa a tu cartera privada')
     expect(sinSesion).toContain('Inicia sesión para ver o seguir tu cartera')
     expect(sinSesion).not.toContain('Valor total')
-    expect(sinSesion).not.toContain('Reiniciar cartera')
 
     const cargando = renderToStaticMarkup(
       <ConContextos

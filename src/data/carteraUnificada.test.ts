@@ -60,8 +60,15 @@ function abrir(
   ).estado
 }
 
+function crearEstadoPrueba(): EstadoCartera {
+  const estado = crearEstadoCarteraInicial()
+  return {
+    ...estado,
+    cartera: { ...estado.cartera, saldo: 10_000 },
+  }
+}
 function estadoConSpot(): EstadoCartera {
-  const inicial = crearEstadoCarteraInicial()
+  const inicial = crearEstadoPrueba()
   const compra = desenvolver(
     comprarActivo(inicial.cartera, 'BTCUSDT', 1000, 50_000, 100),
   )
@@ -103,7 +110,7 @@ function preciosMercado(
 
 function estadoMultiActivo(): EstadoCartera {
   let estado = comprarSpot(
-    crearEstadoCarteraInicial(),
+    crearEstadoPrueba(),
     'BTCUSDT',
     1000,
     50_000,
@@ -144,10 +151,10 @@ function preciosMultiActivo(): PreciosMercado {
 }
 
 describe('estado unificado de cartera', () => {
-  it('empieza con 10000 USDT, sin BTC, sin posiciones y sin historial', () => {
+  it('empieza con 500 USDT, sin BTC, sin posiciones y sin historial', () => {
     const estado = crearEstadoCarteraInicial()
 
-    expect(estado.cartera).toEqual({ saldo: 10_000, activos: [] })
+    expect(estado.cartera).toEqual({ saldo: 500, activos: [] })
     expect(estado.posiciones).toEqual([])
     expect(estado.operaciones).toEqual([])
     expect(estado.operacionesApalancadas).toEqual([])
@@ -187,7 +194,7 @@ describe('estado unificado de cartera', () => {
   })
 
   it('impide comprar en Spot si el saldo está reservado como margen', () => {
-    const conPosicion = abrir(crearEstadoCarteraInicial(), {
+    const conPosicion = abrir(crearEstadoPrueba(), {
       margin: 9995,
       leverage: 1,
     })
@@ -230,7 +237,7 @@ describe('estado unificado de cartera', () => {
 
 describe('previsualizar apertura apalancada', () => {
   it('calcula tamaño, cantidad, comisión y precio de liquidación para Long', () => {
-    const inicial = crearEstadoCarteraInicial()
+    const inicial = crearEstadoPrueba()
     const vista = previsualizarApertura(inicial, {
       lado: 'long',
       margin: 1000,
@@ -255,7 +262,7 @@ describe('previsualizar apertura apalancada', () => {
   })
 
   it('calcula el precio de liquidación para Short', () => {
-    const vista = previsualizarApertura(crearEstadoCarteraInicial(), {
+    const vista = previsualizarApertura(crearEstadoPrueba(), {
       lado: 'short',
       margin: 1000,
       leverage: 10,
@@ -272,7 +279,7 @@ describe('previsualizar apertura apalancada', () => {
   })
 
   it('rechaza margen, apalancamiento, precio y saldo insuficientes', () => {
-    const inicial = crearEstadoCarteraInicial()
+    const inicial = crearEstadoPrueba()
 
     for (const margin of [0, -1, Number.NaN, Infinity]) {
       expect(
@@ -320,7 +327,7 @@ describe('previsualizar apertura apalancada', () => {
 
 describe('abrir posiciones', () => {
   it('descuenta margen y comisión, registra la posición y su apertura', () => {
-    const inicial = crearEstadoCarteraInicial()
+    const inicial = crearEstadoPrueba()
     const resultado = abrirPosicionEnCartera(inicial, {
       id: 'pos-1',
       lado: 'long',
@@ -361,7 +368,7 @@ describe('abrir posiciones', () => {
   })
 
   it('rechaza identificadores duplicados y errores del motor', () => {
-    const conPosicion = abrir(crearEstadoCarteraInicial(), { id: 'pos-1' })
+    const conPosicion = abrir(crearEstadoPrueba(), { id: 'pos-1' })
 
     expect(
       abrirPosicionEnCartera(conPosicion, {
@@ -375,7 +382,7 @@ describe('abrir posiciones', () => {
     ).toEqual({ ok: false, error: 'POSICION_DUPLICADA' })
 
     expect(
-      abrirPosicionEnCartera(crearEstadoCarteraInicial(), {
+      abrirPosicionEnCartera(crearEstadoPrueba(), {
         id: 'pos-2',
         lado: 'long',
         margin: 100,
@@ -392,7 +399,7 @@ describe('valoración total unificada', () => {
 
   it('sin precios devuelve el saldo cuando no hay activos ni posiciones', () => {
     const valoracion = valorarCarteraUnificada(
-      crearEstadoCarteraInicial(),
+      crearEstadoPrueba(),
       preciosMercado(),
       AHORA,
     )
@@ -460,7 +467,7 @@ describe('valoración total unificada', () => {
   })
 
   it('cada posición aporta max(0, margen + PnL) y nunca resta', () => {
-    const conLong = abrir(crearEstadoCarteraInicial(), {
+    const conLong = abrir(crearEstadoPrueba(), {
       id: 'pos-long',
       margin: 1000,
       leverage: 10,
@@ -489,7 +496,7 @@ describe('valoración total unificada', () => {
   })
 
   it('valora también posiciones Short en ganancia y en pérdida', () => {
-    const conShort = abrir(crearEstadoCarteraInicial(), {
+    const conShort = abrir(crearEstadoPrueba(), {
       id: 'pos-short',
       lado: 'short',
       margin: 1000,
@@ -520,7 +527,7 @@ describe('valoración total unificada', () => {
       valorarCarteraUnificada(conSpot, preciosMercado(), AHORA).valorTotal,
     ).toBeNull()
 
-    const conPosicion = abrir(crearEstadoCarteraInicial())
+    const conPosicion = abrir(crearEstadoPrueba())
     const sinMark = valorarCarteraUnificada(
       conPosicion,
       preciosMercado({ BTCUSDT: markPrecio(50_000) }),
@@ -642,9 +649,9 @@ describe('valoración total unificada', () => {
 describe('distribución de la cartera por activo', () => {
   const AHORA = 2000
 
-  it('incluye el saldo y los activos soportados en la distribución, aunque estén a cero', () => {
+  it('muestra solo el saldo cuando no hay tenencias ni posiciones', () => {
     const distribucion = calcularDistribucionCartera(
-      crearEstadoCarteraInicial(),
+      crearEstadoPrueba(),
       preciosMercado(),
       AHORA,
     )
@@ -652,80 +659,7 @@ describe('distribución de la cartera por activo', () => {
     expect(distribucion.saldo).toBe(10_000)
     expect(distribucion.porcentajeSaldo).toBeCloseTo(100, 10)
     expect(distribucion.valorTotal).toBe(10_000)
-    expect(distribucion.activos).toEqual([
-      {
-        simbolo: 'BTCUSDT',
-        codigo: 'BTC',
-        valorSpot: 0,
-        valorPosiciones: 0,
-        valorTotal: 0,
-        porcentaje: 0,
-      },
-      {
-        simbolo: 'ETHUSDT',
-        codigo: 'ETH',
-        valorSpot: 0,
-        valorPosiciones: 0,
-        valorTotal: 0,
-        porcentaje: 0,
-      },
-      {
-        simbolo: 'SOLUSDT',
-        codigo: 'SOL',
-        valorSpot: 0,
-        valorPosiciones: 0,
-        valorTotal: 0,
-        porcentaje: 0,
-      },
-      {
-        simbolo: 'BNBUSDT',
-        codigo: 'BNB',
-        valorSpot: 0,
-        valorPosiciones: 0,
-        valorTotal: 0,
-        porcentaje: 0,
-      },
-      {
-        simbolo: 'ADAUSDT',
-        codigo: 'ADA',
-        valorSpot: 0,
-        valorPosiciones: 0,
-        valorTotal: 0,
-        porcentaje: 0,
-      },
-      {
-        simbolo: 'DOTUSDT',
-        codigo: 'DOT',
-        valorSpot: 0,
-        valorPosiciones: 0,
-        valorTotal: 0,
-        porcentaje: 0,
-      },
-      {
-        simbolo: 'DOGEUSDT',
-        codigo: 'DOGE',
-        valorSpot: 0,
-        valorPosiciones: 0,
-        valorTotal: 0,
-        porcentaje: 0,
-      },
-      {
-        simbolo: 'POLUSDT',
-        codigo: 'POL',
-        valorSpot: 0,
-        valorPosiciones: 0,
-        valorTotal: 0,
-        porcentaje: 0,
-      },
-      {
-        simbolo: 'PAXGUSDT',
-        codigo: 'PAXG',
-        valorSpot: 0,
-        valorPosiciones: 0,
-        valorTotal: 0,
-        porcentaje: 0,
-      },
-    ])
+    expect(distribucion.activos).toEqual([])
   })
 
   it('agrupa Spot y posiciones por activo y calcula porcentajes sobre el total', () => {
@@ -747,9 +681,6 @@ describe('distribución de la cartera por activo', () => {
     const eth = distribucion.activos.find(
       (fila) => fila.simbolo === 'ETHUSDT',
     )
-    const sol = distribucion.activos.find(
-      (fila) => fila.simbolo === 'SOLUSDT',
-    )
 
     expect(btc).toMatchObject({ codigo: 'BTC' })
     expect(btc?.valorSpot).toBeCloseTo(1100, 10)
@@ -763,8 +694,6 @@ describe('distribución de la cartera por activo', () => {
     expect(eth?.valorTotal).toBeCloseTo(3000, 10)
     expect(eth?.porcentaje).toBeCloseTo((3000 / 12_592.25) * 100, 10)
 
-    expect(sol?.valorTotal).toBe(0)
-    expect(sol?.porcentaje).toBe(0)
 
     const porcentajes = [
       distribucion.porcentajeSaldo ?? 0,
@@ -811,7 +740,7 @@ describe('distribución de la cartera por activo', () => {
 
 describe('cierre total de posiciones', () => {
   it('cierra un Long con ganancia, devuelve el monto y registra la operación', () => {
-    const conPosicion = abrir(crearEstadoCarteraInicial())
+    const conPosicion = abrir(crearEstadoPrueba())
     const resultado = cerrarPosicionEnCartera(
       conPosicion,
       'pos-1',
@@ -844,7 +773,7 @@ describe('cierre total de posiciones', () => {
   })
 
   it('cierra un Short con ganancia', () => {
-    const conShort = abrir(crearEstadoCarteraInicial(), {
+    const conShort = abrir(crearEstadoPrueba(), {
       lado: 'short',
     })
     const resultado = cerrarPosicionEnCartera(
@@ -868,7 +797,7 @@ describe('cierre total de posiciones', () => {
   })
 
   it('no permite cerrar dos veces la misma posición ni una inexistente', () => {
-    const conPosicion = abrir(crearEstadoCarteraInicial())
+    const conPosicion = abrir(crearEstadoPrueba())
     const primerCierre = cerrarPosicionEnCartera(
       conPosicion,
       'pos-1',
@@ -895,7 +824,7 @@ describe('cierre total de posiciones', () => {
   })
 
   it('liquida y explica si el motor devuelve POSICION_DEBE_LIQUIDARSE al cerrar', () => {
-    const conPosicion = abrir(crearEstadoCarteraInicial())
+    const conPosicion = abrir(crearEstadoPrueba())
     const resultado = cerrarPosicionEnCartera(
       conPosicion,
       'pos-1',
@@ -945,7 +874,7 @@ describe('cierre total de posiciones', () => {
 
 describe('cierre parcial de posiciones', () => {
   it('cierra la fracción indicada, actualiza la posición restante y suma el saldo', () => {
-    const conPosicion = abrir(crearEstadoCarteraInicial())
+    const conPosicion = abrir(crearEstadoPrueba())
     const resultado = cierreParcialEnCartera(
       conPosicion,
       'pos-1',
@@ -994,7 +923,7 @@ describe('cierre parcial de posiciones', () => {
   })
 
   it('rechaza fracciones inválidas y posiciones inexistentes', () => {
-    const conPosicion = abrir(crearEstadoCarteraInicial())
+    const conPosicion = abrir(crearEstadoPrueba())
 
     for (const fraccion of [0, 1, -0.25, 1.5, Number.NaN, Infinity]) {
       expect(
@@ -1008,7 +937,7 @@ describe('cierre parcial de posiciones', () => {
   })
 
   it('liquida toda la posición si el cierre parcial detecta POSICION_DEBE_LIQUIDARSE', () => {
-    const conPosicion = abrir(crearEstadoCarteraInicial())
+    const conPosicion = abrir(crearEstadoPrueba())
     const resultado = cierreParcialEnCartera(
       conPosicion,
       'pos-1',
@@ -1034,7 +963,7 @@ describe('cierre parcial de posiciones', () => {
 
 describe('liquidación automática', () => {
   it('liquida solo las posiciones que alcanzan el precio de liquidación', () => {
-    const conLong = abrir(crearEstadoCarteraInicial(), {
+    const conLong = abrir(crearEstadoPrueba(), {
       id: 'pos-long',
       lado: 'long',
     })
@@ -1074,7 +1003,7 @@ describe('liquidación automática', () => {
   })
 
   it('no duplica liquidaciones si se evalúa varias veces el mismo mark price', () => {
-    const conShort = abrir(crearEstadoCarteraInicial(), {
+    const conShort = abrir(crearEstadoPrueba(), {
       id: 'pos-short',
       lado: 'short',
     })
@@ -1108,7 +1037,7 @@ describe('liquidación automática', () => {
   })
 
   it('no vuelve a liquidar ni a operar tras un cierre total', () => {
-    const conPosicion = abrir(crearEstadoCarteraInicial())
+    const conPosicion = abrir(crearEstadoPrueba())
     const cierre = cerrarPosicionEnCartera(conPosicion, 'pos-1', 55_000, 300)
 
     expect(cierre.ok).toBe(true)
@@ -1125,7 +1054,7 @@ describe('liquidación automática', () => {
   })
 
   it('un mark price muy bajo de BTC no liquida una posición de ETH', () => {
-    const conEth = abrir(crearEstadoCarteraInicial(), {
+    const conEth = abrir(crearEstadoPrueba(), {
       id: 'pos-eth',
       simbolo: 'ETHUSDT',
       lado: 'long',
@@ -1179,7 +1108,7 @@ describe('liquidación automática', () => {
   })
 
   it('no liquida si el mark price está desconectado, ausente o desactualizado', () => {
-    const conPosicion = abrir(crearEstadoCarteraInicial(), {
+    const conPosicion = abrir(crearEstadoPrueba(), {
       lado: 'short',
     })
 

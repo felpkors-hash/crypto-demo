@@ -20,7 +20,6 @@ import {
 import {
   claseValor,
   explicarLiquidacion,
-  mensajeErrorApalancado,
 } from './mensajes'
 import { useIdioma } from './contextoIdioma'
 import { Enlace } from './navegacion'
@@ -32,15 +31,10 @@ function claveLiquidacion(operacion: OperacionLiquidacion): string {
 export function ResumenCartera() {
   const {
     estado,
-    guardando,
-    cargandoCartera,
-    reiniciar,
   } = useCarteraApp()
   const { spot, mark } = useMercadoApp()
   const ahora = useAhora()
   const { idioma, t } = useIdioma()
-  const [confirmandoReinicio, setConfirmandoReinicio] = useState(false)
-  const [errorReinicio, setErrorReinicio] = useState<string | null>(null)
   const [liquidacionesVistas, setLiquidacionesVistas] = useState<Set<string>>(
     () =>
       new Set(
@@ -68,17 +62,6 @@ export function ResumenCartera() {
   const liquidaciones = liquidacionesAutomaticas.filter(
     (operacion) => !liquidacionesVistas.has(claveLiquidacion(operacion)),
   )
-
-  async function confirmarReinicio(): Promise<void> {
-    const resultado = await reiniciar()
-    if (!resultado.ok) {
-      setErrorReinicio(mensajeErrorApalancado(resultado.error))
-      return
-    }
-    setErrorReinicio(null)
-    setLiquidacionesVistas(new Set())
-    setConfirmandoReinicio(false)
-  }
 
   const segmentos = [
     {
@@ -109,53 +92,6 @@ export function ResumenCartera() {
 
   return (
     <>
-      <div className="resumen-cartera__acciones">
-        <div className="cartera__reinicio">
-          {!confirmandoReinicio ? (
-            <button
-              type="button"
-              className="boton boton--peligro"
-              onClick={() => setConfirmandoReinicio(true)}
-            >
-              {t('Reiniciar cartera')}
-            </button>
-          ) : (
-            <div className="cartera__confirmacion" role="alert">
-              <p>
-                {t(
-                  '¿Reiniciar la cartera? Se restaurarán 10.000 USDT y se borrarán los activos Spot, las posiciones apalancadas y todos los historiales.',
-                )}
-              </p>
-              <div className="cartera__confirmacion-acciones">
-                <button
-                  type="button"
-                  className="boton boton--peligro"
-                  disabled={guardando || cargandoCartera}
-                  onClick={() => void confirmarReinicio()}
-                >
-                  {guardando ? t('Guardando…') : t('Sí, reiniciar')}
-                </button>
-                <button
-                  type="button"
-                  className="boton boton--secundario"
-                  onClick={() => {
-                    setConfirmandoReinicio(false)
-                    setErrorReinicio(null)
-                  }}
-                >
-                  {t('Cancelar')}
-                </button>
-              </div>
-              {errorReinicio !== null && (
-                <p className="operacion__error" role="alert">
-                  {traducirMensaje(errorReinicio, idioma)}
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
       {liquidaciones.length > 0 && (
         <div className="cartera__liquidaciones" role="alert">
           <div className="cartera__liquidaciones-texto">

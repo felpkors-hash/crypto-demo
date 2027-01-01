@@ -498,7 +498,7 @@ export function PanelApalancamiento({
         return
       }
     } catch {
-      setErrorApertura(t('No se pudo completar la simulación. Inténtalo de nuevo.'))
+      setErrorApertura(t('No se pudo completar la operación. Inténtalo de nuevo.'))
       setCampoErrorApertura(null)
       return
     }
@@ -835,7 +835,7 @@ export function PanelApalancamiento({
 
           <button
             type="submit"
-            className="boton boton--primario"
+            className={`boton ${lado === 'long' ? 'boton--compra' : 'boton--venta'}`}
             disabled={ocupado}
           >
             {guardando ? t('Guardando…') : t('Confirmar apertura')}

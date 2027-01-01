@@ -79,6 +79,9 @@ export function PanelAcceso() {
   const [correo, setCorreo] = useState('')
   const [contrasena, setContrasena] = useState('')
   const [confirmarContrasena, setConfirmarContrasena] = useState('')
+  const [mostrarContrasena, setMostrarContrasena] = useState(false)
+  const [mostrarConfirmarContrasena, setMostrarConfirmarContrasena] =
+    useState(false)
   const [nombre, setNombre] = useState('')
   const [apellido, setApellido] = useState('')
   const [contacto, setContacto] = useState('')
@@ -399,7 +402,7 @@ export function PanelAcceso() {
                 </div>
 
                 <form
-                  className="auth-form"
+                  className={`auth-form${modo === 'registro' && pasoRegistro === 1 ? ' auth-form--registration' : ''}`}
                   noValidate
                   onSubmit={(evento) => void manejarEnvio(evento)}
                 >
@@ -419,10 +422,7 @@ export function PanelAcceso() {
                   {(modo === 'entrar' || pasoRegistro === 1) && (
                     <>
                       <label htmlFor={`${idBase}-correo`}>
-                        {t('Correo electrónico')}{' '}
-                        <span className="campo-obligatorio" aria-hidden="true">
-                          *
-                        </span>
+                        {t('Correo electrónico')}
                         <input
                           id={`${idBase}-correo`}
                           type="email"
@@ -451,7 +451,7 @@ export function PanelAcceso() {
                   {modo === 'registro' && pasoRegistro === 1 && (
                     <>
                       <label htmlFor={`${idBase}-nombre`}>
-                        {t('Nombre')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+                        {t('Nombre')}
                         <input
                           id={`${idBase}-nombre`}
                           autoComplete="given-name"
@@ -468,7 +468,7 @@ export function PanelAcceso() {
                       </label>
                       <ErrorCampo id={`${idBase}-nombre-error`} mensaje={erroresCampos.nombre || null} />
                       <label htmlFor={`${idBase}-apellido`}>
-                        {t('Apellido')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+                        {t('Apellido')}
                         <input
                           id={`${idBase}-apellido`}
                           autoComplete="family-name"
@@ -485,7 +485,7 @@ export function PanelAcceso() {
                       </label>
                       <ErrorCampo id={`${idBase}-apellido-error`} mensaje={erroresCampos.apellido || null} />
                       <label htmlFor={`${idBase}-contacto`}>
-                        {t('Contacto (teléfono o WhatsApp)')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+                        {t('Contacto (teléfono o WhatsApp)')}
                         <input
                           id={`${idBase}-contacto`}
                           type="tel"
@@ -503,7 +503,7 @@ export function PanelAcceso() {
                       </label>
                       <ErrorCampo id={`${idBase}-contacto-error`} mensaje={erroresCampos.contacto || null} />
                       <label htmlFor={`${idBase}-fecha-nacimiento`}>
-                        {t('Fecha de nacimiento')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+                        {t('Fecha de nacimiento')}
                         <input
                           id={`${idBase}-fecha-nacimiento`}
                           type="date"
@@ -523,10 +523,11 @@ export function PanelAcceso() {
                     </>
                   )}
                   {(modo === 'entrar' || pasoRegistro === 1) && <label htmlFor={`${idBase}-contrasena`}>
-                    {t('Contraseña')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+                    {t('Contraseña')}
+                    <div className="auth-password-field">
                     <input
                       id={`${idBase}-contrasena`}
-                      type="password"
+                      type={mostrarContrasena ? 'text' : 'password'}
                       autoComplete={
                         modo === 'entrar' ? 'current-password' : 'new-password'
                       }
@@ -546,6 +547,27 @@ export function PanelAcceso() {
                       }
                       minLength={modo === 'registro' ? 8 : undefined}
                     />
+                    <button
+                      type="button"
+                      className="auth-password-field__toggle"
+                      aria-label={mostrarContrasena ? t('Ocultar contraseña') : t('Mostrar contraseña')}
+                      aria-pressed={mostrarContrasena}
+                      onClick={() => setMostrarContrasena((actual) => !actual)}
+                    >
+                      {mostrarContrasena ? (
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M2.7 12s3.3-5 9.3-5 9.3 5 9.3 5-3.3 5-9.3 5-9.3-5-9.3-5Z" />
+                          <circle cx="12" cy="12" r="2.5" />
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M2.7 12s3.3-5 9.3-5 9.3 5 9.3 5-3.3 5-9.3 5-9.3-5-9.3-5Z" />
+                          <circle cx="12" cy="12" r="2.5" />
+                          <path d="M4 20 20 4" />
+                        </svg>
+                      )}
+                    </button>
+                    </div>
                   </label>}
                   {(modo === 'entrar' || pasoRegistro === 1) && <ErrorCampo id={`${idBase}-contrasena-error`} mensaje={erroresCampos.contrasena || null} />}
                   {modo === 'registro' && pasoRegistro === 1 && (
@@ -588,10 +610,11 @@ export function PanelAcceso() {
                   )}
                   {modo === 'registro' && pasoRegistro === 1 && (
                     <label htmlFor={`${idBase}-confirmar-contrasena`}>
-                      {t('Confirmar contraseña')} <span className="campo-obligatorio" aria-hidden="true">*</span>
+                      {t('Confirmar contraseña')}
+                      <div className="auth-password-field">
                       <input
                         id={`${idBase}-confirmar-contrasena`}
-                        type="password"
+                        type={mostrarConfirmarContrasena ? 'text' : 'password'}
                         autoComplete="new-password"
                         required
                         aria-required="true"
@@ -609,6 +632,27 @@ export function PanelAcceso() {
                         }}
                         placeholder={t('Repite tu contraseña')}
                       />
+                      <button
+                        type="button"
+                        className="auth-password-field__toggle"
+                        aria-label={mostrarConfirmarContrasena ? t('Ocultar contraseña') : t('Mostrar contraseña')}
+                        aria-pressed={mostrarConfirmarContrasena}
+                        onClick={() => setMostrarConfirmarContrasena((actual) => !actual)}
+                      >
+                        {mostrarConfirmarContrasena ? (
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M2.7 12s3.3-5 9.3-5 9.3 5 9.3 5-3.3 5-9.3 5-9.3-5-9.3-5Z" />
+                            <circle cx="12" cy="12" r="2.5" />
+                          </svg>
+                        ) : (
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M2.7 12s3.3-5 9.3-5 9.3 5 9.3 5-3.3 5-9.3 5-9.3-5-9.3-5Z" />
+                            <circle cx="12" cy="12" r="2.5" />
+                            <path d="M4 20 20 4" />
+                          </svg>
+                        )}
+                      </button>
+                      </div>
                     </label>
                   )}
                   {modo === 'registro' && pasoRegistro === 1 && confirmarContrasena.length > 0 && (
@@ -652,7 +696,6 @@ export function PanelAcceso() {
                           }}
                         />
                         <span>
-                          <span className="campo-obligatorio" aria-hidden="true">* </span>
                           {t('Acepto que se guarden mis datos.')}
                         </span>
                       </label>
@@ -672,8 +715,7 @@ export function PanelAcceso() {
                           aria-invalid={Boolean(erroresCampos[pregunta.clave])}
                         >
                           <legend>
-                            {t(pregunta.pregunta)}{' '}
-                            <span className="campo-obligatorio" aria-hidden="true">*</span>
+                            {t(pregunta.pregunta)}
                           </legend>
                           <div className="auth-question__options">
                             {pregunta.opciones.map(([valor, etiqueta]) => (

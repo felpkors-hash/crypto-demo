@@ -138,7 +138,9 @@ describe('resultado de liquidarPorMark', () => {
 
   it('mantiene el procesamiento local cuando Supabase no está configurado', async () => {
     const almacen = crearAlmacenMemoria()
-    const apertura = abrirPosicionEnCartera(crearEstadoCarteraInicial(), {
+    const creada = crearEstadoCarteraInicial()
+    const inicialPrueba = { ...creada, cartera: { ...creada.cartera, saldo: 10_000 } }
+    const apertura = abrirPosicionEnCartera(inicialPrueba, {
       id: 'posicion-local',
       simbolo: 'BTCUSDT',
       lado: 'long',

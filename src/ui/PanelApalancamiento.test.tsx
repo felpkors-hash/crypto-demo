@@ -53,6 +53,14 @@ function desenvolver<T>(resultado: {
   return resultado.valor as T
 }
 
+function crearEstadoPrueba(): EstadoCartera {
+  const estado = crearEstadoCarteraInicial()
+  return {
+    ...estado,
+    cartera: { ...estado.cartera, saldo: 10_000 },
+  }
+}
+
 function abrir(
   estado: EstadoCartera,
   id: string,
@@ -101,7 +109,7 @@ describe('PanelApalancamiento', () => {
     const mark = { ...MARK_FRESCO, actualizadoEn: ahora }
     const { container } = render(
       <PanelApalancamiento
-        estado={crearEstadoCarteraInicial()}
+        estado={crearEstadoPrueba()}
         mark={mark}
         ahora={ahora}
         {...SIN_ACCIONES}
@@ -125,27 +133,27 @@ describe('PanelApalancamiento', () => {
   })
 
   it('muestra el formulario Long/Short, el aviso de riesgo y los estados vacíos', () => {
-    const html = renderizar(crearEstadoCarteraInicial())
+    const html = renderizar(crearEstadoPrueba())
 
-    expect(html).toContain('Simular posición apalancada')
+    expect(html).toContain('Abrir posición')
     expect(html).toContain('>Long</button>')
     expect(html).toContain('>Short</button>')
     expect(html).toContain('Margen en USDT')
     expect(html).toContain('Apalancamiento (1x a 100x)')
     expect(html).toContain('Aviso de riesgo:')
     expect(html).toContain('modelo simplificado de esta simulación')
-    expect(html).toContain('Confirmar simulación')
+    expect(html).toContain('Abrir posición')
     expect(html).toContain('No hay posiciones abiertas.')
-    expect(html).toContain('Aún no hay simulaciones apalancadas.')
+    expect(html).toContain('Aún no hay posiciones apalancadas.')
     expect(html).toContain('Mark price actual:')
     expect(html).toContain('50.000,00 USDT')
     expect(html).not.toMatch(
-      /<button[^>]*disabled=""[^>]*>Confirmar simulación<\/button>/,
+      /<button[^>]*disabled=""[^>]*>Abrir posición<\/button>/,
     )
   })
 
   it('muestra la vista previa con tamaño, comisión, liquidación y riesgo', () => {
-    const estado = crearEstadoCarteraInicial()
+    const estado = crearEstadoPrueba()
     const html = renderizar(estado, MARK_FRESCO, 2000, {
       lado: 'long',
       margen: '1000',
@@ -181,13 +189,13 @@ describe('PanelApalancamiento', () => {
       html.indexOf('</dl>'),
     )
     expect(html).not.toMatch(
-      /<button[^>]*disabled=""[^>]*>Confirmar simulación<\/button>/,
+      /<button[^>]*disabled=""[^>]*>Abrir posición<\/button>/,
     )
   })
 
   it('bloquea las operaciones si el mark price no está conectado o está desactualizado', () => {
     const estado = abrir(
-      crearEstadoCarteraInicial(),
+      crearEstadoPrueba(),
       'pos-1',
       'short',
       1000,
@@ -241,7 +249,7 @@ describe('PanelApalancamiento', () => {
 
   it('muestra las posiciones con PnL en vivo y precio de liquidación', () => {
     const estado = abrir(
-      crearEstadoCarteraInicial(),
+      crearEstadoPrueba(),
       'pos-long',
       'long',
       1000,
@@ -272,7 +280,7 @@ describe('PanelApalancamiento', () => {
   })
 
   it('explica en el historial aperturas, cierres y liquidaciones', () => {
-    let estado = crearEstadoCarteraInicial()
+    let estado = crearEstadoPrueba()
     estado = abrir(estado, 'pos-1', 'long', 1000, 10, 100)
     estado = desenvolver(
       cierreParcialEnCartera(estado, 'pos-1', 0.5, 55_000, 200),

@@ -35,10 +35,10 @@ describe('ProveedorCartera: regresión de render tras marcas', () => {
     await Promise.resolve()
 
     const html = renderToStaticMarkup(createElement(App))
-    for (const etiqueta of ['Mercados', 'Simular', 'Cartera', 'Herramientas']) {
+    for (const etiqueta of ['Mercados', 'Operar', 'Cartera', 'Herramientas']) {
       expect(html).toContain(`>${etiqueta}</a>`)
     }
-    for (const etiqueta of ['Inicio', 'Operar', 'Historial']) {
+    for (const etiqueta of ['Inicio', 'Historial']) {
       expect(html).not.toContain(`>${etiqueta}</a>`)
     }
   })

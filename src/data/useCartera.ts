@@ -19,7 +19,6 @@ import {
   cargarCarteraUnificada,
   ejecutarMutacionCartera,
   liquidarAutomaticamentePersistida,
-  reiniciarAlmacenCartera,
 } from './almacenCarteraUnificada'
 import {
   abrirPosicionEnCartera,
@@ -141,7 +140,6 @@ export type UseCarteraResultado = {
   persistirLiquidacionCatchUp?: (
     liquidacion: OperacionLiquidacion,
   ) => Promise<boolean>
-  reiniciar: () => Promise<ResultadoAccion<void, CodigoErrorUnificada>>
 }
 
 let secuenciaId = 0
@@ -1050,42 +1048,6 @@ export function useCartera(
     ],
   )
 
-  const reiniciar = useCallback(async (): Promise<
-    ResultadoAccion<void, CodigoErrorUnificada>
-  > => {
-    if (remotoConfigurado && usuarioId === null) {
-      return { ok: false, error: 'SIN_SESION' }
-    }
-
-    if (modoRemoto) {
-      return ejecutarAccion(() => ({
-        ok: true,
-        estado: crearEstadoCarteraInicial(),
-        valor: undefined,
-      }))
-    }
-
-    if (remotoConfigurado) {
-      actualizarEstado(crearEstadoCarteraInicial())
-      return { ok: true, valor: undefined }
-    }
-
-    const reiniciado = reiniciarAlmacenCartera()
-
-    if (!reiniciado) {
-      return { ok: false, error: 'ERROR_GUARDADO' }
-    }
-
-    actualizarEstado(crearEstadoCarteraInicial())
-    return { ok: true, valor: undefined }
-  }, [
-    actualizarEstado,
-    ejecutarAccion,
-    modoRemoto,
-    remotoConfigurado,
-    usuarioId,
-  ])
-
   const limpiarAvisoSincronizacion = useCallback(() => {
     if (!resultadoInciertoRef.current) {
       setAvisoSincronizacion(null)
@@ -1112,6 +1074,5 @@ export function useCartera(
     cerrarParcial,
     liquidarPorMark,
     persistirLiquidacionCatchUp,
-    reiniciar,
   }
 }

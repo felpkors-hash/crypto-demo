@@ -14,7 +14,8 @@ import {
 import type { EstadoCartera } from './carteraUnificada'
 
 function crearEstadoConDatos(): EstadoCartera {
-  let estado = crearEstadoCarteraInicial()
+  const creada = crearEstadoCarteraInicial()
+  let estado = { ...creada, cartera: { ...creada.cartera, saldo: 10_000 } }
   const compra = comprarActivo(estado.cartera, 'BTCUSDT', 1000, 50_000, 100)
   if (!compra.ok) {
     throw new Error('No se pudo preparar la compra')

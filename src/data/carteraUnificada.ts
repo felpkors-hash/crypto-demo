@@ -20,7 +20,7 @@ import type {
   ResultadoLiquidacion,
   ResultadoVenta,
 } from '../engine'
-import { SIMBOLO, SIMBOLOS_ACTIVOS, obtenerActivo } from './activos'
+import { SIMBOLO, obtenerActivo } from './activos'
 import { obtenerBloqueoOperacion, obtenerPrecioVigente } from './precios'
 import type { BloqueoOperacion } from './precios'
 import type { PrecioEnVivo, PreciosMercado } from './tipos'
@@ -712,7 +712,7 @@ export function calcularDistribucionCartera(
   ahora: number,
 ): DistribucionCartera {
   const valoracion = valorarCarteraUnificada(estado, precios, ahora)
-  const simbolos = new Set<string>(SIMBOLOS_ACTIVOS)
+  const simbolos = new Set<string>()
 
   for (const activo of estado.cartera.activos) {
     simbolos.add(activo.simbolo)

@@ -16,8 +16,16 @@ function desenvolver<T>(resultado: ResultadoCartera<T>): T {
   return resultado.valor
 }
 
+function crearEstadoPrueba() {
+  const estado = crearEstadoInicial()
+  return {
+    ...estado,
+    cartera: { ...estado.cartera, saldo: 10_000 },
+  }
+}
+
 describe('cartera spot', () => {
-  it('crea una cartera inicial con 10000 USDT y sin operaciones', () => {
+  it('crea una cartera inicial con 500 USDT y sin operaciones', () => {
     const estado = crearEstadoInicial()
 
     expect(estado.cartera.saldo).toBe(SALDO_INICIAL_USDT)
@@ -26,7 +34,7 @@ describe('cartera spot', () => {
   })
 
   it('aplica una compra y registra la operación sin mutar el estado anterior', () => {
-    const inicial = crearEstadoInicial()
+    const inicial = crearEstadoPrueba()
     const resultado = desenvolver(
       comprarActivo(inicial.cartera, 'BTCUSDT', 1000, 50_000, 100),
     )
@@ -51,13 +59,13 @@ describe('cartera spot', () => {
       expect(siguiente.operaciones[0].totalPagado).toBeCloseTo(1000.5, 10)
       expect(siguiente.operaciones[0].cantidad).toBeCloseTo(0.02, 10)
     }
-    expect(inicial.cartera.saldo).toBe(SALDO_INICIAL_USDT)
+    expect(inicial.cartera.saldo).toBe(10_000)
     expect(inicial.cartera.activos).toEqual([])
     expect(inicial.operaciones).toEqual([])
   })
 
   it('aplica una venta parcial y conserva el activo restante', () => {
-    const inicial = crearEstadoInicial()
+    const inicial = crearEstadoPrueba()
     const compra = desenvolver(
       comprarActivo(inicial.cartera, 'BTCUSDT', 1000, 50_000, 100),
     )
@@ -89,7 +97,7 @@ describe('cartera spot', () => {
   })
 
   it('al vender todo elimina el activo de la cartera', () => {
-    const inicial = crearEstadoInicial()
+    const inicial = crearEstadoPrueba()
     const compra = desenvolver(
       comprarActivo(inicial.cartera, 'BTCUSDT', 1000, 50_000, 100),
     )

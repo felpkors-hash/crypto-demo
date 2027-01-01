@@ -10,7 +10,8 @@ const ES = {
   Inicio: 'Inicio',
   Mercados: 'Mercados',
   'Espacio de trabajo': 'Espacio de trabajo',
-  Operar: 'Simular',
+  MENU: 'MENU',
+  Operar: 'Operar',
   Historial: 'Historial',
   'Cómo funciona': 'Cómo funciona',
   'Información sobre EyesFX': 'Información sobre EyesFX',
@@ -179,6 +180,8 @@ const ES = {
   'Contacto (teléfono o WhatsApp)': 'Contacto (teléfono o WhatsApp)',
   'Fecha de nacimiento': 'Fecha de nacimiento',
   Contraseña: 'Contraseña',
+  'Mostrar contraseña': 'Mostrar contraseña',
+  'Ocultar contraseña': 'Ocultar contraseña',
   'Confirmar contraseña': 'Confirmar contraseña',
   'Mínimo 8 caracteres': 'Mínimo 8 caracteres',
   'Repite tu contraseña': 'Repite tu contraseña',
@@ -194,6 +197,12 @@ const ES = {
   'Paso {actual} de {total}': 'Paso {actual} de {total}',
   'Datos de cuenta': 'Datos de cuenta',
   'Perfil educativo': 'Perfil educativo',
+  Experiencia: 'Experiencia',
+  Horizonte: 'Horizonte',
+  Objetivo: 'Objetivo',
+  'Tolerancia al riesgo': 'Tolerancia al riesgo',
+  'Conocimiento financiero': 'Conocimiento financiero',
+  'No hay respuestas educativas registradas.': 'No hay respuestas educativas registradas.',
   Continuar: 'Continuar',
   'Volver a datos de cuenta': 'Volver a datos de cuenta',
   'Acepto que se guarden mis datos.': 'Acepto que se guarden mis datos.',
@@ -280,8 +289,8 @@ const ES = {
     'Introduce un correo electrónico válido.',
   'Revisa los campos marcados e inténtalo de nuevo.':
     'Revisa los campos marcados e inténtalo de nuevo.',
-  'No se pudo completar la simulación. Inténtalo de nuevo.':
-    'No se pudo completar la simulación. Inténtalo de nuevo.',
+  'No se pudo completar la operación. Inténtalo de nuevo.':
+    'No se pudo completar la operación. Inténtalo de nuevo.',
   'Supabase no está configurado.': 'El servicio de cuenta no está disponible.',
   'La contraseña debe tener al menos 8 caracteres.':
     'La contraseña debe tener al menos 8 caracteres.',
@@ -311,11 +320,11 @@ const ES = {
     'No se pudo sincronizar la cartera con la nube.',
   'No se pudo guardar la operación. Revisa tu conexión e inténtalo de nuevo.':
     'No se pudo guardar la simulación. Revisa tu conexión e inténtalo de nuevo.',
-  'Inicia sesión para operar.': 'Inicia sesión para simular.',
+  'Inicia sesión para operar.': 'Inicia sesión para operar.',
   'Espera un momento mientras se carga tu cartera.':
     'Espera un momento mientras se carga tu cartera.',
   'El resultado es incierto. Recarga la cartera antes de volver a operar.':
-    'El resultado es incierto. Recarga la cartera antes de volver a simular.',
+    'El resultado es incierto. Recarga la cartera antes de volver a operar.',
   'Sin conexión con el precio spot. Las operaciones están desactivadas.':
     'Sin conexión con el precio spot. La simulación está desactivada.',
   'Sin conexión con el mark price. Las operaciones están desactivadas.':
@@ -356,7 +365,7 @@ const ES = {
   'Se cerró el {fraccion} de la posición {posicion} a {precio} USDT.':
     'Se cerró el {fraccion} de la posición {posicion} a {precio} USDT.',
   Entendido: 'Entendido',
-  'Abrir posición apalancada': 'Simular posición apalancada',
+  'Abrir posición apalancada': 'Abrir posición',
   'Opera {simbolo} con margen aislado. La posición se abre con orden de mercado y comisión taker.':
     'Simula un escenario hipotético de {simbolo} con margen aislado, usando precio de referencia de mercado y comisión taker simulada.',
   'Lado de la posición': 'Lado de la posición',
@@ -388,7 +397,7 @@ const ES = {
     'Revisa el margen y el apalancamiento para ver la vista previa.',
   'Revisa el margen y el apalancamiento.':
     'Revisa el margen y el apalancamiento.',
-  'Confirmar apertura': 'Confirmar simulación',
+  'Confirmar apertura': 'Abrir posición',
   posición: 'posición',
   posiciones: 'posiciones',
   'No hay posiciones abiertas.': 'No hay posiciones abiertas.',
@@ -416,7 +425,7 @@ const ES = {
     'Historial de simulaciones apalancadas',
   operación: 'operación',
   operaciones: 'operaciones',
-  'Aún no hay operaciones apalancadas.': 'Aún no hay simulaciones apalancadas.',
+  'Aún no hay operaciones apalancadas.': 'Aún no hay posiciones apalancadas.',
   'Se liquidará si el mark price alcanza {precio} USDT o menos.':
     'Se liquidará si el mark price alcanza {precio} USDT o menos.',
   'Se liquidará si el mark price alcanza {precio} USDT o más.':
@@ -460,7 +469,7 @@ const ES = {
   'No tienes {activo} para vender.': 'No tienes {activo} para vender.',
   'Revisa la vista previa para vender todo tu {activo}.':
     'Revisa la vista previa para vender todo tu {activo}.',
-  'Comprar {activo}': 'Simular compra de {activo}',
+  'Comprar {activo}': 'Compra-Venta de {activo}',
   'Escribe en USDT o {activo} y revisa la conversión al precio spot.':
     'Escribe en USDT o {activo} y revisa la conversión al precio spot.',
   'Monto en USDT': 'Monto en USDT',
@@ -472,8 +481,8 @@ const ES = {
   'Valor de compra': 'Valor de compra',
   Recibes: 'Recibes',
   'Total a pagar': 'Total a pagar',
-  'Confirmar compra': 'Confirmar simulación',
-  'Vender {activo}': 'Simular venta de {activo}',
+  'Confirmar compra': 'Comprar',
+  'Vender {activo}': 'Compra-Venta de {activo}',
   'Escribe en {activo} o USDT y revisa la conversión al precio spot.':
     'Escribe en {activo} o USDT y revisa la conversión al precio spot.',
   'Importe en USDT': 'Importe en USDT',
@@ -481,7 +490,7 @@ const ES = {
   'Vender todo': 'Vender todo',
   '{activo} vendidos': '{activo} vendidos',
   'Valor de venta': 'Valor de venta',
-  'Confirmar venta': 'Confirmar simulación',
+  'Confirmar venta': 'Vender',
   'Historial de operaciones Spot': 'Historial de operaciones Spot',
   'Aún no hay operaciones spot.': 'Aún no hay operaciones spot.',
   'Mi cartera BTC': 'Mi cartera BTC',
@@ -639,7 +648,7 @@ const ES = {
     'Practica con {activo} en la simulación',
   'Abre la pantalla de operar para consultar el gráfico y, si inicias sesión, practicar compras Spot o posiciones apalancadas.':
     'Abre la pantalla de simulación para consultar el gráfico y, si inicias sesión, practicar compras Spot o escenarios apalancados.',
-  'Operar · simulación educativa': 'Simular · simulación educativa',
+  'Operar · simulación educativa': 'Operar · simulación educativa',
   'Elige un activo, consulta su gráfico público y, con sesión, practica compras Spot o posiciones apalancadas simuladas.':
     'Elige un activo, consulta su gráfico público y, con sesión, practica compras Spot o posiciones apalancadas simuladas.',
   'Elige un activo, consulta su gráfico y':
@@ -657,7 +666,7 @@ const ES = {
     'Tu cartera, seguimiento y actividad son privados. Crea una cuenta gratuita o inicia sesión para practicar con saldo ficticio.',
   'Los precios y gráficos de mercado siguen disponibles sin cuenta.':
     'Los precios y gráficos de mercado siguen disponibles sin cuenta.',
-  'Inicia sesión para operar': 'Inicia sesión para simular',
+  'Inicia sesión para operar': 'Inicia sesión para operar',
   'Inicia sesión o crea una cuenta para practicar compras Spot y posiciones apalancadas simuladas. El gráfico y los precios siguen disponibles sin cuenta.':
     'Inicia sesión o crea una cuenta para practicar compras Spot y posiciones apalancadas simuladas. El gráfico y los precios siguen disponibles sin cuenta.',
   'Saldo ficticio, posiciones y actividad guardados en tu cuenta. Los precios de mercado son datos públicos en vivo.':
@@ -745,7 +754,8 @@ const PT_BR: Record<keyof typeof ES, string> = {
   Inicio: 'Início',
   Mercados: 'Mercados',
   'Espacio de trabajo': 'Área de trabalho',
-  Operar: 'Simular',
+  MENU: 'MENU',
+  Operar: 'Operar',
   Historial: 'Histórico',
   'Cómo funciona': 'Como funciona',
   'Información sobre EyesFX': 'Informações sobre a EyesFX',
@@ -913,6 +923,8 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Contacto (teléfono o WhatsApp)': 'Contato (telefone ou WhatsApp)',
   'Fecha de nacimiento': 'Data de nascimento',
   Contraseña: 'Senha',
+  'Mostrar contraseña': 'Mostrar senha',
+  'Ocultar contraseña': 'Ocultar senha',
   'Confirmar contraseña': 'Confirmar senha',
   'Mínimo 8 caracteres': 'Mínimo de 8 caracteres',
   'Repite tu contraseña': 'Digite sua senha novamente',
@@ -928,6 +940,12 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Paso {actual} de {total}': 'Etapa {actual} de {total}',
   'Datos de cuenta': 'Dados da conta',
   'Perfil educativo': 'Perfil educativo',
+  Experiencia: 'Experiência',
+  Horizonte: 'Horizonte',
+  Objetivo: 'Objetivo',
+  'Tolerancia al riesgo': 'Tolerância ao risco',
+  'Conocimiento financiero': 'Conhecimento financeiro',
+  'No hay respuestas educativas registradas.': 'Não há respostas educativas registradas.',
   Continuar: 'Continuar',
   'Volver a datos de cuenta': 'Voltar aos dados da conta',
   'Acepto que se guarden mis datos.': 'Aceito que meus dados sejam armazenados.',
@@ -1013,8 +1031,8 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'Digite um e-mail válido.',
   'Revisa los campos marcados e inténtalo de nuevo.':
     'Revise os campos indicados e tente novamente.',
-  'No se pudo completar la simulación. Inténtalo de nuevo.':
-    'Não foi possível concluir a simulação. Tente novamente.',
+  'No se pudo completar la operación. Inténtalo de nuevo.':
+    'Não foi possível concluir a operação. Tente novamente.',
   'Supabase no está configurado.': 'O serviço de conta não está disponível.',
   'Introduce un valor válido.': 'Digite um valor válido.',
   'La contraseña debe tener al menos 8 caracteres.':
@@ -1045,11 +1063,11 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'Não foi possível sincronizar a carteira com a nuvem.',
   'No se pudo guardar la operación. Revisa tu conexión e inténtalo de nuevo.':
     'Não foi possível salvar a operação. Verifique sua conexão e tente novamente.',
-  'Inicia sesión para operar.': 'Entre para simular.',
+  'Inicia sesión para operar.': 'Entre para operar.',
   'Espera un momento mientras se carga tu cartera.':
     'Aguarde enquanto sua carteira é carregada.',
   'El resultado es incierto. Recarga la cartera antes de volver a operar.':
-    'O resultado é incerto. Recarregue a carteira antes de simular novamente.',
+    'O resultado é incerto. Recarregue a carteira antes de operar novamente.',
   'Sin conexión con el precio spot. Las operaciones están desactivadas.':
     'Sem conexão com o preço spot. A simulação está desativada.',
   'Sin conexión con el mark price. Las operaciones están desactivadas.':
@@ -1090,7 +1108,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Se cerró el {fraccion} de la posición {posicion} a {precio} USDT.':
     'Fechamento de {fraccion} da posição {posicion} a {precio} USDT.',
   Entendido: 'Entendi',
-  'Abrir posición apalancada': 'Simular posição alavancada',
+  'Abrir posición apalancada': 'Abrir posição',
   'Opera {simbolo} con margen aislado. La posición se abre con orden de mercado y comisión taker.':
     'Simule um cenário hipotético de {simbolo} com margem isolada, usando preço de referência de mercado e taxa taker simulada.',
   'Lado de la posición': 'Direção da posição',
@@ -1122,7 +1140,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'Confira a margem e a alavancagem para ver a prévia.',
   'Revisa el margen y el apalancamiento.':
     'Confira a margem e a alavancagem.',
-  'Confirmar apertura': 'Confirmar simulação',
+  'Confirmar apertura': 'Abrir posição',
   posición: 'posição',
   posiciones: 'posições',
   'No hay posiciones abiertas.': 'Não há posições abertas.',
@@ -1150,7 +1168,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Historial de operaciones apalancadas': 'Histórico de simulações alavancadas',
   operación: 'operação',
   operaciones: 'operações',
-  'Aún no hay operaciones apalancadas.': 'Ainda não há simulações alavancadas.',
+  'Aún no hay operaciones apalancadas.': 'Ainda não há posições alavancadas.',
   'Se liquidará si el mark price alcanza {precio} USDT o menos.':
     'Será liquidada se o mark price atingir {precio} USDT ou menos.',
   'Se liquidará si el mark price alcanza {precio} USDT o más.':
@@ -1194,7 +1212,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'No tienes {activo} para vender.': 'Você não tem {activo} para vender.',
   'Revisa la vista previa para vender todo tu {activo}.':
     'Confira a prévia para vender todo o seu {activo}.',
-  'Comprar {activo}': 'Simular compra de {activo}',
+  'Comprar {activo}': 'Compra e venda de {activo}',
   'Escribe en USDT o {activo} y revisa la conversión al precio spot.':
     'Informe o valor em USDT ou {activo} e confira a conversão pelo preço spot.',
   'Monto en USDT': 'Valor em USDT',
@@ -1206,8 +1224,8 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Valor de compra': 'Valor da compra',
   Recibes: 'Você recebe',
   'Total a pagar': 'Total a pagar',
-  'Confirmar compra': 'Confirmar simulação',
-  'Vender {activo}': 'Simular venda de {activo}',
+  'Confirmar compra': 'Comprar',
+  'Vender {activo}': 'Compra e venda de {activo}',
   'Escribe en {activo} o USDT y revisa la conversión al precio spot.':
     'Informe o valor em {activo} ou USDT e confira a conversão pelo preço spot.',
   'Importe en USDT': 'Valor em USDT',
@@ -1215,7 +1233,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Vender todo': 'Vender tudo',
   '{activo} vendidos': '{activo} vendidos',
   'Valor de venta': 'Valor da venda',
-  'Confirmar venta': 'Confirmar simulação',
+  'Confirmar venta': 'Vender',
   'Historial de operaciones Spot': 'Histórico de operações Spot',
   'Aún no hay operaciones spot.': 'Ainda não há operações spot.',
   'Mi cartera BTC': 'Minha carteira BTC',
@@ -1373,7 +1391,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'Pratique com {activo} na simulação',
   'Abre la pantalla de operar para consultar el gráfico y, si inicias sesión, practicar compras Spot o posiciones apalancadas.':
     'Abra a tela de simulação para consultar o gráfico e, se entrar na conta, praticar compras Spot ou posições alavancadas.',
-  'Operar · simulación educativa': 'Simular · simulação educativa',
+  'Operar · simulación educativa': 'Operar · simulação educativa',
   'Elige un activo, consulta su gráfico público y, con sesión, practica compras Spot o posiciones apalancadas simuladas.':
     'Escolha um ativo, consulte seu gráfico público e, com sessão, pratique compras Spot ou posições alavancadas simuladas.',
   'Elige un activo, consulta su gráfico y':
@@ -1391,7 +1409,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'Sua carteira, acompanhamento e atividade são privados. Crie uma conta gratuita ou entre para praticar com saldo fictício.',
   'Los precios y gráficos de mercado siguen disponibles sin cuenta.':
     'Os preços e gráficos de mercado continuam disponíveis sem conta.',
-  'Inicia sesión para operar': 'Entre para simular',
+  'Inicia sesión para operar': 'Entre para operar',
   'Inicia sesión o crea una cuenta para practicar compras Spot y posiciones apalancadas simuladas. El gráfico y los precios siguen disponibles sin cuenta.':
     'Entre ou crie uma conta para praticar compras Spot e posições alavancadas simuladas. O gráfico e os preços continuam disponíveis sem conta.',
   'Saldo ficticio, posiciones y actividad guardados en tu cuenta. Los precios de mercado son datos públicos en vivo.':

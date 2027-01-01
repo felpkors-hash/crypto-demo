@@ -10,7 +10,7 @@ describe('navegación de la aplicación', () => {
     expect(html.match(/class="mobile-navigation__item/g)).toHaveLength(5)
     for (const etiqueta of [
       'Mercados',
-      'Simular',
+      'Operar',
       'Cartera',
       'Herramientas',
       'Perfil',

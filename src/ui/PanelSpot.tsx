@@ -471,7 +471,7 @@ export function PanelSpot({
         return
       }
     } catch {
-      setErrorCompra(t('No se pudo completar la simulación. Inténtalo de nuevo.'))
+      setErrorCompra(t('No se pudo completar la operación. Inténtalo de nuevo.'))
       return
     }
 
@@ -554,7 +554,7 @@ export function PanelSpot({
         return
       }
     } catch {
-      setErrorVenta(t('No se pudo completar la simulación. Inténtalo de nuevo.'))
+      setErrorVenta(t('No se pudo completar la operación. Inténtalo de nuevo.'))
       return
     }
 
@@ -697,7 +697,7 @@ export function PanelSpot({
 
             <button
               type="submit"
-              className="boton boton--primario"
+              className="boton boton--compra"
               disabled={ocupado}
             >
               {guardando ? t('Guardando…') : t('Confirmar compra')}
@@ -850,7 +850,7 @@ export function PanelSpot({
 
             <button
               type="submit"
-              className="boton boton--primario"
+              className="boton boton--venta"
               disabled={ocupado}
             >
               {guardando ? t('Guardando…') : t('Confirmar venta')}

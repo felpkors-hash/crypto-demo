@@ -67,6 +67,27 @@
   cursor: pointer;
 }
 
+.app-sidebar__toggle[aria-expanded='false'] {
+  justify-content: center;
+  width: 36px;
+  margin-inline: 10px;
+}
+
+.app-sidebar__toggle[aria-expanded='false'] > span:first-child,
+.app-sidebar__toggle[aria-expanded='false'] .app-sidebar__chevron {
+  display: none;
+}
+
+.app-sidebar__toggle[aria-expanded='false']::before {
+  content: '☰';
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--texto);
+  font-size: 1.1rem;
+}
+
 .app-sidebar__toggle:hover,
 .app-sidebar__toggle:focus-visible {
   color: var(--texto-suave);
@@ -409,6 +430,26 @@
 
 .boton--primario:hover:not(:disabled) {
   background: #d4f2e2;
+}
+
+.boton--compra {
+  color: #0d1814;
+  background: #86efac;
+  border-color: rgba(134, 239, 172, 0.6);
+}
+
+.boton--compra:hover:not(:disabled) {
+  background: #a7f3d0;
+}
+
+.boton--venta {
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.48);
+}
+
+.boton--venta:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.24);
 }
 
 .boton--secundario {

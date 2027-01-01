@@ -91,6 +91,10 @@ function crearAlmacen(
   return { almacen, datos, llamadas }
 }
 
+function conSaldoPrueba(estado: EstadoCartera): EstadoCartera {
+  return { ...estado, cartera: { ...estado.cartera, saldo: 10_000 } }
+}
+
 function desenvolver<T>(resultado: {
   ok: boolean
   valor?: T
@@ -104,7 +108,8 @@ function desenvolver<T>(resultado: {
 }
 
 function estadoConTodo(): EstadoCartera {
-  let estado = crearEstadoCarteraInicial()
+  const creada = crearEstadoCarteraInicial()
+  let estado = { ...creada, cartera: { ...creada.cartera, saldo: 10_000 } }
 
   const compra = comprarActivo(estado.cartera, 'BTCUSDT', 1000, 50_000, 100)
   estado = aplicarCompraSpot(estado, desenvolver(compra))
@@ -156,7 +161,8 @@ function estadoConTodo(): EstadoCartera {
 }
 
 function estadoSpotAntiguo(): EstadoCarteraSpot {
-  const inicial = crearEstadoInicial()
+  const creada = crearEstadoInicial()
+  const inicial = { ...creada, cartera: { ...creada.cartera, saldo: 10_000 } }
   const compra = desenvolver(
     comprarActivo(inicial.cartera, 'BTCUSDT', 1000, 50_000, 100),
   )
@@ -181,7 +187,7 @@ function payloadValido(): Record<string, unknown> {
 }
 
 describe('guardar y cargar la cartera unificada', () => {
-  it('empieza con 10000 USDT si el almacenamiento está vacío o no existe', () => {
+  it('empieza con 500 USDT si el almacenamiento está vacío o no existe', () => {
     const { almacen } = crearAlmacen()
 
     expect(cargarCarteraUnificada(almacen)).toEqual(
@@ -675,8 +681,9 @@ describe('sincronización entre pestañas', () => {
 
   it('una pestaña no pisa las operaciones guardadas por la otra', () => {
     const { almacen } = crearAlmacen()
-    const tabA = cargarCarteraUnificada(almacen)
-    const tabB = cargarCarteraUnificada(almacen)
+    guardarCarteraUnificada(conSaldoPrueba(crearEstadoCarteraInicial()), almacen)
+    const tabA = conSaldoPrueba(cargarCarteraUnificada(almacen))
+    const tabB = conSaldoPrueba(cargarCarteraUnificada(almacen))
 
     const resultadoA = ejecutarMutacionCartera(
       tabA,
@@ -704,9 +711,10 @@ describe('sincronización entre pestañas', () => {
 
   it('comparte el saldo actualizado entre pestañas y rechaza si ya no alcanza', () => {
     const { almacen } = crearAlmacen()
-    const tabA = cargarCarteraUnificada(almacen)
-    const tabB = cargarCarteraUnificada(almacen)
-    const tabC = cargarCarteraUnificada(almacen)
+    guardarCarteraUnificada(conSaldoPrueba(crearEstadoCarteraInicial()), almacen)
+    const tabA = conSaldoPrueba(cargarCarteraUnificada(almacen))
+    const tabB = conSaldoPrueba(cargarCarteraUnificada(almacen))
+    const tabC = conSaldoPrueba(cargarCarteraUnificada(almacen))
 
     const apertura = ejecutarMutacionCartera(
       tabA,
@@ -741,7 +749,7 @@ describe('sincronización entre pestañas', () => {
 
   it('no duplica una liquidación aunque dos pestañas reciban el mismo mark price', () => {
     const estadoInicial = desenvolver(
-      abrirPosicionEnCartera(crearEstadoCarteraInicial(), {
+      abrirPosicionEnCartera(conSaldoPrueba(crearEstadoCarteraInicial()), {
         id: 'pos-long',
         lado: 'long',
         margin: 1000,
@@ -752,7 +760,7 @@ describe('sincronización entre pestañas', () => {
     ).estado
     const { almacen } = crearAlmacen()
     guardarCarteraUnificada(estadoInicial, almacen)
-    const tabA = cargarCarteraUnificada(almacen)
+    const tabA = conSaldoPrueba(cargarCarteraUnificada(almacen))
     const tabB = cargarCarteraUnificada(almacen)
     const mark: PrecioEnVivo = {
       precio: 45_000,
@@ -795,7 +803,7 @@ describe('sincronización entre pestañas', () => {
 
   it('no duplica una operación si dos pestañas intentan cerrar la misma posición', () => {
     const estadoInicial = desenvolver(
-      abrirPosicionEnCartera(crearEstadoCarteraInicial(), {
+      abrirPosicionEnCartera(conSaldoPrueba(crearEstadoCarteraInicial()), {
         id: 'pos-1',
         lado: 'long',
         margin: 1000,
@@ -846,8 +854,9 @@ describe('sincronización entre pestañas', () => {
 
   it('lee el estado más reciente si el almacenamiento está disponible', () => {
     const { almacen } = crearAlmacen()
-    const inicial = crearEstadoCarteraInicial()
-    const tabA = cargarCarteraUnificada(almacen)
+    const inicial = conSaldoPrueba(crearEstadoCarteraInicial())
+    guardarCarteraUnificada(inicial, almacen)
+    const tabA = conSaldoPrueba(cargarCarteraUnificada(almacen))
     const compra = desenvolver(
       comprarActivo(tabA.cartera, 'BTCUSDT', 1000, 50_000, 100),
     )

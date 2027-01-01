@@ -205,7 +205,6 @@ function App() {
           <div className="app-shell">
             <aside className="app-sidebar">
               <Enlace className="app-brand" ruta={{ nombre: 'mercados' }}>
-                <span className="app-brand__mark">E</span>
                 <span className="app-brand__accent">EyesFX</span>
               </Enlace>
               <button
@@ -215,7 +214,7 @@ function App() {
                 aria-controls="app-navigation"
                 onClick={() => setEspacioAbierto((abierto) => !abierto)}
               >
-                <span>{t('Espacio de trabajo')}</span>
+                <span>{t('MENU')}</span>
                 <span className="app-sidebar__chevron" aria-hidden="true" />
               </button>
               <nav
@@ -254,7 +253,6 @@ function App() {
             <div className="app-workspace">
               <header className="app-topbar">
                 <Enlace className="app-topbar__mobile-brand" ruta={{ nombre: 'mercados' }}>
-                  <span className="app-brand__mark">E</span>
                   <span className="app-brand__accent">EyesFX</span>
                 </Enlace>
                 <div className="app-topbar__context">

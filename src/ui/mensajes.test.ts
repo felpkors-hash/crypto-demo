@@ -69,7 +69,7 @@ describe('mensajes de apalancamiento', () => {
       'ya no está abierta',
     )
     expect(mensajeErrorApalancado('SIN_SESION')).toBe(
-      'Inicia sesión para simular.',
+      'Inicia sesión para operar.',
     )
   })
 

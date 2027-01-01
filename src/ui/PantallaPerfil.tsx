@@ -1,9 +1,7 @@
 import { useEffect, useId, useState } from 'react'
-import type { FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
 import {
   asegurarNumeroCuenta,
-  guardarPerfilInversor,
   leerDatosPerfilInversor,
 } from '../data/perfilInversor'
 import type { PerfilInversor } from '../data/perfilInversor'
@@ -12,12 +10,12 @@ import { traducirMensaje } from '../i18n'
 import { useAuthApp } from '../data/contextoAuth'
 import { useIdioma } from './contextoIdioma'
 import { formatearFecha } from './formato'
-import { ErrorCampo } from './ErrorFormulario'
 import './PantallaPerfil.css'
 
 const PREGUNTAS = [
   {
     clave: 'experiencia',
+    etiqueta: 'Experiencia',
     pregunta: '¿Cuánto tiempo llevas aprendiendo sobre inversiones?',
     opciones: [
       ['ninguna', 'Aún no tengo experiencia'],
@@ -28,6 +26,7 @@ const PREGUNTAS = [
   },
   {
     clave: 'horizonte',
+    etiqueta: 'Horizonte',
     pregunta: '¿Cuál es tu horizonte de inversión?',
     opciones: [
       ['menos-de-un-ano', 'Menos de 1 año'],
@@ -38,6 +37,7 @@ const PREGUNTAS = [
   },
   {
     clave: 'objetivo',
+    etiqueta: 'Objetivo',
     pregunta: '¿Cuál es tu objetivo principal al aprender?',
     opciones: [
       ['aprender', 'Aprender y explorar'],
@@ -48,6 +48,7 @@ const PREGUNTAS = [
   },
   {
     clave: 'tolerancia',
+    etiqueta: 'Tolerancia al riesgo',
     pregunta: '¿Cómo describirías tu tolerancia al riesgo?',
     opciones: [
       ['baja', 'Prefiero poca variación'],
@@ -57,6 +58,7 @@ const PREGUNTAS = [
   },
   {
     clave: 'conocimiento',
+    etiqueta: 'Conocimiento financiero',
     pregunta: '¿Cómo describirías tu conocimiento de productos financieros?',
     opciones: [
       ['ninguno', 'Ninguno'],
@@ -85,7 +87,6 @@ export function PantallaPerfil() {
   const { idioma, t } = useIdioma()
   const usuario = auth.usuario
   const [cargando, setCargando] = useState(true)
-  const [guardando, setGuardando] = useState(false)
   const [datos, setDatos] = useState<DatosBasicos>({
     nombre: '',
     apellido: '',
@@ -94,13 +95,8 @@ export function PantallaPerfil() {
   })
   const [numeroCuenta, setNumeroCuenta] = useState<string | null>(null)
   const [perfil, setPerfil] = useState<PerfilInversor | null>(null)
-  const [respuestas, setRespuestas] = useState<Partial<PerfilInversor>>({})
-  const [editando, setEditando] = useState(false)
   const [errorCarga, setErrorCarga] = useState<string | null>(null)
   const [errorCuenta, setErrorCuenta] = useState<string | null>(null)
-  const [errorGuardado, setErrorGuardado] = useState<string | null>(null)
-  const [guardado, setGuardado] = useState(false)
-  const [erroresCampos, setErroresCampos] = useState<Record<string, string>>({})
 
   useEffect(() => {
     if (!usuario) {
@@ -120,12 +116,9 @@ export function PantallaPerfil() {
 
       setErrorCarga(null)
       setErrorCuenta(null)
-      setErrorGuardado(null)
       setDatos(datosMetadata)
       setNumeroCuenta(metadata.numero_cuenta)
       setPerfil(metadata.perfil_inversor)
-      setRespuestas(metadata.perfil_inversor ?? {})
-      setEditando(metadata.perfil_inversor === null)
 
       const [perfilCuenta, resultadoNumero] = await Promise.allSettled([
         cargarPerfil(usuario.id),
@@ -166,58 +159,6 @@ export function PantallaPerfil() {
       activo = false
     }
   }, [idioma, t, usuario])
-
-  async function guardar(evento: FormEvent<HTMLFormElement>): Promise<void> {
-    evento.preventDefault()
-    setErrorGuardado(null)
-    setGuardado(false)
-    setErroresCampos({})
-
-    const errores: Record<string, string> = {}
-    for (const pregunta of PREGUNTAS) {
-      if (!respuestas[pregunta.clave]) {
-        errores[pregunta.clave] = t('Selecciona una opción.')
-      }
-    }
-    if (Object.keys(errores).length > 0) {
-      setErroresCampos(errores)
-      setErrorGuardado(t('Responde todas las preguntas para continuar.'))
-      return
-    }
-    if (!usuario) return
-
-    setGuardando(true)
-    try {
-      const cuenta =
-        numeroCuenta === null
-          ? await asegurarNumeroCuenta(usuario)
-          : { ok: true as const, numeroCuenta }
-      if (!cuenta.ok) {
-        setErrorCuenta(traducirMensaje(cuenta.error, idioma))
-        setErrorGuardado(traducirMensaje(cuenta.error, idioma))
-        return
-      }
-
-      setErrorCuenta(null)
-      setNumeroCuenta(cuenta.numeroCuenta)
-      const resultado = await guardarPerfilInversor(
-        cuenta.numeroCuenta,
-        respuestas as PerfilInversor,
-      )
-      if (!resultado.ok) {
-        setErrorGuardado(traducirMensaje(resultado.error, idioma))
-        return
-      }
-
-      setPerfil(respuestas as PerfilInversor)
-      setEditando(false)
-      setGuardado(true)
-    } catch {
-      setErrorGuardado(t('No se pudo guardar el perfil de inversor.'))
-    } finally {
-      setGuardando(false)
-    }
-  }
 
   if (!usuario) {
     return (
@@ -299,33 +240,13 @@ export function PantallaPerfil() {
           >
             <header className="perfil-inversor__header">
               <div>
-                <p className="screen-kicker">{t('Cuestionario')}</p>
                 <h2 id={`${idBase}-inversor`}>{t('Perfil educativo')}</h2>
               </div>
-              {perfil && !editando && (
-                <button
-                  type="button"
-                  className="auth-button auth-button--ghost"
-                  onClick={() => {
-                    setRespuestas(perfil)
-                    setEditando(true)
-                    setGuardado(false)
-                  }}
-                >
-                  {t('Editar respuestas')}
-                </button>
-              )}
             </header>
             <p className="perfil-inversor__notice">
               {t('Estas respuestas son declaradas, solo tienen fines educativos y no son una recomendación financiera.')}
             </p>
-            {guardado && (
-              <p className="auth-feedback auth-feedback--info" role="status">
-                {t('Perfil guardado.')}
-              </p>
-            )}
-
-            {perfil && !editando ? (
+            {perfil ? (
               <dl className="perfil-inversor__answers">
                 {PREGUNTAS.map((pregunta) => {
                   const respuesta = perfil[pregunta.clave]
@@ -334,86 +255,16 @@ export function PantallaPerfil() {
                   )
                   return (
                     <div key={pregunta.clave}>
-                      <dt>{t(pregunta.pregunta)}</dt>
+                      <dt>{t(pregunta.etiqueta)}</dt>
                       <dd>{opcion ? t(opcion[1]) : t('No registrada')}</dd>
                     </div>
                   )
                 })}
               </dl>
             ) : (
-              <form className="perfil-inversor__form" noValidate onSubmit={(evento) => void guardar(evento)}>
-                {PREGUNTAS.map((pregunta) => (
-                  <fieldset
-                    className="auth-question"
-                    key={pregunta.clave}
-                    aria-describedby={`${idBase}-${pregunta.clave}-error`}
-                    aria-invalid={Boolean(erroresCampos[pregunta.clave])}
-                  >
-                    <legend>
-                      {t(pregunta.pregunta)}{' '}
-                      <span className="campo-obligatorio" aria-hidden="true">
-                        *
-                      </span>
-                    </legend>
-                    <div className="auth-question__options">
-                      {pregunta.opciones.map(([valor, etiqueta]) => (
-                        <label className="auth-question__option" key={valor}>
-                          <input
-                            type="radio"
-                            name={`${idBase}-${pregunta.clave}`}
-                            value={valor}
-                            required
-                            aria-required="true"
-                            checked={respuestas[pregunta.clave] === valor}
-                            onChange={() => {
-                              setRespuestas((actual) => ({
-                                ...actual,
-                                [pregunta.clave]: valor,
-                              }) as Partial<PerfilInversor>)
-                              setErroresCampos((actual) => ({
-                                ...actual,
-                                [pregunta.clave]: '',
-                              }))
-                            }}
-                          />
-                          <span>{t(etiqueta)}</span>
-                        </label>
-                      ))}
-                    </div>
-                    <ErrorCampo
-                      id={`${idBase}-${pregunta.clave}-error`}
-                      mensaje={erroresCampos[pregunta.clave] || null}
-                    />
-                  </fieldset>
-                ))}
-                <p className="formulario-error-general" role="alert" aria-live="assertive" hidden={!errorGuardado}>
-                  {errorGuardado}
-                </p>
-                <div className="perfil-inversor__actions">
-                  <button
-                    type="submit"
-                    className="boton boton--primario"
-                    disabled={guardando}
-                  >
-                    {guardando ? t('Guardando…') : t('Guardar perfil')}
-                  </button>
-                  {perfil && (
-                    <button
-                      type="button"
-                      className="auth-button auth-button--ghost"
-                      disabled={guardando}
-                      onClick={() => {
-                        setRespuestas(perfil)
-                        setEditando(false)
-                        setErroresCampos({})
-                        setErrorGuardado(null)
-                      }}
-                    >
-                      {t('Cancelar')}
-                    </button>
-                  )}
-                </div>
-              </form>
+              <p className="perfil-inversor__notice">
+                {t('No hay respuestas educativas registradas.')}
+              </p>
             )}
           </section>
         </>

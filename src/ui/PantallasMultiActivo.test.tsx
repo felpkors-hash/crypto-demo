@@ -96,7 +96,6 @@ function crearContextoBase(
     cerrar: async () => ({ ok: false, error: 'POSICION_NO_ENCONTRADA' }),
     cerrarParcial: async () => ({ ok: false, error: 'POSICION_NO_ENCONTRADA' }),
     liquidarPorMark: async () => ({ estado: 'procesada', liquidadas: [] }),
-    reiniciar: async () => ({ ok: true, valor: undefined }),
     ...sobreescritura,
   }
 }
@@ -175,13 +174,12 @@ describe('pantallas multi-activo', () => {
     )
 
     expect(html).toContain('Valor total')
-    expect(html).toContain('10.000,00')
+    expect(html).toContain('500,00')
     expect(html).toContain('Saldo disponible')
     expect(html).toContain('PnL no realizado')
     expect(html).toContain('Distribución por activo')
-    for (const activo of ACTIVOS) expect(html).toContain(activo.codigo)
+    expect(html).not.toContain('ACTIVO_SIN_TENENCIA')
     expect(html).toContain('Posiciones abiertas')
-    expect(html).toContain('Reiniciar cartera')
   })
 
   it('selecciona el activo del gráfico y de los formularios en Operar', () => {
@@ -195,7 +193,7 @@ describe('pantallas multi-activo', () => {
     expect(html).toContain('id="operar-chart-title"')
     expect(html).toContain('Precio spot:')
     expect(html).toContain('Mark price:')
-    expect(html).toContain('Simular compra de ETH')
+    expect(html).toContain('Compra-Venta de ETH')
     expect(html).toContain('Cantidad en ETH')
     expect(html).toContain('Spot')
     expect(html).toContain('Apalancamiento')

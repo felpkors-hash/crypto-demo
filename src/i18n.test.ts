@@ -30,14 +30,14 @@ describe('traducciones de EyesFX', () => {
     expect(traducir(aviso, 'pt-BR')).toContain('Não oferece previsões nem promessas')
   })
 
-  it('presenta la navegación y el acceso como simulación en ambos idiomas', () => {
-    expect(traducir('Operar', 'es')).toBe('Simular')
-    expect(traducir('Operar', 'pt-BR')).toBe('Simular')
+  it('presenta la navegación y el acceso como operación educativa en ambos idiomas', () => {
+    expect(traducir('Operar', 'es')).toBe('Operar')
+    expect(traducir('Operar', 'pt-BR')).toBe('Operar')
     expect(traducir('Inicia sesión para operar', 'es')).toBe(
-      'Inicia sesión para simular',
+      'Inicia sesión para operar',
     )
     expect(traducir('Inicia sesión para operar', 'pt-BR')).toBe(
-      'Entre para simular',
+      'Entre para operar',
     )
   })
 

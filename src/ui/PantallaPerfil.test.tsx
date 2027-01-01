@@ -1,10 +1,8 @@
 import type { User } from '@supabase/supabase-js'
 import {
   cleanup,
-  fireEvent,
   render,
   screen,
-  waitFor,
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PerfilInversor } from '../data/perfilInversor'
@@ -113,23 +111,7 @@ describe('PantallaPerfil', () => {
     expect(screen.getByText('Aún no tengo experiencia')).toBeTruthy()
     expect(document.body.textContent).not.toContain('uuid-no-debe-mostrarse')
     expect(screen.queryByLabelText(/^Nombre/)).toBeNull()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Editar respuestas' }))
-    const grupoExperiencia = screen.getAllByRole('group')[0]
-    const nuevaExperiencia =
-      grupoExperiencia?.querySelector<HTMLInputElement>(
-        'input[value="mas-de-tres"]',
-      )
-    if (!nuevaExperiencia) throw new Error('No apareció la pregunta de experiencia')
-    fireEvent.click(nuevaExperiencia)
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }))
-    await waitFor(() =>
-      expect(mocks.guardarPerfilInversor).toHaveBeenCalledWith(
-        'EFX-0123456789ABCDEF',
-        { ...perfilCompleto, experiencia: 'mas-de-tres' },
-      ),
-    )
-    expect(await screen.findByText('Perfil guardado.')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Editar respuestas' })).toBeNull()
   })
 
   it('conserva los datos de cuenta si falla la lectura auxiliar del perfil', async () => {
@@ -141,38 +123,17 @@ describe('PantallaPerfil', () => {
     expect(screen.queryByText('No se pudo guardar el número de cuenta.')).toBeNull()
   })
 
-  it('pide el cuestionario si falta y guarda sus respuestas con el número de cuenta', async () => {
+  it('muestra respuestas vacías sin permitir editarlas', async () => {
     mocks.leerDatosPerfilInversor.mockReturnValue({
       numero_cuenta: null,
       perfil_inversor: null,
     })
     renderPerfil()
 
-    const grupos = await screen.findAllByRole('group')
-    expect(grupos).toHaveLength(5)
-    const elegidas = [
-      'ninguna',
-      'uno-a-tres',
-      'aprender',
-      'media',
-      'basico',
-    ]
-    grupos.forEach((grupo, indice) => {
-      const radio = grupo.querySelector<HTMLInputElement>(
-        `input[value="${elegidas[indice]}"]`,
-      )
-      if (!radio) throw new Error(`No se encontró la opción ${indice}`)
-      fireEvent.click(radio)
-    })
-
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }))
-    await waitFor(() =>
-      expect(mocks.guardarPerfilInversor).toHaveBeenCalledWith(
-        'EFX-0123456789ABCDEF',
-        perfilCompleto,
-      ),
-    )
-    expect(await screen.findByText('Perfil guardado.')).toBeTruthy()
+    expect(
+      await screen.findByText('No hay respuestas educativas registradas.'),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Guardar perfil' })).toBeNull()
   })
 
   it('indica errores al asegurar el número de cuenta', async () => {
@@ -190,21 +151,5 @@ describe('PantallaPerfil', () => {
       await screen.findByText('No se pudo guardar el número de cuenta.'),
     ).toBeTruthy()
     expect(screen.queryByText('uuid-no-debe-mostrarse')).toBeNull()
-  })
-
-  it('muestra el error si falla el guardado de las respuestas', async () => {
-    mocks.guardarPerfilInversor.mockResolvedValue({
-      ok: false,
-      error: 'No se pudo guardar el perfil de inversor.',
-    })
-    renderPerfil()
-
-    await screen.findByText('EFX-0123456789ABCDEF')
-    fireEvent.click(screen.getByRole('button', { name: 'Editar respuestas' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }))
-
-    expect(
-      await screen.findByText('No se pudo guardar el perfil de inversor.'),
-    ).toBeTruthy()
   })
 })
