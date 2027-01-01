@@ -4,65 +4,12 @@ import {
   asegurarNumeroCuenta,
   leerDatosPerfilInversor,
 } from '../data/perfilInversor'
-import type { PerfilInversor } from '../data/perfilInversor'
 import { cargarPerfil } from '../data/perfil'
 import { traducirMensaje } from '../i18n'
 import { useAuthApp } from '../data/contextoAuth'
 import { useIdioma } from './contextoIdioma'
 import { formatearFecha } from './formato'
 import './PantallaPerfil.css'
-
-const PREGUNTAS = [
-  {
-    clave: 'experiencia',
-    etiqueta: 'Nivel de experiencia',
-    opciones: [
-      ['ninguna', 'Aún no tengo experiencia'],
-      ['menos-un-ano', 'Menos de 1 año'],
-      ['uno-a-tres', 'De 1 a 3 años'],
-      ['mas-de-tres', 'Más de 3 años'],
-    ],
-  },
-  {
-    clave: 'horizonte',
-    etiqueta: 'Horizonte',
-    opciones: [
-      ['menos-de-un-ano', 'Menos de 1 año'],
-      ['uno-a-tres', 'De 1 a 3 años'],
-      ['tres-a-cinco', 'De 3 a 5 años'],
-      ['mas-de-cinco', 'Más de 5 años'],
-    ],
-  },
-  {
-    clave: 'objetivo',
-    etiqueta: 'Objetivo',
-    opciones: [
-      ['aprender', 'Aprender y explorar'],
-      ['preservar', 'Preservar capital'],
-      ['crecimiento', 'Buscar crecimiento'],
-      ['ingresos', 'Generar ingresos'],
-    ],
-  },
-  {
-    clave: 'tolerancia',
-    etiqueta: 'Tolerancia al riesgo',
-    opciones: [
-      ['baja', 'Prefiero poca variación'],
-      ['media', 'Acepto variación moderada'],
-      ['alta', 'Acepto variación alta'],
-    ],
-  },
-  {
-    clave: 'conocimiento',
-    etiqueta: 'Conocimiento financiero',
-    opciones: [
-      ['ninguno', 'Ninguno'],
-      ['basico', 'Básico'],
-      ['intermedio', 'Intermedio'],
-      ['avanzado', 'Avanzado'],
-    ],
-  },
-] as const
 
 type DatosBasicos = {
   nombre: string
@@ -89,7 +36,6 @@ export function PantallaPerfil() {
     fechaNacimiento: '',
   })
   const [numeroCuenta, setNumeroCuenta] = useState<string | null>(null)
-  const [perfil, setPerfil] = useState<PerfilInversor | null>(null)
   const [errorCarga, setErrorCarga] = useState<string | null>(null)
   const [errorCuenta, setErrorCuenta] = useState<string | null>(null)
 
@@ -113,7 +59,6 @@ export function PantallaPerfil() {
       setErrorCuenta(null)
       setDatos(datosMetadata)
       setNumeroCuenta(metadata.numero_cuenta)
-      setPerfil(metadata.perfil_inversor)
 
       const [perfilCuenta, resultadoNumero] = await Promise.allSettled([
         cargarPerfil(usuario.id),
@@ -173,9 +118,6 @@ export function PantallaPerfil() {
         <div>
           <p className="screen-kicker">{t('Cuenta')}</p>
           <h1>{t('Mi perfil')}</h1>
-          <p className="perfil-screen__subtitle">
-            {t('Información de cuenta y respuestas declaradas.')}
-          </p>
         </div>
       </header>
 
@@ -229,39 +171,7 @@ export function PantallaPerfil() {
             </dl>
           </section>
 
-          <section
-            className="perfil-inversor"
-            aria-labelledby={`${idBase}-inversor`}
-          >
-            <header className="perfil-inversor__header">
-              <div>
-                <h2 id={`${idBase}-inversor`}>{t('Perfil educativo')}</h2>
-              </div>
-            </header>
-            <p className="perfil-inversor__notice">
-              {t('Estas respuestas son declaradas, solo tienen fines educativos y no son una recomendación financiera.')}
-            </p>
-            {perfil ? (
-              <dl className="perfil-inversor__answers">
-                {PREGUNTAS.map((pregunta) => {
-                  const respuesta = perfil[pregunta.clave]
-                  const opcion = pregunta.opciones.find(
-                    ([valor]) => valor === respuesta,
-                  )
-                  return (
-                    <div key={pregunta.clave}>
-                      <dt>{t(pregunta.etiqueta)}</dt>
-                      <dd>{opcion ? t(opcion[1]) : t('No registrada')}</dd>
-                    </div>
-                  )
-                })}
-              </dl>
-            ) : (
-              <p className="perfil-inversor__notice">
-                {t('No hay respuestas educativas registradas.')}
-              </p>
-            )}
-          </section>
+
         </>
       )}
     </main>

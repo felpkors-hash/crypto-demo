@@ -14,6 +14,7 @@ const datosPerfil: PerfilRegistro = {
     objetivo: 'aprender',
     tolerancia: 'media',
     conocimiento: 'basico',
+    resultadoEsperado: '8-a-15',
   },
 }
 

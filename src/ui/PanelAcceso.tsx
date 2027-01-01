@@ -68,6 +68,16 @@ const PREGUNTAS_PERFIL = [
       ['avanzado', 'Avanzado'],
     ],
   },
+  {
+    clave: 'resultadoEsperado',
+    pregunta: 'En el plazo estimado, ¿cuál es el resultado esperado?',
+    opciones: [
+      ['8', '8%'],
+      ['8-a-15', '8% a 15%'],
+      ['15-a-30', '15% a 30%'],
+      ['mas-de-30', 'Más de 30%'],
+    ],
+  },
 ] as const
 
 export function PanelAcceso() {
@@ -266,12 +276,7 @@ export function PanelAcceso() {
       if (!resultado.ok) {
         const mensajeError = traducirMensaje(resultado.error, idioma)
         setError(mensajeError)
-        if (modo === 'entrar') {
-          setErroresCampos({
-            correo: mensajeError,
-            contrasena: mensajeError,
-          })
-        } else if (resultado.error === 'Ese correo ya está registrado.') {
+        if (modo === 'registro' && resultado.error === 'Ese correo ya está registrado.') {
           setErroresCampos({ correo: mensajeError })
         }
         return
@@ -325,7 +330,6 @@ export function PanelAcceso() {
           <div
             className="auth-modal-backdrop auth-modal-backdrop--registration"
             role="presentation"
-            onClick={cerrarModal}
           >
             <div
               className="auth-modal auth-modal--registration"
@@ -401,24 +405,25 @@ export function PanelAcceso() {
                   </button>
                 </div>
 
+                {modo === 'registro' && (
+                  <p className="auth-step-indicator" aria-live="polite">
+                    {t('Paso {actual} de {total}', {
+                      actual: pasoRegistro,
+                      total: 2,
+                    })}
+                    <span>
+                      {pasoRegistro === 1
+                        ? t('Datos de cuenta')
+                        : t('Perfil educativo')}
+                    </span>
+                  </p>
+                )}
+
                 <form
                   className={`auth-form${modo === 'registro' && pasoRegistro === 1 ? ' auth-form--registration' : ''}`}
                   noValidate
                   onSubmit={(evento) => void manejarEnvio(evento)}
                 >
-                  {modo === 'registro' && (
-                    <p className="auth-step-indicator" aria-live="polite">
-                      {t('Paso {actual} de {total}', {
-                        actual: pasoRegistro,
-                        total: 2,
-                      })}
-                      <span>
-                        {pasoRegistro === 1
-                          ? t('Datos de cuenta')
-                          : t('Perfil educativo')}
-                      </span>
-                    </p>
-                  )}
                   {(modo === 'entrar' || pasoRegistro === 1) && (
                     <>
                       <label htmlFor={`${idBase}-correo`}>
@@ -601,11 +606,11 @@ export function PanelAcceso() {
                           >
                             {(
                               [
-                                ['longitud', 'Al menos 8 caracteres'],
-                                ['mayuscula', 'Una letra mayúscula'],
-                                ['minuscula', 'Una letra minúscula'],
-                                ['numero', 'Un número'],
-                                ['caracterEspecial', 'Un carácter especial'],
+                                ['longitud', '8 caracteres'],
+                                ['mayuscula', 'Mayúscula'],
+                                ['minuscula', 'Minúscula'],
+                                ['numero', 'Número'],
+                                ['caracterEspecial', 'Carácter especial'],
                               ] as const
                             ).map(([clave, etiqueta]) => {
                               const valido = requisitos[clave]
@@ -613,12 +618,12 @@ export function PanelAcceso() {
                                 <li
                                   key={clave}
                                   className={valido ? 'is-valid' : 'is-invalid'}
+                                  aria-label={`${t(etiqueta)}: ${t(valido ? 'Cumplido' : 'Pendiente')}`}
                                 >
                                   <span aria-hidden="true">
                                     {valido ? '✓' : '×'}
                                   </span>
-                                  {t(etiqueta)} —{' '}
-                                  {valido ? t('Cumplido') : t('Pendiente')}
+                                  {t(etiqueta)}
                                 </li>
                               )
                             })}
@@ -784,6 +789,12 @@ export function PanelAcceso() {
                     </p>
                   )}
 
+                  {error !== null && (
+                    <p className="formulario-error-general" role="alert" aria-live="assertive">
+                      {error}
+                    </p>
+                  )}
+
                   <button
                     type="submit"
                     className="boton boton--primario auth-form__submit"
@@ -809,11 +820,6 @@ export function PanelAcceso() {
                     >
                       {t('Volver a datos de cuenta')}
                     </button>
-                  )}
-                  {error !== null && (
-                    <p className="formulario-error-general" role="alert" aria-live="assertive">
-                      {error}
-                    </p>
                   )}
                   <p className="auth-legal">
                     {t(

@@ -214,6 +214,9 @@ describe('pantallas multi-activo', () => {
         <Operar simbolo="ETHUSDT" />
       </ConCartera>,
     )
+    const encabezado = html.match(
+      /<header class="screen-heading operating-heading">([\s\S]*?)<\/header>/,
+    )?.[1]
 
     expect(html).toContain('ETH/USDT')
     expect(html).toContain('id="operar-chart-title"')
@@ -225,6 +228,11 @@ describe('pantallas multi-activo', () => {
     expect(html).toContain('Apalancamiento')
     expect(html).toContain('Modo local: las simulaciones se guardan solo en este navegador.')
     expect(html).toContain('href="/operar/btcusdt"')
+    expect(encabezado).toContain('<h1>Operar</h1>')
+    expect(encabezado).toContain('class="asset-picker"')
+    expect(encabezado!.indexOf('<h1>')).toBeLessThan(
+      encabezado!.indexOf('class="asset-picker"'),
+    )
   })
 
   it('mantiene el gráfico público de Operar y pide sesión para los formularios', () => {

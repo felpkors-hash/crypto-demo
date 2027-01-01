@@ -20,34 +20,58 @@ describe('perfil de inversor', () => {
     expect(numero).not.toContain('auth-user-id')
   })
 
-  it('lee solo números y perfiles con el formato esperado', () => {
-    const perfil = {
+  it('acepta perfiles históricos de cinco respuestas y perfiles nuevos de seis', () => {
+    const perfilHistorico = {
       experiencia: 'ninguna',
       horizonte: 'uno-a-tres',
       objetivo: 'aprender',
       tolerancia: 'media',
       conocimiento: 'basico',
     }
+    const perfilNuevo = {
+      ...perfilHistorico,
+      resultadoEsperado: '8-a-15',
+    }
 
     expect(
       leerDatosPerfilInversor(
         usuario({
           numero_cuenta: 'EFX-0011223344556677',
-          perfil_inversor: perfil,
+          perfil_inversor: perfilHistorico,
         }),
       ),
     ).toEqual({
       numero_cuenta: 'EFX-0011223344556677',
-      perfil_inversor: perfil,
+      perfil_inversor: perfilHistorico,
+    })
+
+    expect(
+      leerDatosPerfilInversor(
+        usuario({
+          numero_cuenta: 'EFX-0011223344556677',
+          perfil_inversor: perfilNuevo,
+        }),
+      ),
+    ).toEqual({
+      numero_cuenta: 'EFX-0011223344556677',
+      perfil_inversor: perfilNuevo,
     })
 
     expect(
       leerDatosPerfilInversor(
         usuario({
           numero_cuenta: 'auth-user-id',
-          perfil_inversor: { ...perfil, tolerancia: 'no-declarada' },
+          perfil_inversor: { ...perfilNuevo, tolerancia: 'no-declarada' },
         }),
       ),
     ).toEqual({ numero_cuenta: null, perfil_inversor: null })
+
+    expect(
+      leerDatosPerfilInversor(
+        usuario({
+          perfil_inversor: { ...perfilNuevo, resultadoEsperado: '30-a-50' },
+        }),
+      ).perfil_inversor,
+    ).toBeNull()
   })
 })
