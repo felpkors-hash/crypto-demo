@@ -728,9 +728,9 @@ export function PanelAcceso() {
                   )}
                   {modo === 'registro' && pasoRegistro === 2 && (
                     <div className="auth-questionnaire">
-                      <p className="auth-modal__text">
-                        {t('Cuestionario educativo; tus respuestas son declaradas y no son una recomendación financiera.')}
-                      </p>
+                      <h3 className="auth-questionnaire__title">
+                        {t('Formulario')}
+                      </h3>
                       {PREGUNTAS_PERFIL.map((pregunta) => (
                         <fieldset
                           className="auth-question"

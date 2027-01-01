@@ -25,10 +25,11 @@ function crearEstadoPrueba() {
 }
 
 describe('cartera spot', () => {
-  it('crea una cartera inicial con 500 USDT y sin operaciones', () => {
+  it('crea una cartera inicial con 200 USDT y sin operaciones', () => {
     const estado = crearEstadoInicial()
 
-    expect(estado.cartera.saldo).toBe(SALDO_INICIAL_USDT)
+    expect(SALDO_INICIAL_USDT).toBe(200)
+    expect(estado.cartera.saldo).toBe(200)
     expect(estado.cartera.activos).toEqual([])
     expect(estado.operaciones).toEqual([])
   })

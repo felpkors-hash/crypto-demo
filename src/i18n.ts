@@ -201,6 +201,7 @@ const ES = {
   'Las contraseñas coinciden.': 'Las contraseñas coinciden.',
   'Paso {actual} de {total}': 'Paso {actual} de {total}',
   'Datos de cuenta': 'Datos de cuenta',
+  Formulario: 'Formulario',
   'Perfil educativo': 'Perfil educativo',
   Experiencia: 'Experiencia',
   'Nivel de experiencia': 'Nivel de experiencia',
@@ -271,6 +272,7 @@ const ES = {
     'No se pudo guardar el número de cuenta.',
   'No se pudo guardar el perfil de inversor.':
     'No se pudo guardar el perfil de inversor.',
+  'Resultado esperado': 'Resultado esperado',
   'Procesando…': 'Procesando…',
   'Entrar a mi cartera': 'Entrar a mi cartera',
   'Mi perfil': 'Mi perfil',
@@ -957,6 +959,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
   'Las contraseñas coinciden.': 'As senhas coincidem.',
   'Paso {actual} de {total}': 'Etapa {actual} de {total}',
   'Datos de cuenta': 'Dados da conta',
+  Formulario: 'Formulário',
   'Perfil educativo': 'Perfil educativo',
   Experiencia: 'Experiência',
   'Nivel de experiencia': 'Nível de experiência',
@@ -1027,6 +1030,7 @@ const PT_BR: Record<keyof typeof ES, string> = {
     'Não foi possível salvar o número da conta.',
   'No se pudo guardar el perfil de inversor.':
     'Não foi possível salvar o perfil do investidor.',
+  'Resultado esperado': 'Resultado esperado',
   'Procesando…': 'Processando…',
   'Entrar a mi cartera': 'Acessar minha carteira',
   'Mi perfil': 'Meu perfil',

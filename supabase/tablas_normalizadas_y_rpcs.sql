@@ -131,7 +131,7 @@ $$;
 -- RPC: crear_cartera (inicializa saldo, no usa estado jsonb)
 create or replace function public.crear_cartera(
   p_user_id uuid,
-  p_saldo numeric default 10000
+  p_saldo numeric default 200
 ) returns table (
   user_id uuid,
   saldo numeric,

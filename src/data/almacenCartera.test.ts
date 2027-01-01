@@ -67,7 +67,7 @@ function estadoConOperaciones(): EstadoCarteraSpot {
 }
 
 describe('cargarCarteraSpot', () => {
-  it('empieza con 500 USDT cuando el almacenamiento está vacío', () => {
+  it('empieza con 200 USDT cuando el almacenamiento está vacío', () => {
     const { almacen } = crearAlmacen()
 
     const estado = cargarCarteraSpot(almacen)

@@ -115,11 +115,7 @@ function MarcoAplicacionConEstado({
   children,
 }: PropsMarcoAplicacion) {
   const { t } = useIdioma()
-  const [espacioAbierto, setEspacioAbierto] = useState(ruta.nombre !== 'perfil')
-  const navegacionLateral =
-    ruta.nombre === 'perfil'
-      ? NAVEGACION.filter((item) => item.id === 'perfil')
-      : NAVEGACION
+  const [espacioAbierto, setEspacioAbierto] = useState(true)
 
   return (
     <div
@@ -146,7 +142,7 @@ function MarcoAplicacionConEstado({
           aria-label={t('Navegación principal')}
           hidden={!espacioAbierto}
         >
-          {navegacionLateral.map((item) => {
+          {NAVEGACION.map((item) => {
             const activo = esDestinoActivo(item.id, ruta)
             return (
               <Enlace

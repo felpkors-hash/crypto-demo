@@ -174,7 +174,7 @@ describe('pantallas multi-activo', () => {
     )
 
     expect(html).toContain('Valor total')
-    expect(html).toContain('500,00')
+    expect(html).toContain('200,00')
     expect(html).toContain('Saldo disponible')
     expect(html).toContain('PnL no realizado')
     expect(html).toContain('Distribución por activo')

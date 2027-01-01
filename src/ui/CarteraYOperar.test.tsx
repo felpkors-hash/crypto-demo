@@ -164,7 +164,7 @@ describe('Operar y Cartera', () => {
     expect(htmlResumen).toContain('Resumen de la cartera')
     expect(htmlResumen).toContain('Valor total')
     expect(htmlResumen).toContain('Saldo disponible')
-    expect(htmlResumen).toContain('500,00')
+    expect(htmlResumen).toContain('200,00')
     expect(htmlResumen).toContain('Valor Spot')
     expect(htmlResumen).toContain('Valor apalancado')
     expect(htmlResumen).toContain('PnL no realizado')

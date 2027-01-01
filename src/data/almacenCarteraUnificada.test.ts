@@ -187,7 +187,7 @@ function payloadValido(): Record<string, unknown> {
 }
 
 describe('guardar y cargar la cartera unificada', () => {
-  it('empieza con 500 USDT si el almacenamiento está vacío o no existe', () => {
+  it('empieza con 200 USDT si el almacenamiento está vacío o no existe', () => {
     const { almacen } = crearAlmacen()
 
     expect(cargarCarteraUnificada(almacen)).toEqual(
@@ -226,7 +226,11 @@ describe('guardar y cargar la cartera unificada', () => {
   })
 
   it('carga sin pérdida los activos y posiciones guardados con símbolos retirados', () => {
-    let estado = crearEstadoCarteraInicial()
+    const inicial = crearEstadoCarteraInicial()
+    let estado = {
+      ...inicial,
+      cartera: { ...inicial.cartera, saldo: 500 },
+    }
     const compra = comprarActivo(estado.cartera, 'MATICUSDT', 100, 1, 100)
     estado = aplicarCompraSpot(estado, desenvolver(compra))
     estado = desenvolver(

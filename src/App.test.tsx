@@ -37,17 +37,17 @@ describe('navegación de la aplicación', () => {
     expect(html).not.toContain('demo-notice')
   })
 
-  it('inicia el lateral plegado en Perfil y limita ese menú al enlace Perfil', () => {
+  it('mantiene visibles los cinco destinos del lateral al entrar en Perfil', () => {
     window.history.pushState(null, '', '/perfil')
     const html = renderToStaticMarkup(<App />)
     const navegacionLateral = html.match(
       /<nav id="app-navigation"[\s\S]*?<\/nav>/,
     )?.[0]
 
-    expect(html).toContain('class="app-shell app-shell--nav-collapsed"')
-    expect(html).toContain('aria-expanded="false"')
-    expect(navegacionLateral).toContain('hidden=""')
-    expect(navegacionLateral?.match(/class="app-navigation__link/g)).toHaveLength(1)
+    expect(html).toContain('class="app-shell"')
+    expect(html).toContain('aria-expanded="true"')
+    expect(navegacionLateral).not.toContain('hidden=""')
+    expect(navegacionLateral?.match(/class="app-navigation__link/g)).toHaveLength(5)
     expect(navegacionLateral).toContain('>Perfil</a>')
     expect(html.match(/class="mobile-navigation__item/g)).toHaveLength(5)
   })
@@ -65,7 +65,7 @@ describe('navegación de la aplicación', () => {
     expect(html).toContain('>Terms of Use</a>')
   })
 
-  it('pliega al entrar a Perfil y restablece el lateral al salir', () => {
+  it('conserva el lateral abierto al entrar y salir de Perfil', () => {
     const { container, rerender } = render(
       <MarcoAplicacion ruta={{ nombre: 'mercados' }}>
         <div />
@@ -88,9 +88,9 @@ describe('navegación de la aplicación', () => {
       container.querySelector('.app-shell')?.classList.contains(
         'app-shell--nav-collapsed',
       ),
-    ).toBe(true)
-    expect(boton()?.getAttribute('aria-expanded')).toBe('false')
-    expect(enlaces()).toHaveLength(1)
+    ).toBe(false)
+    expect(boton()?.getAttribute('aria-expanded')).toBe('true')
+    expect(enlaces()).toHaveLength(5)
 
     rerender(
       <MarcoAplicacion ruta={{ nombre: 'mercados' }}>

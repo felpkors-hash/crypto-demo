@@ -18,6 +18,8 @@ import type {
 import type { BloqueoOperacion } from './precios'
 import type { PrecioEnVivo } from './tipos'
 
+const SALDO_INICIAL_USDT_ANTERIOR = 500
+
 export type DecisionPrimerInicio =
   | { accion: 'usar-nube'; registro: RegistroCarteraRemota }
   | { accion: 'confirmar-migracion'; estadoLocal: EstadoCartera }
@@ -108,8 +110,12 @@ function crearIdOperacion(timestamp: number): string {
 }
 
 export function tieneDatosCartera(estado: EstadoCartera): boolean {
+  const saldoInicial =
+    estado.cartera.saldo === SALDO_INICIAL_USDT ||
+    estado.cartera.saldo === SALDO_INICIAL_USDT_ANTERIOR
+
   return (
-    estado.cartera.saldo !== SALDO_INICIAL_USDT ||
+    !saldoInicial ||
     estado.cartera.activos.length > 0 ||
     estado.posiciones.length > 0 ||
     estado.operaciones.length > 0 ||

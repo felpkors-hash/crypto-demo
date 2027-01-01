@@ -397,6 +397,13 @@
   gap: 5px;
 }
 
+.auth-questionnaire__title {
+  margin: 0 0 4px;
+  color: var(--texto);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
 .auth-question {
   min-width: 0;
   margin: 0;

@@ -294,6 +294,12 @@ describe('UI de acceso y sincronización', () => {
     fireEvent.click(consentimiento)
 
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+    expect(screen.getByRole('heading', { name: 'Formulario' })).toBeTruthy()
+    expect(
+      screen.queryByText(
+        'Cuestionario educativo; tus respuestas son declaradas y no son una recomendación financiera.',
+      ),
+    ).toBeNull()
     expect(screen.getAllByRole('group')).toHaveLength(6)
     expect(
       screen.getByText('En el plazo estimado, ¿cuál es el resultado esperado?'),

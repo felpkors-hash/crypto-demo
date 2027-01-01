@@ -4,8 +4,10 @@ import {
   asegurarNumeroCuenta,
   leerDatosPerfilInversor,
 } from '../data/perfilInversor'
+import type { PerfilInversorGuardado } from '../data/perfilInversor'
 import { cargarPerfil } from '../data/perfil'
 import { traducirMensaje } from '../i18n'
+import type { ClaveTraduccion } from '../i18n'
 import { useAuthApp } from '../data/contextoAuth'
 import { useIdioma } from './contextoIdioma'
 import { formatearFecha } from './formato'
@@ -18,9 +20,88 @@ type DatosBasicos = {
   fechaNacimiento: string
 }
 
+type RespuestaFormulario = {
+  etiqueta: ClaveTraduccion
+  respuesta: ClaveTraduccion
+}
+
 function textoMetadata(usuario: User, clave: string): string {
   const valor: unknown = usuario.user_metadata[clave]
   return typeof valor === 'string' ? valor : ''
+}
+
+function traducirRespuesta<T extends string>(
+  respuesta: T,
+  etiquetas: Record<T, ClaveTraduccion>,
+): ClaveTraduccion {
+  return etiquetas[respuesta]
+}
+
+function obtenerRespuestasFormulario(
+  perfil: PerfilInversorGuardado | null,
+): RespuestaFormulario[] {
+  if (!perfil) return []
+
+  const respuestas: RespuestaFormulario[] = [
+    {
+      etiqueta: 'Experiencia',
+      respuesta: traducirRespuesta(perfil.experiencia, {
+        ninguna: 'Aún no tengo experiencia',
+        'menos-un-ano': 'Menos de 1 año',
+        'uno-a-tres': 'De 1 a 3 años',
+        'mas-de-tres': 'Más de 3 años',
+      }),
+    },
+    {
+      etiqueta: 'Horizonte',
+      respuesta: traducirRespuesta(perfil.horizonte, {
+        'menos-de-un-ano': 'Menos de 1 año',
+        'uno-a-tres': 'De 1 a 3 años',
+        'tres-a-cinco': 'De 3 a 5 años',
+        'mas-de-cinco': 'Más de 5 años',
+      }),
+    },
+    {
+      etiqueta: 'Objetivo',
+      respuesta: traducirRespuesta(perfil.objetivo, {
+        aprender: 'Aprender y explorar',
+        preservar: 'Preservar capital',
+        crecimiento: 'Buscar crecimiento',
+        ingresos: 'Generar ingresos',
+      }),
+    },
+    {
+      etiqueta: 'Tolerancia al riesgo',
+      respuesta: traducirRespuesta(perfil.tolerancia, {
+        baja: 'Prefiero poca variación',
+        media: 'Acepto variación moderada',
+        alta: 'Acepto variación alta',
+      }),
+    },
+    {
+      etiqueta: 'Conocimiento financiero',
+      respuesta: traducirRespuesta(perfil.conocimiento, {
+        ninguno: 'Ninguno',
+        basico: 'Básico',
+        intermedio: 'Intermedio',
+        avanzado: 'Avanzado',
+      }),
+    },
+  ]
+
+  if (perfil.resultadoEsperado) {
+    respuestas.push({
+      etiqueta: 'Resultado esperado',
+      respuesta: traducirRespuesta(perfil.resultadoEsperado, {
+        '8': '8%',
+        '8-a-15': '8% a 15%',
+        '15-a-30': '15% a 30%',
+        'mas-de-30': 'Más de 30%',
+      }),
+    })
+  }
+
+  return respuestas
 }
 
 export function PantallaPerfil() {
@@ -36,6 +117,8 @@ export function PantallaPerfil() {
     fechaNacimiento: '',
   })
   const [numeroCuenta, setNumeroCuenta] = useState<string | null>(null)
+  const [perfilInversor, setPerfilInversor] =
+    useState<PerfilInversorGuardado | null>(null)
   const [errorCarga, setErrorCarga] = useState<string | null>(null)
   const [errorCuenta, setErrorCuenta] = useState<string | null>(null)
 
@@ -59,6 +142,7 @@ export function PantallaPerfil() {
       setErrorCuenta(null)
       setDatos(datosMetadata)
       setNumeroCuenta(metadata.numero_cuenta)
+      setPerfilInversor(metadata.perfil_inversor)
 
       const [perfilCuenta, resultadoNumero] = await Promise.allSettled([
         cargarPerfil(usuario.id),
@@ -111,6 +195,7 @@ export function PantallaPerfil() {
   }
 
   const nombreCompleto = `${datos.nombre} ${datos.apellido}`.trim()
+  const respuestasFormulario = obtenerRespuestasFormulario(perfilInversor)
 
   return (
     <main className="perfil-screen">
@@ -169,8 +254,25 @@ export function PantallaPerfil() {
                 </dd>
               </div>
             </dl>
+            <section
+              className="perfil-formulario"
+              aria-labelledby={`${idBase}-formulario`}
+            >
+              <h3 id={`${idBase}-formulario`}>{t('Formulario')}</h3>
+              {respuestasFormulario.length > 0 ? (
+                <dl className="perfil-formulario__respuestas">
+                  {respuestasFormulario.map(({ etiqueta, respuesta }) => (
+                    <div key={etiqueta}>
+                      <dt>{t(etiqueta)}</dt>
+                      <dd>{t(respuesta)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p>{t('No hay respuestas educativas registradas.')}</p>
+              )}
+            </section>
           </section>
-
 
         </>
       )}

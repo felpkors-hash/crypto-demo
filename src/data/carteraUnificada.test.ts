@@ -151,10 +151,10 @@ function preciosMultiActivo(): PreciosMercado {
 }
 
 describe('estado unificado de cartera', () => {
-  it('empieza con 500 USDT, sin BTC, sin posiciones y sin historial', () => {
+  it('empieza con 200 USDT, sin BTC, sin posiciones y sin historial', () => {
     const estado = crearEstadoCarteraInicial()
 
-    expect(estado.cartera).toEqual({ saldo: 500, activos: [] })
+    expect(estado.cartera).toEqual({ saldo: 200, activos: [] })
     expect(estado.posiciones).toEqual([])
     expect(estado.operaciones).toEqual([])
     expect(estado.operacionesApalancadas).toEqual([])

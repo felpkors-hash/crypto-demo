@@ -79,7 +79,14 @@ describe('PantallaPerfil', () => {
     })
     mocks.leerDatosPerfilInversor.mockReturnValue({
       numero_cuenta: 'EFX-0123456789ABCDEF',
-      perfil_inversor: null,
+      perfil_inversor: {
+        experiencia: 'ninguna',
+        horizonte: 'uno-a-tres',
+        objetivo: 'aprender',
+        tolerancia: 'media',
+        conocimiento: 'basico',
+        resultadoEsperado: '8-a-15',
+      },
     })
     mocks.asegurarNumeroCuenta.mockResolvedValue({
       ok: true,
@@ -87,18 +94,50 @@ describe('PantallaPerfil', () => {
     })
   })
 
-  it('muestra datos de cuenta sin respuestas declaradas ni exponer el UUID', async () => {
+  it('muestra los datos de cuenta y el resumen del formulario sin exponer el UUID', async () => {
     renderPerfil()
 
     expect(await screen.findByText('EFX-0123456789ABCDEF')).toBeTruthy()
     expect(screen.getByText('Ana Pérez')).toBeTruthy()
     expect(screen.getByText('ana@ejemplo.com')).toBeTruthy()
-    expect(screen.queryByText('Perfil educativo')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Formulario' })).toBeTruthy()
+    expect(screen.getByText('Aún no tengo experiencia')).toBeTruthy()
+    expect(screen.getByText('De 1 a 3 años')).toBeTruthy()
+    expect(screen.getByText('Aprender y explorar')).toBeTruthy()
+    expect(screen.getByText('Acepto variación moderada')).toBeTruthy()
+    expect(screen.getByText('Básico')).toBeTruthy()
+    expect(screen.getByText('8% a 15%')).toBeTruthy()
     expect(screen.queryByText(/respuestas declaradas/i)).toBeNull()
-    expect(screen.queryByText('Aún no tengo experiencia')).toBeNull()
     expect(screen.queryByRole('radio')).toBeNull()
     expect(document.body.textContent).not.toContain('uuid-no-debe-mostrarse')
     expect(screen.queryByLabelText(/^Nombre/)).toBeNull()
+  })
+
+  it('muestra perfiles históricos sin respuesta esperada y cuentas sin formulario', async () => {
+    mocks.leerDatosPerfilInversor.mockReturnValue({
+      numero_cuenta: 'EFX-0123456789ABCDEF',
+      perfil_inversor: {
+        experiencia: 'ninguna',
+        horizonte: 'uno-a-tres',
+        objetivo: 'aprender',
+        tolerancia: 'media',
+        conocimiento: 'basico',
+      },
+    })
+    renderPerfil()
+
+    expect(await screen.findByText('Aún no tengo experiencia')).toBeTruthy()
+    expect(screen.queryByText('8% a 15%')).toBeNull()
+
+    cleanup()
+    mocks.leerDatosPerfilInversor.mockReturnValue({
+      numero_cuenta: 'EFX-0123456789ABCDEF',
+      perfil_inversor: null,
+    })
+    renderPerfil()
+    expect(
+      await screen.findByText('No hay respuestas educativas registradas.'),
+    ).toBeTruthy()
   })
 
   it('conserva los datos de cuenta si falla la lectura auxiliar del perfil', async () => {

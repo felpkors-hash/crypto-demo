@@ -1,6 +1,6 @@
 import type { Cartera, ResultadoCompra, ResultadoVenta } from '../engine'
 
-export const SALDO_INICIAL_USDT = 500
+export const SALDO_INICIAL_USDT = 200
 
 export type OperacionCompra = {
   id?: string

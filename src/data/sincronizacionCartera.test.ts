@@ -234,6 +234,12 @@ describe('sincronizacionCartera', () => {
 
   it('detecta si una cartera tiene datos reales distintos del estado inicial', () => {
     expect(tieneDatosCartera(crearEstadoCarteraInicial())).toBe(false)
+    expect(
+      tieneDatosCartera({
+        ...crearEstadoCarteraInicial(),
+        cartera: { saldo: 500, activos: [] },
+      }),
+    ).toBe(false)
     expect(tieneDatosCartera(estadoConCompra())).toBe(true)
     expect(tieneDatosCartera(estadoConPosicionLong())).toBe(true)
   })
@@ -260,6 +266,12 @@ describe('sincronizacionCartera', () => {
     expect(resolverPrimerInicio(null, crearEstadoCarteraInicial())).toEqual({
       accion: 'crear-inicial',
     })
+    expect(
+      resolverPrimerInicio(null, {
+        ...crearEstadoCarteraInicial(),
+        cartera: { saldo: 500, activos: [] },
+      }),
+    ).toEqual({ accion: 'crear-inicial' })
 
     expect(resolverPrimerInicio(null, null)).toEqual({
       accion: 'crear-inicial',
