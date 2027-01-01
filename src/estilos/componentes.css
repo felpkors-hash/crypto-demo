@@ -419,6 +419,21 @@
   gap: 7px;
 }
 
+.operating-heading {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 28px;
+}
+
+.operating-heading__copy {
+  min-width: 0;
+}
+
+.operating-heading .asset-picker {
+  flex: 0 0 min(340px, 42%);
+}
+
 .screen-heading h1 {
   color: var(--texto);
   font-size: clamp(1.8rem, 4vw, 2.45rem);
@@ -892,11 +907,18 @@
 }
 
 .markets-tools {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px 16px;
   flex-wrap: wrap;
+}
+
+.markets-tools__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
 }
 
 .mercados-movimiento {
@@ -1148,9 +1170,63 @@
 
 .mercados-buscador {
   position: relative;
-  flex: 0 1 320px;
-  width: min(320px, 100%);
-  margin-left: auto;
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.mercados-buscador__toggle {
+  width: 40px;
+  min-height: 40px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--borde);
+  border-radius: 9px;
+  background: var(--fondo-elevado);
+  color: var(--texto-suave);
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.mercados-buscador__toggle svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.mercados-buscador__toggle:hover,
+.mercados-buscador__toggle[aria-expanded='true'] {
+  border-color: var(--borde-fuerte);
+  background: var(--fondo-seleccion);
+  color: var(--acento);
+}
+
+.mercados-buscador__toggle:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.mercados-buscador__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  width: min(320px, calc(100vw - 32px));
+  padding: 9px;
+  border: 1px solid var(--borde);
+  border-radius: 11px;
+  background: var(--fondo-elevado);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.24);
+}
+
+.mercados-buscador__panel[hidden] {
+  display: none;
 }
 
 /* Etiqueta accesible, sin ocupar una fila sobre el buscador. */
@@ -1860,11 +1936,15 @@
   .markets-table-heading { align-items: stretch; flex-direction: column; }
   .mercados-movimiento { justify-content: space-between; }
   .mercados-movimiento__boton { min-height: 44px; flex: 1 1 auto; padding-inline: 7px; }
-  .markets-tools { align-items: stretch; flex-direction: column; }
-  .mercados-buscador { flex: 1 1 auto; width: 100%; margin-left: 0; }
+  .markets-tools { align-items: stretch; flex-direction: column; gap: 8px; }
+  .markets-tools__actions { width: 100%; justify-content: flex-end; margin-left: 0; }
+  .mercados-buscador { flex: 0 0 auto; width: auto; margin-left: 0; }
   .mercados-buscador__input { min-height: 44px; }
   .mercados-sector__boton { min-height: 44px; }
-  .mercados-sectores { flex-wrap: wrap; min-width: 0; max-width: 100%; overflow-x: visible; padding: 2px 2px 6px; }
+  .mercados-sectores { flex-wrap: nowrap; min-width: 0; max-width: 100%; overflow-x: auto; padding: 2px 2px 6px; }
+  .mercados-buscador__toggle { min-height: 44px; width: 44px; }
+  .operating-heading { align-items: stretch; flex-direction: column; }
+  .operating-heading .asset-picker { width: min(100%, 340px); }
   .market-row__status::before {
     content: attr(data-label);
     color: var(--texto-tenue);

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ACTIVOS, obtenerSectores } from '../data/activos'
 import type { ActivoCatalogoLiteral } from '../data/activos'
 import { useMercadoApp } from '../data/contextoMercado'
@@ -27,6 +27,15 @@ export function PantallaMercado() {
   )
   const [terminoBusqueda, setTerminoBusqueda] = useState('')
   const [filtroCambio, setFiltroCambio] = useState<FiltroCambio>('todos')
+  const [buscadorAbierto, setBuscadorAbierto] = useState(false)
+  const campoBusquedaRef = useRef<HTMLInputElement>(null)
+  const botonBusquedaRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (buscadorAbierto) {
+      campoBusquedaRef.current?.focus()
+    }
+  }, [buscadorAbierto])
 
   const sectores = useMemo(() => obtenerSectores(), [])
   const activosDestacados = useMemo(
@@ -110,31 +119,6 @@ export function PantallaMercado() {
             <h2>{t('Todos los mercados')}</h2>
             <span>{activosFiltrados.length} / {ACTIVOS.length}</span>
           </div>
-          <div
-            className="mercados-movimiento"
-            role="group"
-            aria-label={t('Filtrar por cambio')}
-          >
-            {(['todos', 'alza', 'baja'] as const).map((filtro) => {
-              const etiqueta =
-                filtro === 'todos'
-                  ? t('Todos los cambios')
-                  : filtro === 'alza'
-                    ? t('En alza')
-                    : t('En baja')
-              return (
-                <button
-                  key={filtro}
-                  type="button"
-                  className={`mercados-movimiento__boton ${filtroCambio === filtro ? 'is-active' : ''}`}
-                  aria-pressed={filtroCambio === filtro}
-                  onClick={() => setFiltroCambio(filtro)}
-                >
-                  {etiqueta}
-                </button>
-              )
-            })}
-          </div>
         </div>
 
         <div className="markets-tools" aria-label={t('Filtros de mercados')}>
@@ -163,19 +147,74 @@ export function PantallaMercado() {
             })}
           </div>
 
-          <div className="mercados-buscador">
-            <label className="mercados-buscador__etiqueta" htmlFor="buscador-mercados">
-              {t('Buscar activo')}
-            </label>
-            <input
-              id="buscador-mercados"
-              className="mercados-buscador__input"
-              type="search"
-              placeholder={t('Buscar por código, nombre o par…')}
-              value={terminoBusqueda}
-              onChange={(evento) => setTerminoBusqueda(evento.target.value)}
-              aria-label={t('Buscar activo')}
-            />
+          <div className="markets-tools__actions">
+            <div
+              className="mercados-movimiento"
+              role="group"
+              aria-label={t('Filtrar por cambio')}
+            >
+              {(['todos', 'alza', 'baja'] as const).map((filtro) => {
+                const etiqueta =
+                  filtro === 'todos'
+                    ? t('Todos los cambios')
+                    : filtro === 'alza'
+                      ? t('En alza')
+                      : t('En baja')
+                return (
+                  <button
+                    key={filtro}
+                    type="button"
+                    className={`mercados-movimiento__boton ${filtroCambio === filtro ? 'is-active' : ''}`}
+                    aria-pressed={filtroCambio === filtro}
+                    onClick={() => setFiltroCambio(filtro)}
+                  >
+                    {etiqueta}
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="mercados-buscador">
+              <button
+                ref={botonBusquedaRef}
+                type="button"
+                className="mercados-buscador__toggle"
+                aria-label={t('Buscar activo')}
+                aria-expanded={buscadorAbierto}
+                aria-controls="mercados-buscador-panel"
+                onClick={() => setBuscadorAbierto((abierto) => !abierto)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="10.8" cy="10.8" r="6.4" />
+                  <path d="m15.5 15.5 4.2 4.2" />
+                </svg>
+              </button>
+              <div
+                id="mercados-buscador-panel"
+                className="mercados-buscador__panel"
+                hidden={!buscadorAbierto}
+                onKeyDown={(evento) => {
+                  if (evento.key === 'Escape') {
+                    setBuscadorAbierto(false)
+                    botonBusquedaRef.current?.focus()
+                  }
+                }}
+              >
+                <label className="mercados-buscador__etiqueta" htmlFor="buscador-mercados">
+                  {t('Buscar activo')}
+                </label>
+                <input
+                  ref={campoBusquedaRef}
+                  id="buscador-mercados"
+                  className="mercados-buscador__input"
+                  type="search"
+                  placeholder={t('Buscar por código, nombre o par…')}
+                  value={terminoBusqueda}
+                  onChange={(evento) => setTerminoBusqueda(evento.target.value)}
+                  aria-label={t('Buscar activo')}
+                />
+              </div>
+            </div>
           </div>
         </div>
         <div className="markets-list">

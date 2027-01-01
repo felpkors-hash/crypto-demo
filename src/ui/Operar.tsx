@@ -30,127 +30,129 @@ export function Operar({ simbolo }: { simbolo: SimboloActivo }) {
 
   return (
     <main className="app-content operating-screen">
-      <header className="screen-heading">
-        <p className="screen-kicker">{t('Precios de mercado en vivo')}</p>
-        <h1>{t('Operar')}</h1>
-        <p className="screen-description">
-          {t('Elige un activo, consulta su gráfico y')}{' '}
-          {cartera === null ? (
-            <button
-              type="button"
-              className="inline-action"
-              onClick={() => solicitarAcceso('entrar')}
-            >
-              {t('comienza')}
-            </button>
-          ) : (
-            t('comienza')
-          )}
-        </p>
-      </header>
-      <div
-        className="asset-picker"
-        onKeyDown={(evento) => {
-          if (evento.key === 'Escape') {
-            setMenuAbierto(false)
-          }
-        }}
-      >
-        <button
-          type="button"
-          className="asset-picker__trigger"
-          aria-expanded={menuAbierto}
-          aria-controls="asset-picker-menu"
-          aria-label={`${t('Seleccionar activo')}: ${activo?.par ?? simbolo}`}
-          onClick={() => setMenuAbierto((abierto) => !abierto)}
-        >
-          <span
-            className={`asset-mark asset-mark--sm asset-mark--${(activo?.codigo ?? 'btc').toLowerCase()}`}
-            aria-hidden="true"
-          >
-            {(activo?.codigo ?? simbolo).slice(0, 1)}
-          </span>
-          <span className="asset-picker__selected">
-            <strong>{activo?.codigo ?? simbolo}</strong>
-            <span className="asset-picker__pair">{activo?.par ?? simbolo}</span>
-          </span>
-          <span className="asset-picker__meta">
-            <span>
-              {precioSeleccionado === null
-                ? '—'
-                : formatearPrecio(precioSeleccionado)}
-            </span>
-            {cambioSeleccionado !== undefined &&
-              cambioSeleccionado !== null && (
-                <small
-                  className={
-                    cambioSeleccionado >= 0
-                      ? 'value-positive'
-                      : 'value-negative'
-                  }
-                >
-                  {cambioSeleccionado >= 0 ? '+' : ''}
-                  {formatearPorcentaje(cambioSeleccionado)} %
-                </small>
-              )}
-          </span>
-          <span className="asset-picker__chevron" aria-hidden="true" />
-        </button>
-        <div
-          id="asset-picker-menu"
-          className="asset-picker__menu"
-          role="group"
-          aria-label={t('Seleccionar activo')}
-          hidden={!menuAbierto}
-        >
-          {ACTIVOS_SOPORTADOS.map((opcion) => {
-            const precioOpcion = obtenerPrecioVigente(spot[opcion.simbolo], ahora)
-            const cambioOpcion = spot[opcion.simbolo]?.cambio24h
-            const activoSeleccionado = simbolo === opcion.simbolo
-            return (
-              <Enlace
-                key={opcion.simbolo}
-                ruta={{ nombre: 'operar', simbolo: opcion.simbolo }}
-                className={
-                  activoSeleccionado
-                    ? 'asset-picker__option is-active'
-                    : 'asset-picker__option'
-                }
-                aria-current={activoSeleccionado ? 'page' : undefined}
-                onClick={() => setMenuAbierto(false)}
+      <header className="screen-heading operating-heading">
+        <div className="operating-heading__copy">
+          <p className="screen-kicker">{t('Precios de mercado en vivo')}</p>
+          <h1>{t('Operar')}</h1>
+          <p className="screen-description">
+            {t('Elige un activo, consulta su gráfico y')}{' '}
+            {cartera === null ? (
+              <button
+                type="button"
+                className="inline-action"
+                onClick={() => solicitarAcceso('entrar')}
               >
-                <span
-                  className={`asset-mark asset-mark--sm asset-mark--${opcion.codigo.toLowerCase()}`}
-                  aria-hidden="true"
-                >
-                  {opcion.codigo.slice(0, 1)}
-                </span>
-                <span className="asset-picker__option-name">
-                  <strong>{opcion.codigo}</strong>
-                  <span className="asset-picker__pair">{opcion.par}</span>
-                </span>
-                <span className="asset-picker__meta">
-                  <span>
-                    {precioOpcion === null
-                      ? '—'
-                      : `${formatearPrecio(precioOpcion)}`}
-                  </span>
-                  {cambioOpcion !== undefined && cambioOpcion !== null && (
-                    <small
-                      className={
-                        cambioOpcion >= 0 ? 'value-positive' : 'value-negative'
-                      }
-                    >
-                      {cambioOpcion >= 0 ? '+' : ''}
-                      {formatearPorcentaje(cambioOpcion)} %
-                    </small>
-                  )}
-                </span>
-              </Enlace>
-            )
-          })}
+                {t('comienza')}
+              </button>
+            ) : (
+              t('comienza')
+            )}
+          </p>
         </div>
-      </div>
+        <div
+          className="asset-picker"
+          onKeyDown={(evento) => {
+            if (evento.key === 'Escape') {
+              setMenuAbierto(false)
+            }
+          }}
+        >
+          <button
+            type="button"
+            className="asset-picker__trigger"
+            aria-expanded={menuAbierto}
+            aria-controls="asset-picker-menu"
+            aria-label={`${t('Seleccionar activo')}: ${activo?.par ?? simbolo}`}
+            onClick={() => setMenuAbierto((abierto) => !abierto)}
+          >
+            <span
+              className={`asset-mark asset-mark--sm asset-mark--${(activo?.codigo ?? 'btc').toLowerCase()}`}
+              aria-hidden="true"
+            >
+              {(activo?.codigo ?? simbolo).slice(0, 1)}
+            </span>
+            <span className="asset-picker__selected">
+              <strong>{activo?.codigo ?? simbolo}</strong>
+              <span className="asset-picker__pair">{activo?.par ?? simbolo}</span>
+            </span>
+            <span className="asset-picker__meta">
+              <span>
+                {precioSeleccionado === null
+                  ? '—'
+                  : formatearPrecio(precioSeleccionado)}
+              </span>
+              {cambioSeleccionado !== undefined &&
+                cambioSeleccionado !== null && (
+                  <small
+                    className={
+                      cambioSeleccionado >= 0
+                        ? 'value-positive'
+                        : 'value-negative'
+                    }
+                  >
+                    {cambioSeleccionado >= 0 ? '+' : ''}
+                    {formatearPorcentaje(cambioSeleccionado)} %
+                  </small>
+                )}
+            </span>
+            <span className="asset-picker__chevron" aria-hidden="true" />
+          </button>
+          <div
+            id="asset-picker-menu"
+            className="asset-picker__menu"
+            role="group"
+            aria-label={t('Seleccionar activo')}
+            hidden={!menuAbierto}
+          >
+            {ACTIVOS_SOPORTADOS.map((opcion) => {
+              const precioOpcion = obtenerPrecioVigente(spot[opcion.simbolo], ahora)
+              const cambioOpcion = spot[opcion.simbolo]?.cambio24h
+              const activoSeleccionado = simbolo === opcion.simbolo
+              return (
+                <Enlace
+                  key={opcion.simbolo}
+                  ruta={{ nombre: 'operar', simbolo: opcion.simbolo }}
+                  className={
+                    activoSeleccionado
+                      ? 'asset-picker__option is-active'
+                      : 'asset-picker__option'
+                  }
+                  aria-current={activoSeleccionado ? 'page' : undefined}
+                  onClick={() => setMenuAbierto(false)}
+                >
+                  <span
+                    className={`asset-mark asset-mark--sm asset-mark--${opcion.codigo.toLowerCase()}`}
+                    aria-hidden="true"
+                  >
+                    {opcion.codigo.slice(0, 1)}
+                  </span>
+                  <span className="asset-picker__option-name">
+                    <strong>{opcion.codigo}</strong>
+                    <span className="asset-picker__pair">{opcion.par}</span>
+                  </span>
+                  <span className="asset-picker__meta">
+                    <span>
+                      {precioOpcion === null
+                        ? '—'
+                        : `${formatearPrecio(precioOpcion)}`}
+                    </span>
+                    {cambioOpcion !== undefined && cambioOpcion !== null && (
+                      <small
+                        className={
+                          cambioOpcion >= 0 ? 'value-positive' : 'value-negative'
+                        }
+                      >
+                        {cambioOpcion >= 0 ? '+' : ''}
+                        {formatearPorcentaje(cambioOpcion)} %
+                      </small>
+                    )}
+                  </span>
+                </Enlace>
+              )
+            })}
+          </div>
+        </div>
+      </header>
       <GraficoActivo simbolo={simbolo} idTitulo="operar-chart-title" />
       {cartera === null && auth.cargando && (
         <p className="screen-status" role="status">

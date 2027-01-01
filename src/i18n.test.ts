@@ -22,6 +22,16 @@ describe('traducciones de EyesFX', () => {
     ).toBe('Carregando candles de BTC…')
   })
 
+  it('traduce la sexta pregunta obligatoria del registro al portugués brasileño', () => {
+    expect(
+      traducir(
+        'En el plazo estimado, ¿cuál es el resultado esperado?',
+        'pt-BR',
+      ),
+    ).toBe('No prazo estimado, qual é o resultado esperado?')
+    expect(traducir('Más de 30%', 'pt-BR')).toBe('Mais de 30%')
+  })
+
   it('traduce el aviso general de simulación en ambos idiomas', () => {
     const aviso =
       'Herramienta educativa de simulación y análisis. El saldo y las operaciones son ficticios; las cotizaciones son de mercado. No ofrece predicciones ni promesas y no opera con dinero real ni envía órdenes a exchanges.'

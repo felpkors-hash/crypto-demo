@@ -1,7 +1,7 @@
 import type { User } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 
-export type PerfilInversor = {
+export type PerfilInversorBase = {
   experiencia: 'ninguna' | 'menos-un-ano' | 'uno-a-tres' | 'mas-de-tres'
   horizonte: 'menos-de-un-ano' | 'uno-a-tres' | 'tres-a-cinco' | 'mas-de-cinco'
   objetivo: 'aprender' | 'preservar' | 'crecimiento' | 'ingresos'
@@ -9,13 +9,23 @@ export type PerfilInversor = {
   conocimiento: 'ninguno' | 'basico' | 'intermedio' | 'avanzado'
 }
 
-export type DatosPerfilInversor = {
-  numero_cuenta: string | null
-  perfil_inversor: PerfilInversor | null
+export type ResultadoEsperadoInversion = '8' | '8-a-15' | '15-a-30' | 'mas-de-30'
+
+export type PerfilInversor = PerfilInversorBase & {
+  resultadoEsperado: ResultadoEsperadoInversion
 }
 
-const OPCIONES_PERFIL: {
-  [K in keyof PerfilInversor]: readonly PerfilInversor[K][]
+export type PerfilInversorGuardado = PerfilInversorBase & {
+  resultadoEsperado?: ResultadoEsperadoInversion
+}
+
+export type DatosPerfilInversor = {
+  numero_cuenta: string | null
+  perfil_inversor: PerfilInversorGuardado | null
+}
+
+const OPCIONES_PERFIL_BASE: {
+  [K in keyof PerfilInversorBase]: readonly PerfilInversorBase[K][]
 } = {
   experiencia: ['ninguna', 'menos-un-ano', 'uno-a-tres', 'mas-de-tres'],
   horizonte: ['menos-de-un-ano', 'uno-a-tres', 'tres-a-cinco', 'mas-de-cinco'],
@@ -24,12 +34,19 @@ const OPCIONES_PERFIL: {
   conocimiento: ['ninguno', 'basico', 'intermedio', 'avanzado'],
 }
 
-const CLAVES_PERFIL: readonly (keyof PerfilInversor)[] = [
+const CLAVES_PERFIL_BASE: readonly (keyof PerfilInversorBase)[] = [
   'experiencia',
   'horizonte',
   'objetivo',
   'tolerancia',
   'conocimiento',
+]
+
+const OPCIONES_RESULTADO_ESPERADO: readonly ResultadoEsperadoInversion[] = [
+  '8',
+  '8-a-15',
+  '15-a-30',
+  'mas-de-30',
 ]
 
 export function crearNumeroCuenta(): string {
@@ -41,20 +58,33 @@ export function crearNumeroCuenta(): string {
   return `EFX-${codigo.toUpperCase()}`
 }
 
-function esPerfilInversor(valor: unknown): valor is PerfilInversor {
+function esPerfilInversor(valor: unknown): valor is PerfilInversorGuardado {
   if (typeof valor !== 'object' || valor === null || Array.isArray(valor)) {
     return false
   }
 
   const datos = valor as Record<string, unknown>
+  const respuestasBaseValidas = CLAVES_PERFIL_BASE.every((clave) => {
+    const respuesta = datos[clave]
+    return (
+      typeof respuesta === 'string' &&
+      OPCIONES_PERFIL_BASE[clave].some((opcion) => opcion === respuesta)
+    )
+  })
+  if (!respuestasBaseValidas) return false
+
+  const claves = Object.keys(datos)
+  if (claves.length === CLAVES_PERFIL_BASE.length) {
+    return true
+  }
+  if (claves.length !== CLAVES_PERFIL_BASE.length + 1) {
+    return false
+  }
+
+  const resultadoEsperado = datos.resultadoEsperado
   return (
-    CLAVES_PERFIL.every((clave) => {
-      const respuesta = datos[clave]
-      return (
-        typeof respuesta === 'string' &&
-        OPCIONES_PERFIL[clave].some((opcion) => opcion === respuesta)
-      )
-    }) && Object.keys(datos).length === CLAVES_PERFIL.length
+    typeof resultadoEsperado === 'string' &&
+    OPCIONES_RESULTADO_ESPERADO.some((opcion) => opcion === resultadoEsperado)
   )
 }
 

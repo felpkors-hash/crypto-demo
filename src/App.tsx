@@ -105,6 +105,81 @@ function esDestinoActivo(destino: DestinoNav, ruta: Ruta): boolean {
   }
 }
 
+type PropsMarcoAplicacion = {
+  ruta: Ruta
+  children: ReactNode
+}
+
+function MarcoAplicacionConEstado({
+  ruta,
+  children,
+}: PropsMarcoAplicacion) {
+  const { t } = useIdioma()
+  const [espacioAbierto, setEspacioAbierto] = useState(ruta.nombre !== 'perfil')
+  const navegacionLateral =
+    ruta.nombre === 'perfil'
+      ? NAVEGACION.filter((item) => item.id === 'perfil')
+      : NAVEGACION
+
+  return (
+    <div
+      className={`app-shell${espacioAbierto ? '' : ' app-shell--nav-collapsed'}`}
+    >
+      <aside className="app-sidebar">
+        <button
+          type="button"
+          className="app-sidebar__toggle"
+          aria-label={t('Menú')}
+          aria-expanded={espacioAbierto}
+          aria-controls="app-navigation"
+          onClick={() => setEspacioAbierto((abierto) => !abierto)}
+        >
+          <span className="app-sidebar__hamburger" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+        </button>
+        <nav
+          id="app-navigation"
+          className="app-navigation"
+          aria-label={t('Navegación principal')}
+          hidden={!espacioAbierto}
+        >
+          {navegacionLateral.map((item) => {
+            const activo = esDestinoActivo(item.id, ruta)
+            return (
+              <Enlace
+                key={item.id}
+                ruta={item.ruta}
+                title={t(item.etiqueta)}
+                className={
+                  activo
+                    ? 'app-navigation__link is-active'
+                    : 'app-navigation__link'
+                }
+                aria-current={activo ? 'page' : undefined}
+              >
+                <span
+                  className={`app-navigation__icon app-navigation__icon--${item.id}`}
+                  aria-hidden="true"
+                />
+                {t(item.etiqueta)}
+              </Enlace>
+            )
+          })}
+        </nav>
+      </aside>
+      {children}
+    </div>
+  )
+}
+
+export function MarcoAplicacion(props: PropsMarcoAplicacion) {
+  const claveReinicio = props.ruta.nombre === 'perfil' ? 'perfil' : 'general'
+  return <MarcoAplicacionConEstado key={claveReinicio} {...props} />
+}
+
 function tituloDeRuta(ruta: Ruta, t: (clave: ClaveTraduccion) => string): string {
   switch (ruta.nombre) {
     case 'mercados':
@@ -192,7 +267,6 @@ function ContenidoRuta({ ruta }: { ruta: Ruta }) {
 function App() {
   const { ruta, navegar } = useRuta()
   const { t } = useIdioma()
-  const [espacioAbierto, setEspacioAbierto] = useState(true)
 
   useEffect(() => {
     document.title = `${tituloDeRuta(ruta, t)} · EyesFX`
@@ -202,52 +276,7 @@ function App() {
     <ErrorBoundary>
       <ContextoNavegacion.Provider value={{ ruta, navegar }}>
         <ProveedorCartera>
-          <div className={`app-shell${espacioAbierto ? '' : ' app-shell--nav-collapsed'}`}>
-            <aside className="app-sidebar">
-              <button
-                type="button"
-                className="app-sidebar__toggle"
-                aria-label={t('Menú')}
-                aria-expanded={espacioAbierto}
-                aria-controls="app-navigation"
-                onClick={() => setEspacioAbierto((abierto) => !abierto)}
-              >
-                <span className="app-sidebar__hamburger" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </span>
-              </button>
-              <nav
-                id="app-navigation"
-                className="app-navigation"
-                aria-label={t('Navegación principal')}
-                hidden={!espacioAbierto}
-              >
-                {NAVEGACION.map((item) => {
-                  const activo = esDestinoActivo(item.id, ruta)
-                  return (
-                    <Enlace
-                      key={item.id}
-                      ruta={item.ruta}
-                      title={t(item.etiqueta)}
-                      className={
-                        activo
-                          ? 'app-navigation__link is-active'
-                          : 'app-navigation__link'
-                      }
-                      aria-current={activo ? 'page' : undefined}
-                    >
-                      <span
-                        className={`app-navigation__icon app-navigation__icon--${item.id}`}
-                        aria-hidden="true"
-                      />
-                      {t(item.etiqueta)}
-                    </Enlace>
-                  )
-                })}
-              </nav>
-            </aside>
+          <MarcoAplicacion ruta={ruta}>
             <div className="app-workspace">
               <header className="app-topbar">
                 <Enlace className="app-brand app-topbar__brand" ruta={{ nombre: 'mercados' }}>
@@ -312,7 +341,7 @@ function App() {
                 )
               })}
             </nav>
-          </div>
+          </MarcoAplicacion>
         </ProveedorCartera>
       </ContextoNavegacion.Provider>
     </ErrorBoundary>

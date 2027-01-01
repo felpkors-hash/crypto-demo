@@ -99,6 +99,11 @@ describe('PantallaMercado', () => {
     const { container } = renderMercado()
     const consultas = within(container)
     const tabla = container.querySelector('.markets-list')
+    const botonBusqueda = consultas.getByRole('button', { name: 'Buscar activo' })
+
+    expect(botonBusqueda.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(botonBusqueda)
+    expect(botonBusqueda.getAttribute('aria-expanded')).toBe('true')
 
     fireEvent.click(consultas.getByRole('button', { name: 'Materias primas' }))
     expect(tabla?.textContent).toContain('PAXG')
@@ -110,6 +115,13 @@ describe('PantallaMercado', () => {
     })
     expect(tabla?.textContent).toContain('POL')
     expect(tabla?.textContent).not.toContain('PAXG')
+
+    fireEvent.click(botonBusqueda)
+    expect(botonBusqueda.getAttribute('aria-expanded')).toBe('false')
+    expect(tabla?.textContent).toContain('POL')
+
+    fireEvent.click(botonBusqueda)
+    expect((consultas.getByRole('searchbox') as HTMLInputElement).value).toBe('POL')
   })
 
   it('filtra la tabla por activos en alza o en baja', () => {
@@ -126,5 +138,20 @@ describe('PantallaMercado', () => {
     fireEvent.click(consultas.getByRole('button', { name: 'En alza' }))
     expect(tabla?.textContent).not.toContain('BTC')
     expect(tabla?.textContent).toContain('ETH')
+  })
+
+  it('cierra la búsqueda con Escape y devuelve el foco a la lupa', () => {
+    const { container } = renderMercado()
+    const consultas = within(container)
+    const botonBusqueda = consultas.getByRole('button', { name: 'Buscar activo' })
+
+    fireEvent.click(botonBusqueda)
+    const campoBusqueda = consultas.getByRole('searchbox')
+    expect(document.activeElement).toBe(campoBusqueda)
+
+    fireEvent.keyDown(campoBusqueda, { key: 'Escape' })
+
+    expect(botonBusqueda.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(botonBusqueda)
   })
 })

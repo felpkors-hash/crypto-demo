@@ -153,6 +153,56 @@ describe('UI de acceso y sincronización', () => {
     expect(document.body.querySelectorAll('.auth-form .formulario-error')).toHaveLength(8)
   })
 
+  it('mantiene el modal abierto al clicar el fondo y lo cierra con la X', () => {
+    render(
+      <Proveedores auth={crearAuth({ configurado: true })}>
+        <PanelAcceso />
+      </Proveedores>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+    const dialogo = screen.getByRole('dialog')
+    if (dialogo.parentElement === null) throw new Error('No se encontró el fondo del diálogo')
+    fireEvent.click(dialogo.parentElement)
+    expect(screen.getByRole('dialog')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar ventana' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('muestra el rechazo de acceso una vez encima del botón, sin repetirlo en los campos', async () => {
+    const iniciarSesion = vi.fn<EstadoAuth['iniciarSesion']>(async () => ({
+      ok: false,
+      error: 'Correo o contraseña incorrectos.',
+    }))
+    render(
+      <Proveedores auth={crearAuth({ configurado: true, iniciarSesion })}>
+        <PanelAcceso />
+      </Proveedores>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+    fireEvent.change(screen.getByLabelText(/Correo electrónico/), {
+      target: { value: 'ana@ejemplo.com' },
+    })
+    fireEvent.change(screen.getByLabelText(/^Contraseña/), {
+      target: { value: 'Incorrecta123!' },
+    })
+    const form = document.body.querySelector('form.auth-form')
+    if (form === null) throw new Error('No se encontró el formulario de acceso')
+    fireEvent.submit(form)
+
+    const error = await screen.findByRole('alert')
+    expect(error.textContent).toBe('Correo o contraseña incorrectos.')
+    expect(
+      Array.from(form.querySelectorAll('.formulario-error')).filter(
+        (elemento) => !elemento.hasAttribute('hidden'),
+      ),
+    ).toHaveLength(0)
+    const boton = screen.getByRole('button', { name: 'Entrar a mi cartera' })
+    const elementos = Array.from(form.children)
+    expect(elementos.indexOf(error)).toBeLessThan(elementos.indexOf(boton))
+  })
+
   it('muestra el correo y cerrar sesión, sin una entrada antigua de edición de perfil', () => {
     const html = renderToStaticMarkup(
       <Proveedores
@@ -187,7 +237,10 @@ describe('UI de acceso y sincronización', () => {
       name: 'Requisitos de contraseña',
     })
     expect(medidor.classList.contains('is-complete')).toBe(true)
-    expect(screen.getAllByText(/Cumplido/)).toHaveLength(5)
+    expect(screen.getByText('8 caracteres')).toBeTruthy()
+    expect(screen.getByText('Mayúscula')).toBeTruthy()
+    expect(screen.queryByText('Cumplido')).toBeNull()
+    expect(screen.getByRole('listitem', { name: '8 caracteres: Cumplido' })).toBeTruthy()
     expect(screen.getByText('5/5')).toBeTruthy()
     expect(screen.getByText('Las contraseñas no coinciden.')).toBeTruthy()
 
@@ -210,6 +263,8 @@ describe('UI de acceso y sincronización', () => {
     )
     fireEvent.click(screen.getAllByRole('button', { name: 'Iniciar sesión' })[0]!)
     fireEvent.click(screen.getByRole('tab', { name: 'Registrarse' }))
+    const indicador = document.body.querySelector('.auth-step-indicator')
+    expect(indicador?.closest('form')).toBeNull()
 
     fireEvent.change(screen.getByLabelText(/Correo electrónico/), {
       target: { value: 'ana@ejemplo.com' },
@@ -239,7 +294,10 @@ describe('UI de acceso y sincronización', () => {
     fireEvent.click(consentimiento)
 
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
-    expect(screen.getAllByRole('group')).toHaveLength(5)
+    expect(screen.getAllByRole('group')).toHaveLength(6)
+    expect(
+      screen.getByText('En el plazo estimado, ¿cuál es el resultado esperado?'),
+    ).toBeTruthy()
     expect(registrarse).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
@@ -257,9 +315,16 @@ describe('UI de acceso y sincronización', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
 
-    const respuestas = ['ninguna', 'uno-a-tres', 'aprender', 'media', 'basico']
+    const respuestas = [
+      'ninguna',
+      'uno-a-tres',
+      'aprender',
+      'media',
+      'basico',
+      '8-a-15',
+    ]
     const grupos = screen.getAllByRole('group')
-    grupos.forEach((grupo, indice) => {
+    grupos.slice(0, 5).forEach((grupo, indice) => {
       const radio = grupo.querySelector<HTMLInputElement>(
         `input[value="${respuestas[indice]}"]`,
       )
@@ -267,6 +332,17 @@ describe('UI de acceso y sincronización', () => {
       fireEvent.click(radio)
     })
 
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+    expect(registrarse).not.toHaveBeenCalled()
+    expect(grupos[5]?.getAttribute('aria-invalid')).toBe('true')
+
+    const respuestaFinal = grupos[5]?.querySelector<HTMLInputElement>(
+      `input[value="${respuestas[5]}"]`,
+    )
+    if (respuestaFinal === null || respuestaFinal === undefined) {
+      throw new Error('No se encontró la sexta respuesta esperada')
+    }
+    fireEvent.click(respuestaFinal)
     fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
     await waitFor(() => expect(registrarse).toHaveBeenCalledTimes(1))
     const metadata = registrarse.mock.calls[0]?.[2]
@@ -276,6 +352,7 @@ describe('UI de acceso y sincronización', () => {
       objetivo: 'aprender',
       tolerancia: 'media',
       conocimiento: 'basico',
+      resultadoEsperado: '8-a-15',
     })
     expect(metadata?.numero_cuenta).toMatch(/^EFX-[0-9A-F]{16}$/)
   })
