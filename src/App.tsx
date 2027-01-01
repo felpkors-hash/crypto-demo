@@ -202,20 +202,21 @@ function App() {
     <ErrorBoundary>
       <ContextoNavegacion.Provider value={{ ruta, navegar }}>
         <ProveedorCartera>
-          <div className="app-shell">
+          <div className={`app-shell${espacioAbierto ? '' : ' app-shell--nav-collapsed'}`}>
             <aside className="app-sidebar">
-              <Enlace className="app-brand" ruta={{ nombre: 'mercados' }}>
-                <span className="app-brand__accent">EyesFX</span>
-              </Enlace>
               <button
                 type="button"
-                className="app-sidebar__label app-sidebar__toggle"
+                className="app-sidebar__toggle"
+                aria-label={t('Menú')}
                 aria-expanded={espacioAbierto}
                 aria-controls="app-navigation"
                 onClick={() => setEspacioAbierto((abierto) => !abierto)}
               >
-                <span>{t('MENU')}</span>
-                <span className="app-sidebar__chevron" aria-hidden="true" />
+                <span className="app-sidebar__hamburger" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
               </button>
               <nav
                 id="app-navigation"
@@ -246,18 +247,12 @@ function App() {
                   )
                 })}
               </nav>
-              <div className="app-sidebar__status">
-                <span>{t('Datos de mercado')}</span>
-              </div>
             </aside>
             <div className="app-workspace">
               <header className="app-topbar">
-                <Enlace className="app-topbar__mobile-brand" ruta={{ nombre: 'mercados' }}>
+                <Enlace className="app-brand app-topbar__brand" ruta={{ nombre: 'mercados' }}>
                   <span className="app-brand__accent">EyesFX</span>
                 </Enlace>
-                <div className="app-topbar__context">
-                  <span>{t('EyesFx · Ecosistema Financiero')}</span>
-                </div>
                 <div className="app-topbar__actions">
                   <SelectorIdioma />
                   <PanelAcceso />

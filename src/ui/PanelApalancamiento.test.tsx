@@ -138,6 +138,8 @@ describe('PanelApalancamiento', () => {
     expect(html).toContain('Abrir posición')
     expect(html).toContain('>Long</button>')
     expect(html).toContain('>Short</button>')
+    expect(html).toContain('selector-lado__boton--long selector-unidad__boton--activo')
+    expect(html).toContain('selector-lado__boton--short')
     expect(html).toContain('Margen en USDT')
     expect(html).toContain('Apalancamiento (1x a 100x)')
     expect(html).toContain('Aviso de riesgo:')

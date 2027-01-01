@@ -15,8 +15,7 @@ import './PantallaPerfil.css'
 const PREGUNTAS = [
   {
     clave: 'experiencia',
-    etiqueta: 'Experiencia',
-    pregunta: '¿Cuánto tiempo llevas aprendiendo sobre inversiones?',
+    etiqueta: 'Nivel de experiencia',
     opciones: [
       ['ninguna', 'Aún no tengo experiencia'],
       ['menos-un-ano', 'Menos de 1 año'],
@@ -27,7 +26,6 @@ const PREGUNTAS = [
   {
     clave: 'horizonte',
     etiqueta: 'Horizonte',
-    pregunta: '¿Cuál es tu horizonte de inversión?',
     opciones: [
       ['menos-de-un-ano', 'Menos de 1 año'],
       ['uno-a-tres', 'De 1 a 3 años'],
@@ -38,7 +36,6 @@ const PREGUNTAS = [
   {
     clave: 'objetivo',
     etiqueta: 'Objetivo',
-    pregunta: '¿Cuál es tu objetivo principal al aprender?',
     opciones: [
       ['aprender', 'Aprender y explorar'],
       ['preservar', 'Preservar capital'],
@@ -49,7 +46,6 @@ const PREGUNTAS = [
   {
     clave: 'tolerancia',
     etiqueta: 'Tolerancia al riesgo',
-    pregunta: '¿Cómo describirías tu tolerancia al riesgo?',
     opciones: [
       ['baja', 'Prefiero poca variación'],
       ['media', 'Acepto variación moderada'],
@@ -59,7 +55,6 @@ const PREGUNTAS = [
   {
     clave: 'conocimiento',
     etiqueta: 'Conocimiento financiero',
-    pregunta: '¿Cómo describirías tu conocimiento de productos financieros?',
     opciones: [
       ['ninguno', 'Ninguno'],
       ['basico', 'Básico'],

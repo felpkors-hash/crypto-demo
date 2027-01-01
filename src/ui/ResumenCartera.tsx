@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ACTIVOS, esSimboloActivo, obtenerActivo } from '../data/activos'
+import { esSimboloActivo, obtenerActivo } from '../data/activos'
 import { useCarteraApp } from '../data/contextoCartera'
 import { useAhora } from '../data/contextoReloj'
 import { useMercadoApp } from '../data/contextoMercado'
@@ -70,15 +70,12 @@ export function ResumenCartera() {
       porcentaje: distribucion.porcentajeSaldo,
       clase: 'allocation-bar__seg--cash',
     },
-    ...ACTIVOS.map((activo) => {
-      const fila = distribucion.activos.find(
-        (item) => item.simbolo === activo.simbolo,
-      )
+    ...distribucion.activos.map((fila) => {
       return {
-        clave: activo.simbolo,
-        etiqueta: activo.codigo,
-        porcentaje: fila?.porcentaje ?? null,
-        clase: `allocation-bar__seg--${activo.codigo.toLowerCase()}`,
+        clave: fila.simbolo,
+        etiqueta: fila.codigo,
+        porcentaje: fila.porcentaje,
+        clase: `allocation-bar__seg--${fila.codigo.toLowerCase()}`,
       }
     }),
   ].filter(
@@ -235,29 +232,27 @@ export function ResumenCartera() {
                 : `${formatearPorcentaje(distribucion.porcentajeSaldo, 1)} %`}
             </span>
           </li>
-          {ACTIVOS.map((activo) => {
-            const fila = distribucion.activos.find(
-              (item) => item.simbolo === activo.simbolo,
-            )
+          {distribucion.activos.map((fila) => {
+            const activo = obtenerActivo(fila.simbolo)
             return (
-              <li key={activo.simbolo}>
+              <li key={fila.simbolo}>
                 <span
-                  className={`asset-mark asset-mark--${activo.codigo.toLowerCase()}`}
+                  className={`asset-mark asset-mark--${fila.codigo.toLowerCase()}`}
                   aria-hidden="true"
                 >
-                  {activo.codigo.slice(0, 1)}
+                  {fila.codigo.slice(0, 1)}
                 </span>
                 <span className="allocation-name">
-                  <strong>{activo.codigo}</strong>
-                  <small>{activo.nombre}</small>
+                  <strong>{fila.codigo}</strong>
+                  <small>{activo?.nombre ?? fila.simbolo}</small>
                 </span>
                 <span className="allocation-value">
-                  {fila?.valorTotal === null || fila?.valorTotal === undefined
+                  {fila.valorTotal === null
                     ? '—'
                     : `${formatearUsdt(fila.valorTotal)} USDT`}
                 </span>
                 <span className="allocation-share">
-                  {fila?.porcentaje === null || fila?.porcentaje === undefined
+                  {fila.porcentaje === null
                     ? '—'
                     : `${formatearPorcentaje(fila.porcentaje, 1)} %`}
                 </span>

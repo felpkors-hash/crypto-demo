@@ -261,7 +261,7 @@ export function PantallaMercado() {
                     ruta={{ nombre: 'operar', simbolo: activo.simbolo }}
                     className="market-row__action"
                   >
-                    {t('Operar')}
+                    {t('Abrir posición')}
                   </Enlace>
                 </div>
               </article>
@@ -366,7 +366,7 @@ function TarjetaActivoDestacado({
           {etiquetaEstado(precio.estado, precio.intentosReconexion, idioma)}
         </span>
         <Enlace ruta={{ nombre: 'operar', simbolo: activo.simbolo }}>
-          {t('Operar')}
+          {t('Abrir posición')}
         </Enlace>
       </div>
     </article>

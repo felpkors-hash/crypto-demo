@@ -656,7 +656,7 @@ export function PanelApalancamiento({
                 <button
                   key={opcion}
                   type="button"
-                  className={`selector-unidad__boton${
+                  className={`selector-unidad__boton selector-lado__boton--${opcion}${
                     lado === opcion ? ' selector-unidad__boton--activo' : ''
                   }`}
                   aria-pressed={lado === opcion}

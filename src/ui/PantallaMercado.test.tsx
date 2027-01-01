@@ -66,6 +66,8 @@ describe('PantallaMercado', () => {
     expect(html).not.toContain('Índices')
     expect(html).toContain('PAXG')
     expect(html).toContain('Oro tokenizado (PAXG)')
+    expect(html).toContain('>Abrir posición</a>')
+    expect(html).not.toContain('>Simular</a>')
   })
 
   it('muestra Mark price solo desde el feed de futuros, nunca copia Spot', () => {

@@ -2,13 +2,18 @@
   min-height: 100vh;
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
+  transition: grid-template-columns 0.18s ease;
+}
+
+.app-shell--nav-collapsed {
+  grid-template-columns: 76px minmax(0, 1fr);
 }
 
 .app-sidebar {
   position: sticky;
   top: 0;
   height: 100vh;
-  padding: 28px 18px 20px;
+  padding: 20px 18px;
   display: flex;
   flex-direction: column;
   background: var(--fondo-menu);
@@ -22,88 +27,44 @@
   gap: 10px;
   color: var(--texto);
   text-decoration: none;
-  font-size: 1.12rem;
-  font-weight: 760;
+  font-size: 1.65rem;
+  font-weight: 800;
   letter-spacing: -0.04em;
   flex: 0 0 auto;
-}
-
-.app-brand__mark {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(189, 236, 214, 0.32);
-  border-radius: 11px;
-  background: var(--fondo-seleccion);
-  color: var(--acento);
-  font-size: 0.9rem;
-  letter-spacing: -0.06em;
 }
 
 .app-brand__accent {
   color: var(--acento);
 }
 
-.app-sidebar__label {
-  margin: 40px 10px 10px;
-  color: var(--texto-tenue);
-  font-size: 0.65rem;
-  font-weight: 750;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
 .app-sidebar__toggle {
-  width: calc(100% - 20px);
-  min-height: 36px;
+  width: 40px;
+  height: 40px;
+  margin: 0 0 24px;
   padding: 0;
   border: 0;
   background: transparent;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  text-align: left;
+  justify-content: center;
   cursor: pointer;
 }
 
-.app-sidebar__toggle[aria-expanded='false'] {
-  justify-content: center;
-  width: 36px;
-  margin-inline: 10px;
-}
-
-.app-sidebar__toggle[aria-expanded='false'] > span:first-child,
-.app-sidebar__toggle[aria-expanded='false'] .app-sidebar__chevron {
-  display: none;
-}
-
-.app-sidebar__toggle[aria-expanded='false']::before {
-  content: '☰';
+.app-sidebar__hamburger {
+  width: 20px;
   display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  color: var(--texto);
-  font-size: 1.1rem;
+  gap: 5px;
+}
+
+.app-sidebar__hamburger span {
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
 }
 
 .app-sidebar__toggle:hover,
 .app-sidebar__toggle:focus-visible {
   color: var(--texto-suave);
-}
-
-.app-sidebar__chevron {
-  width: 7px;
-  height: 7px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg) translateY(-2px);
-  transition: transform 0.16s ease;
-}
-
-.app-sidebar__toggle[aria-expanded='false'] .app-sidebar__chevron {
-  transform: rotate(-45deg);
 }
 
 .app-sidebar__toggle:focus-visible {
@@ -114,17 +75,6 @@
 
 .app-navigation[hidden] {
   display: none;
-}
-
-.app-sidebar__status {
-  margin-top: auto;
-  padding: 13px 10px 0;
-  border-top: 1px solid var(--borde);
-  display: block;
-  color: var(--texto-tenue);
-  font-weight: 600;
-  font-size: 0.7rem;
-  line-height: 1.4;
 }
 
 .app-workspace {
@@ -149,31 +99,14 @@
   backdrop-filter: blur(16px);
 }
 
-.app-topbar__context {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.app-topbar__context span {
-  color: var(--texto-tenue);
-  font-size: 0.69rem;
-}
-
-.app-topbar__context strong {
-  color: var(--texto);
-  font-size: 0.94rem;
-  font-weight: 650;
-}
-
 .app-topbar__actions {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.app-topbar__mobile-brand {
-  display: none;
+.app-topbar__brand {
+  flex: 0 0 auto;
 }
 
 .language-selector {
@@ -1851,11 +1784,8 @@
 @media (max-width: 1200px) {
   .app-shell { grid-template-columns: 76px minmax(0, 1fr); }
   .app-sidebar { padding-inline: 12px; }
-  .app-sidebar .app-brand { justify-content: center; }
-  .app-sidebar .app-brand__accent,
-  .app-sidebar__label,
-  .app-sidebar__status { display: none; }
-  .app-navigation { margin-top: 36px; }
+  .app-sidebar__toggle { margin-inline: auto; }
+  .app-navigation { margin-top: 0; }
   .app-navigation__link {
     justify-content: center;
     gap: 0;
@@ -1911,20 +1841,7 @@
     padding: 6px 14px;
     gap: 8px;
   }
-  .app-topbar__context { display: none; }
-  .app-topbar__mobile-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
-    flex: 0 0 auto;
-    color: var(--texto);
-    text-decoration: none;
-    font-size: 0.92rem;
-    font-weight: 750;
-    letter-spacing: -0.04em;
-  }
-  .app-topbar__mobile-brand .app-brand__mark { width: 28px; height: 28px; }
+  .app-topbar__brand { font-size: 1.3rem; }
   .app-topbar__actions {
     gap: 6px;
     min-width: 0;
@@ -2031,8 +1948,7 @@
   .app-topbar__actions .auth-button { padding-inline: 8px; font-size: 0.72rem; }
   .language-selector { padding: 2px; }
   .language-selector__option { min-width: 32px; min-height: 40px; padding-inline: 5px; font-size: 0.7rem; }
-  .app-topbar__mobile-brand .app-brand__accent { display: none; }
-  .app-topbar__mobile-brand .app-brand__mark { width: 30px; height: 30px; }
+  .app-topbar__brand { font-size: 1.15rem; }
   .auth-user { gap: 4px; }
   .auth-user__email { display: none; }
   .screen-card__heading { align-items: flex-start; flex-direction: column; }

@@ -576,35 +576,54 @@ export function PanelAcceso() {
                       const todosCumplidos = Object.values(requisitos).every(
                         Boolean,
                       )
+                      const cantidadCumplida = Object.values(requisitos).filter(
+                        Boolean,
+                      ).length
                       return (
-                        <ul
-                          className={`auth-password-requirements ${
-                            todosCumplidos ? 'is-complete' : ''
-                          }`}
-                          aria-label={t('Requisitos de contraseña')}
-                          aria-live="polite"
-                        >
-                      {(
-                        [
-                          ['longitud', 'Al menos 8 caracteres'],
-                          ['mayuscula', 'Una letra mayúscula'],
-                          ['minuscula', 'Una letra minúscula'],
-                          ['numero', 'Un número'],
-                          ['caracterEspecial', 'Un carácter especial'],
-                        ] as const
-                      ).map(([clave, etiqueta]) => {
-                        const valido = requisitos[clave]
-                        return (
-                          <li
-                            key={clave}
-                            className={valido ? 'is-valid' : 'is-invalid'}
+                        <>
+                          <div className="auth-password-meter" aria-hidden="true">
+                            {Object.values(requisitos).map((cumplido, indice) => (
+                              <span
+                                key={indice}
+                                className={cumplido ? 'is-valid' : ''}
+                              />
+                            ))}
+                            <span className="auth-password-meter__count">
+                              {cantidadCumplida}/5
+                            </span>
+                          </div>
+                          <ul
+                            className={`auth-password-requirements ${
+                              todosCumplidos ? 'is-complete' : ''
+                            }`}
+                            aria-label={t('Requisitos de contraseña')}
+                            aria-live="polite"
                           >
-                            <span aria-hidden="true">{valido ? '✓' : '×'}</span>
-                            {t(etiqueta)} — {valido ? t('Cumplido') : t('Pendiente')}
-                          </li>
-                        )
-                      })}
-                        </ul>
+                            {(
+                              [
+                                ['longitud', 'Al menos 8 caracteres'],
+                                ['mayuscula', 'Una letra mayúscula'],
+                                ['minuscula', 'Una letra minúscula'],
+                                ['numero', 'Un número'],
+                                ['caracterEspecial', 'Un carácter especial'],
+                              ] as const
+                            ).map(([clave, etiqueta]) => {
+                              const valido = requisitos[clave]
+                              return (
+                                <li
+                                  key={clave}
+                                  className={valido ? 'is-valid' : 'is-invalid'}
+                                >
+                                  <span aria-hidden="true">
+                                    {valido ? '✓' : '×'}
+                                  </span>
+                                  {t(etiqueta)} —{' '}
+                                  {valido ? t('Cumplido') : t('Pendiente')}
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        </>
                       )
                     })()
                   )}

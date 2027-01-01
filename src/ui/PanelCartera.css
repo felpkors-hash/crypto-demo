@@ -609,6 +609,18 @@
   flex: 1 1 0;
 }
 
+.selector-lado .selector-lado__boton--long.selector-unidad__boton--activo,
+.selector-lado .selector-lado__boton--long.selector-unidad__boton--activo:hover {
+  color: #052e16;
+  background: #86efac;
+}
+
+.selector-lado .selector-lado__boton--short.selector-unidad__boton--activo,
+.selector-lado .selector-lado__boton--short.selector-unidad__boton--activo:hover {
+  color: #450a0a;
+  background: #fca5a5;
+}
+
 .apalancamiento__riesgo {
   margin: 0;
   padding: 10px 12px;

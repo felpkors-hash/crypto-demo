@@ -3,6 +3,16 @@ import { describe, expect, it } from 'vitest'
 import App from './App'
 
 describe('navegación de la aplicación', () => {
+  it('muestra la marca en la cabecera y un control lateral de menú accesible', () => {
+    const html = renderToStaticMarkup(<App />)
+
+    expect(html).toContain('class="app-brand app-topbar__brand"')
+    expect(html).toContain('aria-label="Menú"')
+    expect(html).toContain('class="app-sidebar__hamburger"')
+    expect(html).not.toContain('app-brand__mark')
+    expect(html).not.toContain('app-sidebar__status')
+  })
+
   it('ofrece cinco destinos en navegación de escritorio y móvil', () => {
     const html = renderToStaticMarkup(<App />)
 

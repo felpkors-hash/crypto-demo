@@ -188,6 +188,7 @@ describe('UI de acceso y sincronización', () => {
     })
     expect(medidor.classList.contains('is-complete')).toBe(true)
     expect(screen.getAllByText(/Cumplido/)).toHaveLength(5)
+    expect(screen.getByText('5/5')).toBeTruthy()
     expect(screen.getByText('Las contraseñas no coinciden.')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('tab', { name: 'Entrar' }))

@@ -109,7 +109,7 @@ export function DetalleMercado({ simbolo }: { simbolo: SimboloActivo }) {
           ruta={{ nombre: 'operar', simbolo }}
           className="boton boton--primario"
         >
-          {t('Operar')} {activo.codigo}
+          {t('Abrir posición')} {activo.codigo}
         </Enlace>
       </section>
     </main>

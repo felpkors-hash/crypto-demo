@@ -166,7 +166,7 @@ describe('pantallas multi-activo', () => {
     expect(html).not.toContain('Precios de demostración en vivo')
   })
 
-  it('muestra distribución completa, posiciones y reinicio en el resumen de Cartera', () => {
+  it('muestra saldo y posiciones sin listar activos que aún no tiene', () => {
     const html = renderToStaticMarkup(
       <ConCartera>
         <ResumenCartera />
@@ -180,6 +180,32 @@ describe('pantallas multi-activo', () => {
     expect(html).toContain('Distribución por activo')
     expect(html).not.toContain('ACTIVO_SIN_TENENCIA')
     expect(html).toContain('Posiciones abiertas')
+    const filas = html.match(/<ul class="allocation-list">([\s\S]*?)<\/ul>/)?.[1]
+    expect(filas).toContain('Saldo')
+    expect(filas).not.toContain('BTC')
+    expect(filas).not.toContain('ETH')
+  })
+
+  it('añade a la distribución solo los activos Spot que están en la cartera', () => {
+    const inicial = crearEstadoCarteraInicial()
+    const estado = {
+      ...inicial,
+      cartera: {
+        saldo: 399.95,
+        activos: [{ simbolo: 'BTCUSDT', cantidad: 0.002, costoTotal: 100.05 }],
+      },
+    }
+    const html = renderToStaticMarkup(
+      <ConCartera cartera={crearContextoBase({ estado })}>
+        <ResumenCartera />
+      </ConCartera>,
+    )
+    const filas = html.match(/<ul class="allocation-list">([\s\S]*?)<\/ul>/)?.[1]
+
+    expect(filas).toContain('Saldo')
+    expect(filas).toContain('BTC')
+    expect(filas).not.toContain('ETH')
+    expect(filas).not.toContain('SOL')
   })
 
   it('selecciona el activo del gráfico y de los formularios en Operar', () => {

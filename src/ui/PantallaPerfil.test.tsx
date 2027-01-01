@@ -109,6 +109,11 @@ describe('PantallaPerfil', () => {
     expect(screen.getByText('Ana Pérez')).toBeTruthy()
     expect(screen.getByText('ana@ejemplo.com')).toBeTruthy()
     expect(screen.getByText('Aún no tengo experiencia')).toBeTruthy()
+    expect(screen.getByText('Nivel de experiencia')).toBeTruthy()
+    expect(
+      screen.queryByText('¿Cuánto tiempo llevas aprendiendo sobre inversiones?'),
+    ).toBeNull()
+    expect(screen.queryByRole('radio')).toBeNull()
     expect(document.body.textContent).not.toContain('uuid-no-debe-mostrarse')
     expect(screen.queryByLabelText(/^Nombre/)).toBeNull()
     expect(screen.queryByRole('button', { name: 'Editar respuestas' })).toBeNull()
